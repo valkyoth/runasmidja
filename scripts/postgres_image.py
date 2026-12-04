@@ -10,7 +10,7 @@ from process_limits import run_bounded
 from podman_guard import podman, require_rootless
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE = ROOT / '.local/postgres-wolfi'
+STATE = ROOT / '.local/postgres-wolfi-v040'
 MARKER = 'local:postgres-wolfi'
 
 

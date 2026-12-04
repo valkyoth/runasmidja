@@ -1,5 +1,5 @@
 {
   "postgres": "local:postgres-wolfi",
-  "openbao": "ghcr.io/openbao/openbao@sha256:a36ea8c27f0dcff5757664ad080425f96d3b6b2f33db3e76c4e2d3112fb17005",
-  "valkey": "cgr.dev/chainguard/valkey@sha256:46daab244007fcd928009a4202f5ec090119441f90b350c3430c5d2982d59818"
+  "openbao": "ghcr.io/openbao/openbao@sha256:b9418c63e2185157d8ee8689a8a93265d5aadad677d6320156172bd42ad3b10b",
+  "valkey": "cgr.dev/chainguard/valkey@sha256:7c23721b6f437b41e1294d744bcb4673cd146e95b2ad4532d959ab24a70e99b1"
 }

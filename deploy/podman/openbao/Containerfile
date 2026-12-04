@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: EUPL-1.2
-FROM cgr.dev/chainguard/wolfi-base@sha256:fbcaceb3a1eedec23eb80df9328f9be4a438546836ec15a67df39a104096d44a
+FROM cgr.dev/chainguard/wolfi-base@sha256:808baa7a83b58115758cf37dcc7ccd254fe8488e1eb437fac2c5f91f97a085c3
 COPY --chown=65532:65532 bao /usr/bin/bao
 COPY OPENBAO-LICENSE /usr/share/licenses/openbao/LICENSE
 USER 65532:65532

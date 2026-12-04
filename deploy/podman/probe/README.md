@@ -1,7 +1,7 @@
-# Wolfi static probe — v0.2.1 candidate
+# Wolfi static probe — v0.4.0 refresh (introduced in v0.2.1)
 
 `python3 scripts/qualify_probe_wolfi.py` verifies the pinned public base,
-compiles the locked Rust 1.99.0 static musl probe, assembles a COPY-only image,
+compiles the locked Rust 1.100.1 static musl probe, assembles a COPY-only image,
 scans/binds its archive, checks the copied executable and runs health/denial
 checks in a restricted owned rootless container. It uses a private temporary
 context with only the executable and recipe; no secrets or package installation.

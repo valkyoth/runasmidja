@@ -1,19 +1,19 @@
 {
-  "version": "2.7.1",
-  "binary_sha256": "535cf827b13753046757f5ec8b97ae0ef21f10a40ffe673f0d5e75616170f5ea",
+  "version": "2.7.3",
+  "binary_sha256": "3bc86bbae4adaa1c79bb84670a09d4add3a4a4533d8f7eae95e23127a64a6ff8",
   "binary_path": "/usr/bin/bao",
-  "timestamp": 1791072000,
+  "timestamp": 1796342400,
   "upstream": {
-    "image": "ghcr.io/openbao/openbao@sha256:a36ea8c27f0dcff5757664ad080425f96d3b6b2f33db3e76c4e2d3112fb17005",
+    "image": "ghcr.io/openbao/openbao@sha256:b9418c63e2185157d8ee8689a8a93265d5aadad677d6320156172bd42ad3b10b",
     "method": "signed-index",
-    "index": "ghcr.io/openbao/openbao@sha256:6d2b93856e3fcf7b18ad855a0b51eaba474dc8b79cf554379ea32034797d2acf",
+    "index": "ghcr.io/openbao/openbao@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9",
     "issuer": "https://token.actions.githubusercontent.com",
-    "identity": "https://github.com/openbao/openbao/.github/workflows/release-images.yml@refs/tags/v2.7.1"
+    "identity": "https://github.com/openbao/openbao/.github/workflows/release-images.yml@refs/tags/v2.7.3"
   },
   "base": {
-    "image": "cgr.dev/chainguard/wolfi-base@sha256:fbcaceb3a1eedec23eb80df9328f9be4a438546836ec15a67df39a104096d44a",
+    "image": "cgr.dev/chainguard/wolfi-base@sha256:808baa7a83b58115758cf37dcc7ccd254fe8488e1eb437fac2c5f91f97a085c3",
     "method": "signed-index",
-    "index": "cgr.dev/chainguard/wolfi-base@sha256:9c2092b053779e14c82fb50f77b37bcc38b7d2c83972352d5813280f9d035b03",
+    "index": "cgr.dev/chainguard/wolfi-base@sha256:2e22ccbdda930c47e6b315a6a41a7480c595fc0a0ddfadda0fad58b1edb86e54",
     "issuer": "https://token.actions.githubusercontent.com",
     "identity": "https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main"
   }

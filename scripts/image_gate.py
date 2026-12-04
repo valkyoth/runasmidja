@@ -141,7 +141,11 @@ def _scan(service, image, scanner, archive, candidate_recipe, archive_check, com
     return ScanResult('blocked' not in statuses, statuses.count('blocked'), snapshot)
 
 
-def verify_images(images):
+def verify_images(images, *, development=False):
+    if development:
+        from stack_common import INSTANCE
+        if INSTANCE != "v040-current":
+            raise RuntimeError("Development acceptance requires the v0.4 disposable fixture")
     if platform.system() != 'Linux' or platform.machine() not in ('x86_64', 'amd64'):
         raise RuntimeError('Fixture image qualification is limited to Linux/amd64')
     if set(images) != {'openbao', 'postgres', 'valkey'}:
@@ -169,7 +173,11 @@ def verify_images(images):
         clean, count = result[:2]
         print(f'{service}: {method}; exact-image SBOM; {count} blocking UNKNOWN/HIGH/CRITICAL findings', flush=True)
         if not clean:
-            blocked.append(service)
+            if development and service == 'openbao' and policy[service].get('method') == 'local-build':
+                from development_openbao import admit_scan
+                admit_scan(service, image, result)
+            else:
+                blocked.append(service)
     if blocked:
         raise RuntimeError('Image vulnerability gate rejected: ' + ', '.join(blocked))
 

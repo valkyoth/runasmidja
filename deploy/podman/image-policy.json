@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "platform": "linux/amd64",
-  "scan_policy": "Reject UNKNOWN/HIGH/CRITICAL, including missing/unrecognized severity. Only exact-image, evidence-bound, unexpired not-affected UNKNOWN reviews may satisfy admission; advisories remain in SBOMs. No HIGH/CRITICAL waiver or scanner ignore/VEX filter.",
+  "scan_policy": "Strict admission rejects UNKNOWN/HIGH/CRITICAL, including missing/unrecognized severity. Only evidence-bound unexpired not-affected UNKNOWN reviews satisfy strict admission. Explicit v040-current local OpenBao development admission additionally uses openbao-development-risk.json; affected Go findings stay retained, never clean. OS-package, scanner and provenance failures always block.",
   "openbao": {
-    "image": "ghcr.io/openbao/openbao@sha256:a36ea8c27f0dcff5757664ad080425f96d3b6b2f33db3e76c4e2d3112fb17005",
+    "image": "ghcr.io/openbao/openbao@sha256:b9418c63e2185157d8ee8689a8a93265d5aadad677d6320156172bd42ad3b10b",
     "method": "signed-index",
-    "index": "ghcr.io/openbao/openbao@sha256:6d2b93856e3fcf7b18ad855a0b51eaba474dc8b79cf554379ea32034797d2acf",
+    "index": "ghcr.io/openbao/openbao@sha256:ba4b133eb9586630024e71a617e66f37f29cc3534cdd46a6233e098ceded8dc9",
     "issuer": "https://token.actions.githubusercontent.com",
-    "identity": "https://github.com/openbao/openbao/.github/workflows/release-images.yml@refs/tags/v2.7.1"
+    "identity": "https://github.com/openbao/openbao/.github/workflows/release-images.yml@refs/tags/v2.7.3"
   },
   "postgres": {
     "image": "local:postgres-wolfi",
@@ -16,19 +16,19 @@
     "approved_on": "2026-10-03",
     "scope": "public-source disposable Linux/amd64 Wolfi build; trusted local host only",
     "recipe": "deploy/podman/postgres/Containerfile",
-    "reason": "Maintainer authorized own Wolfi/PostgreSQL 19beta4 image; original image retained only as blocked historical evidence."
+    "reason": "Maintainer authorized own Wolfi/PostgreSQL source image on 2026-10-03 and requested the 19.0 GA refresh on 2026-12-04; original official image retained only as blocked historical evidence."
   },
   "valkey": {
-    "image": "cgr.dev/chainguard/valkey@sha256:46daab244007fcd928009a4202f5ec090119441f90b350c3430c5d2982d59818",
+    "image": "cgr.dev/chainguard/valkey@sha256:7c23721b6f437b41e1294d744bcb4673cd146e95b2ad4532d959ab24a70e99b1",
     "method": "signed-index",
-    "index": "cgr.dev/chainguard/valkey@sha256:0d4a661641c6bffe0f2a95cd6adb5dff7b6884dbc3645f59d304961ad99bb021",
+    "index": "cgr.dev/chainguard/valkey@sha256:11d9d288557c9701bdd0162d1eaa6401efbf80e3d8f2c0334ee5380f1f821d38",
     "identity": "https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main",
     "issuer": "https://token.actions.githubusercontent.com"
   },
   "wolfi-base": {
-    "image": "cgr.dev/chainguard/wolfi-base@sha256:fbcaceb3a1eedec23eb80df9328f9be4a438546836ec15a67df39a104096d44a",
+    "image": "cgr.dev/chainguard/wolfi-base@sha256:808baa7a83b58115758cf37dcc7ccd254fe8488e1eb437fac2c5f91f97a085c3",
     "method": "signed-index",
-    "index": "cgr.dev/chainguard/wolfi-base@sha256:9c2092b053779e14c82fb50f77b37bcc38b7d2c83972352d5813280f9d035b03",
+    "index": "cgr.dev/chainguard/wolfi-base@sha256:2e22ccbdda930c47e6b315a6a41a7480c595fc0a0ddfadda0fad58b1edb86e54",
     "issuer": "https://token.actions.githubusercontent.com",
     "identity": "https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main"
   },

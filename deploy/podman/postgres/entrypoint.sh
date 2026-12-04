@@ -29,11 +29,11 @@ if [ ! -f "$PGDATA/PG_VERSION" ]; then
     createdb --username=postgres runasmidja
     pg_ctl -D "$PGDATA" -m fast -w stop
     trap - EXIT HUP INT TERM
-    (set -C; printf '19beta4:runasmidja\n' > "$PGDATA/.runasmidja-ready.next")
+    (set -C; printf '19.0:runasmidja\n' > "$PGDATA/.runasmidja-ready.next")
     sync -f "$PGDATA/.runasmidja-ready.next"
     mv "$PGDATA/.runasmidja-ready.next" "$PGDATA/.runasmidja-ready"
     sync -f "$PGDATA"
 fi
 [ "$(cat "$PGDATA/PG_VERSION")" = 19 ] || { echo 'Database version refused' >&2; exit 1; }
-[ "$(cat "$PGDATA/.runasmidja-ready")" = 19beta4:runasmidja ] || { echo 'Incomplete database initialization' >&2; exit 1; }
+[ "$(cat "$PGDATA/.runasmidja-ready")" = 19.0:runasmidja ] || { echo 'Incomplete database initialization' >&2; exit 1; }
 exec postgres -D "$PGDATA"

@@ -1,6 +1,6 @@
 # Supply Chain and Toolchain Policy
 
-Pin Rust 1.99.0 and check current stable weekly and before toolchain changes.
+Pin Rust 1.100.1 and check current stable weekly and before toolchain changes.
 Latest upstream does not imply silently executing or admitting an update.
 Review release/advisory notes and test the affected matrices before changing
 pins; update rust-version/toolchain/CI/docs together. No older MSRV is promised.
@@ -19,7 +19,7 @@ The project root is never fetched again from a registry after verification.
 Action uses are full commits, credentials are not persisted and workflow tokens
 are read-only. Remote container images are immutable digests with reviewed tag metadata.
 
-Fixture execution additionally requires `scripts/image_gate.py`: exact-image
+Fixture execution uses `scripts/image_gate.py` admission logic: exact-image
 Trivy vulnerability scans and OS/language/native CycloneDX inventories, plus
 reviewed publisher policy. Cosign/Trivy use reviewed official artifact hashes;
 Trivy's Sigstore release bundle is verified against its GitHub workflow identity
@@ -44,16 +44,15 @@ identity for a distributed image. The build context excludes all project secrets
 See the [recipe](../deploy/podman/postgres/README.md); private-build/release signing
 and portable artifact attestation remain v0.9 and later distribution owners.
 
-UNKNOWN/HIGH/CRITICAL findings block execution, including unfixed ones. An UNKNOWN
-finding can pass only with an exact-image/module/version, evidence-bound
-not-affected review valid for at most 30 days. HIGH/CRITICAL cannot use this path.
-The OpenBao binary's affected legacy OpenPGP packages are absent; its single
-UNKNOWN advisory is retained, not globally ignored. See the
-[analysis and expiry](../security/advisories/README.md). Local Trivy
-configuration/environment, ignore files/policies and VEX filters cannot remove
-findings from this gate. Original PostgreSQL has 42 reported findings; the
-qualified Wolfi replacement and both current service images have zero reported
-HIGH/CRITICAL findings. No CVE waiver is admitted. PostgreSQL's source-built C
+Strict UNKNOWN/HIGH/CRITICAL admission includes unfixed findings. An UNKNOWN
+finding can pass strict admission only with an exact-image/module/version,
+evidence-bound not-affected review valid for at most 30 days; HIGH/CRITICAL
+cannot use that path. The earlier OpenPGP not-affected review is historical and
+expired. The current OpenBao bundled go-jose HIGH finding remains affected,
+accepted solely by the [development policy](DEVELOPMENT_IMAGE_POLICY.md).
+Local Trivy configuration, ignore files/policies and VEX cannot hide findings.
+Original official PostgreSQL remains blocked; current PostgreSQL/Valkey have no
+blocking findings. PostgreSQL's source-built C
 application is recorded explicitly with its source hash; Trivy's OS inventory
 does not claim automatic advisory analysis of that compiled C source. Official
 PostgreSQL release/advisory review remains required. The Cargo inventory
@@ -77,7 +76,7 @@ admitted behavior. Default portable crates stay dependency-minimal. Planned
 Leptos/Axum/Tokio/Rustls/tokio-postgres choices are outer adapters; their exact
 versions are selected live when implemented, not invented today.
 
-The latest openbao SDK is reserved for its own hosted adapter; this setup
+The latest openbao-sdk crate is reserved for its own hosted adapter; this setup
 exercises the real server API for test bootstrap and admits no runtime SDK yet.
 Record SDK-owned HTTP/TLS as a replacement risk. First-party ownership does not
 substitute for provider review. Keep EUPL-1.2 SPDX metadata consistent and include
@@ -109,3 +108,12 @@ Trusted assessment and exact source/artifact/pack/model/SBOM/toolchain/signing
 identity bindings require the planned distribution gates. Current source/report
 metadata validation authenticates neither assessor nor artifacts. GitHub CodeQL
 Default/settings and actual CI evidence remain separate external requirements.
+
+## v0.4 development update
+
+The [development-only image policy](DEVELOPMENT_IMAGE_POLICY.md) adds explicit
+maintainer acceptance of pinned OpenBao bundled-Go findings for synthetic fixtures.
+The strict rules above continue for all other cases, including production, OS
+packages, provenance and scanner failures. Old UNKNOWN reviews are historical.
+The [Cargo policy](CARGO_POLICY.md) replaces count/text heuristics with reviewed
+metadata and compiler consumers. No external runtime crate is added.

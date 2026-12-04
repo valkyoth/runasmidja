@@ -13,7 +13,7 @@ The portable Runasmidja crates remain no_std; only Linux hosting is containerize
 Wolfi is a packaging choice, not a CVE waiver or security guarantee.
 
 Reuse maintained, accessible images or verified upstream artifacts before owning
-another full source build. Our PostgreSQL 19beta4 build covers a concrete current
+another full source build. Our PostgreSQL 19.0 source build covers a concrete current
 gap. A custom service build needs its own source/toolchain/dependency provenance,
 ABI/TLS/plugin compatibility, license inventory and recurring rebuild owner.
 Do not blindly copy musl-linked binaries into a glibc runtime. Runtime images

@@ -6,7 +6,7 @@ cache image or requiring paid registry credentials. The
 describes access and packaging; admission uses actual pinned metadata, inventory
 and runtime version rather than potentially stale catalogue examples.
 
-- Version: Valkey 9.1.2, Wolfi package 9.1.2-r2; Linux/amd64 only.
+- Version: Valkey 9.2.1 (exact package revision recorded in the current SBOM); Linux/amd64 only.
 - Signed index: `sha256:0d4a661641c6bffe0f2a95cd6adb5dff7b6884dbc3645f59d304961ad99bb021`.
 - Platform leaf: `cgr.dev/chainguard/valkey@sha256:46daab244007fcd928009a4202f5ec090119441f90b350c3430c5d2982d59818`.
 - Identity: `https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main`.

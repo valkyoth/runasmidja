@@ -12,8 +12,8 @@ def smoke():
     for name in ('recovery.json', 'provision-role.json', 'runtime-role.json', 'postgres.password', 'app-db.password', 'valkey.password', 'bao.key'):
         read_private(STATE / name)
     version = podman('exec', NAMES['postgres'], 'psql', '-U', 'postgres', '-Atc', 'SHOW server_version').stdout.strip()
-    if not version.startswith('19beta4'):
-        raise RuntimeError('PostgreSQL must be 19 beta 4 for this baseline')
+    if version != '19.0':
+        raise RuntimeError('PostgreSQL must be exactly 19.0 for this baseline')
     podman('exec', '-i', NAMES['postgres'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-v', 'ON_ERROR_STOP=1',
         data='BEGIN; CREATE TEMP TABLE runasmidja_smoke (id bigint PRIMARY KEY); INSERT INTO runasmidja_smoke VALUES (1); ROLLBACK;')
     flags = podman('exec', NAMES['postgres'], 'psql', '-U', 'postgres', '-Atc',

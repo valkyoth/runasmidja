@@ -1,6 +1,21 @@
 # Changelog
 
-## 0.3.0 — pentest PASS; final GitHub/tag pending
+## 0.4.0 — candidate; pentest NOT RUN
+
+- Replace source-text no_std heuristics with reviewed Cargo declarations/resolution
+  and independent/joint native, bare-metal and Wasm compiler consumers.
+- Test feature unification, default/optional/target/build/dev edges, std/alloc
+  leakage and inherited unsafe-forbid policy; no new runtime dependencies.
+- Refresh Rust to 1.100.1, security/Python/image tooling and monitored SDK/services.
+  The planned SDK is now openbao-sdk 2.3.0; it is not admitted into runtime code.
+- Qualify PostgreSQL 19.0, OpenBao 2.7.3 and Valkey 9.2.1 with separate retained
+  fixture custody. Adapt Pawalyze's GA entrypoint and development-risk tooling.
+- Retain OpenBao bundled-Go findings under explicit development-only approval;
+  all OS-package, scanner and provenance failures remain blocking.
+- See [scope](docs/releases/v0.4.0-scope.md), [notes](release-notes/v0.4.0.md)
+  and [assessment](security/pentest/v0.4.0.md).
+
+## 0.3.0 — released; signed tag, pentest and GitHub PASS
 
 - Maintainer accepted `fdaa486`: SAST-001 fixed with no new findings.
 - Remediate Low SAST-001: enable and verify platform action SHA enforcement,

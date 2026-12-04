@@ -35,11 +35,11 @@ def removable(info, images):
 
 
 def switch(target):
-    if INSTANCE != 'v023-wolfi-bao' or target not in ('official', 'wolfi'):
-        raise RuntimeError('Switch is limited to the v0.2.3 qualification fixture')
+    if INSTANCE != 'v040-current' or target not in ('official', 'wolfi'):
+        raise RuntimeError('Switch is limited to the v0.4.0 qualification fixture')
     os.environ['RUNASMIDJA_OPENBAO_PROFILE'] = target
     selected_image()
-    verify_images(fixture_images())
+    verify_images(fixture_images(), development=True)
     preflight()
     before = custody()
     pending = STATE / 'bao-switch.json'

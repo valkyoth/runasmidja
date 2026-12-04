@@ -22,7 +22,7 @@ class BuildRetryTests(unittest.TestCase):
     def environment(self, folder, patches, fault):
         state = Path(folder)
         source = b'public source fixture'
-        (state / 'postgresql-19beta4.tar.bz2').write_bytes(source)
+        (state / 'postgresql-19.0.tar.bz2').write_bytes(source)
         progress = {'builds': 0, 'loaded': False, 'image': None}
         def sandbox(recipe):
             progress['builds'] += 1

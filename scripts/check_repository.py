@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Validate file limits, portable graph, documentation links and workflow pins."""
-import json
 import re
-import subprocess
-import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,23 +32,12 @@ def check(root=ROOT):
                 continue
             if not (path.parent / target.split("#", 1)[0]).exists():
                 errors.append(f"{path}: missing link {target}")
-    for manifest in (root / "crates").glob("*/Cargo.toml"):
-        config = tomllib.loads(manifest.read_text())
-        if config.get("package", {}).get("name") == "runasmidja-server":
-            continue
-        source = manifest.parent / "src/lib.rs"
-        if "#![no_std]" not in source.read_text():
-            errors.append(f"{source}: missing no_std")
-        for dependency in config.get("dependencies", {}).values():
-            if not isinstance(dependency, dict) or "path" not in dependency:
-                errors.append(f"{manifest}: external dependency in portable foundation")
     return errors
 
 if __name__ == "__main__":
     issues = check()
     if issues:
         raise SystemExit("\n".join(issues))
-    metadata = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--offline", "--format-version", "1"], cwd=ROOT))
-    if len(metadata["packages"]) != len(metadata["workspace_members"]):
-        raise SystemExit("Unexpected external dependency; review admission policy")
+    from cargo_policy import check as check_cargo_policy
+    check_cargo_policy(ROOT)
     print("Repository policy: PASS")

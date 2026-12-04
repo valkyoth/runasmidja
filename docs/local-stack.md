@@ -8,13 +8,14 @@ Podman must support `build --inherit-labels=false --inherit-annotations=false`.
 Container builds, image scans and real service/fault qualification run locally
 before pushing, not in GitHub CI. Keep private evidence in `.local`; copy only
 reviewed public SBOMs into `sbom/images` and record results in the assessment.
+Strict `python3 scripts/image_gate.py` intentionally rejects accepted-risk OpenBao.
+`stack.py` enables the reviewed development policy only for v040-current.
 See the [pre-push split](RELEASE_RUNBOOK.md#local-pre-push-and-github-checks).
 Unsupported local build capabilities fail closed; OS/Podman updates remain
 under the maintainer's normal Tumbleweed update policy.
 
 ```sh
 python3 scripts/install_image_tools.py
-python3 scripts/image_gate.py
 python3 scripts/stack.py up
 python3 scripts/stack.py smoke
 python3 scripts/stack.py status
@@ -25,11 +26,12 @@ python3 scripts/qualification_postgres.py
 python3 scripts/build_sandbox.py --qualify
 ```
 
-PostgreSQL 19beta4 now builds automatically from pinned official source on a
-verified Wolfi base; no manual database installation is needed. The three current
-runtime inventories have zero blocking UNKNOWN/HIGH/CRITICAL findings. OpenBao
-retains one expiring not-affected UNKNOWN review; see the
-[advisory evidence](../security/advisories/README.md). The original
+PostgreSQL 19.0 now builds automatically from pinned official source on a
+verified Wolfi base; no manual database installation is needed. The current
+PostgreSQL/Valkey runtime inventories have no blocking findings. OpenBao retains
+an affected bundled-Go HIGH advisory under the explicit development-only policy;
+see [accepted risk](DEVELOPMENT_IMAGE_POLICY.md). Historical inventories and
+[advisory evidence](../security/advisories/README.md) remain available. The original
 official PostgreSQL image remains rejected (42 findings), not waived. See the
 [remediation report](../security/pentest/v0.2.0.md) and
 [image inventories](../sbom/images/README.md).
@@ -51,8 +53,8 @@ do not waive CVEs and must be reviewed again on digest changes. Startup always
 scans, with unfixed findings included and no ignore/VEX filter. Completed scans retain local per-image SBOMs even when findings block admission.
 An operational scanner failure cannot produce fresh valid evidence.
 
-The v0.2.3 fixture uses `.local/stacks/v023-wolfi-bao` and
-`runasmidja-v023-wolfi-bao-*` containers,
+The v0.4 fixture uses `.local/stacks/v040-current` and
+`runasmidja-v040-current-*` containers,
 network and PostgreSQL volume. `RUNASMIDJA_STACK_ID` accepts a bounded lowercase
 identifier for a separate test profile; ports stay fixed, so run only one profile
 at a time. Every mutation verifies project/service/instance ownership labels.
@@ -135,7 +137,7 @@ delivery limitation. Python/process memory, PostgreSQL test-client environment
 and local backup/swap custody are not secure-erasure claims.
 
 Private/internal network, loopback-only publications, 512 MiB/1 CPU/128 PID service
-limits and a 64 MiB cache apply. PostgreSQL 19beta4 uses SCRAM host authentication
+limits and a 64 MiB cache apply. PostgreSQL 19.0 uses SCRAM host authentication
 including localhost; its runtime role is nonadministrative. Valkey's default
 user is off; app ACL grants only get/set/del/ping on `runasmidja:*` keys.
 New containers use 1 MiB k8s-file log rotation; qualification reads only the
@@ -235,6 +237,8 @@ recreated through ownership/mount-checked maintenance; data is never reset.
 
 ## OpenBao Wolfi profile and same-version rollback (v0.2.3)
 
+The heading is retained for existing links; current v0.4 limitations follow.
+
 Default `RUNASMIDJA_OPENBAO_PROFILE=wolfi` selects the locally admitted static
 upstream executable on Wolfi. `official` selects only the exact signed upstream
 image. Unknown values fail before fixture custody is created. The source pins
@@ -242,29 +246,16 @@ in images.json remain official; `fixture_images()` resolves the selected profile
 and private image receipt before admission. See the
 [recipe, provenance and limits](../deploy/podman/openbao/README.md).
 
-The new default instance keeps prior v022 fixture custody separate and untouched.
-To operate that previous fixture, explicitly set both
-`RUNASMIDJA_STACK_ID=v022-wolfi-valkey` and `RUNASMIDJA_OPENBAO_PROFILE=official`.
-Stop it before starting the default instance; their loopback ports are shared.
-
-To test rollback of the **same initialized v023 vault**, retaining all data:
-
-```sh
-python3 scripts/switch_openbao.py official
-RUNASMIDJA_OPENBAO_PROFILE=official python3 scripts/stack_qualification.py
-python3 scripts/switch_openbao.py wolfi
-python3 scripts/stack_qualification.py
-```
-
-The switch is limited to v023-wolfi-bao and the two admitted 2.7.1 images. It
-preflights ownership, image identity and exact config/data mounts, stops owned
-services, removes only the captured vault container and restarts against the
-retained data. Custody files and scoped KV credential/version values must match.
-A private pending checkpoint binds the target and original custody/value hashes;
-interruption requires retrying the same command. Do not delete the checkpoint,
-reset state, change targets or treat a failed switch as a completed rollback.
-The selected environment applies to each command; it is not a persisted default.
-A plain default command rejects a running official vault rather than replacing it.
+The v0.4 default instance and build caches preserve previous custody unchanged.
+Do not point current binaries at old beta volumes or vault state. Use the
+corresponding historical checkout and its still-valid admission policy to operate
+an older retained fixture; current startup is restricted to v040-current. Historical
+rollback evidence belongs to v0.2.3, not these refreshed images. Current official
+OpenBao rootfs findings block runtime admission, including switching to it.
+The switch helper preflights admission before stopping services. Do not waive
+OS-package findings to obtain a rollback PASS. Its current instance restriction
+is v040-current; failed or interrupted checkpoints must be retried, not deleted.
+See the [development-only approval](DEVELOPMENT_IMAGE_POLICY.md).
 
 Full qualification checks actual static executable, Wolfi base, nonroot/capability
 and kernel limits, then fills the disposable audit tmpfs and requires audited

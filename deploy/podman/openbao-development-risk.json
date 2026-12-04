@@ -1,0 +1,13 @@
+{
+  "schema": 3,
+  "scope": "disposable-development-fixture",
+  "status": "accepted-risk-not-clean",
+  "approved_on": "2026-12-04",
+  "approved_by": "Runasmidja project maintainer",
+  "reason": "Follow maintained upstream OpenBao rather than rebuilding its bundled Go runtime/libraries. The maintainer accepts upstream bundled-library findings for private, synthetic development fixtures; scanner severity alone does not halt those fixtures. This is not a clean scan, non-exploitability assessment or production approval.",
+  "upstream_image": "ghcr.io/openbao/openbao@sha256:b9418c63e2185157d8ee8689a8a93265d5aadad677d6320156172bd42ad3b10b",
+  "base_image": "cgr.dev/chainguard/wolfi-base@sha256:808baa7a83b58115758cf37dcc7ccd254fe8488e1eb437fac2c5f91f97a085c3",
+  "binary_sha256": "3bc86bbae4adaa1c79bb84670a09d4add3a4a4533d8f7eae95e23127a64a6ff8",
+  "accepted_components": "upstream-bundled-go-libraries",
+  "follow_up": "Keep Wolfi and core services current through qualified upstream updates. Retain scan reports; investigate confirmed reachable issues or active exploitation. Review deployment controls and remaining risks before production. No local fork solely to refresh embedded libraries. OS-package findings, scanner errors and provenance failures are not accepted here."
+}

@@ -59,8 +59,12 @@ and [storage/host](STORAGE_HOST_CONTRACTS.md) contracts require positive global
 fuel, secret publication checks, supervisor cleanup, actual kernel fault evidence,
 cross-store crash cuts and DNS/connect/redirect policy before support claims.
 
-Workflow policy (v0.3.0 candidate) treats YAML as untrusted structured input, bounds
+Workflow policy (released v0.3.0) treats YAML as untrusted structured input, bounds
 parsing, and validates executable reference fields and reviewed local descendants.
 Remote pinned content, shell commands, checkout mutations, parser installation and
 policy edits still require trusted review. This is an accidental-regression gate,
 not a sandbox for malicious repository authors. See [workflow policy](WORKFLOW_POLICY.md).
+
+The v0.4 [development image policy](DEVELOPMENT_IMAGE_POLICY.md) accepts affected
+upstream bundled-Go findings only in the private synthetic fixture. Compromising
+that fixture remains a risk; no production or clean-inventory claim follows.

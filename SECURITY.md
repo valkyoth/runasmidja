@@ -3,10 +3,13 @@
 Runasmidja is security-sensitive data-transformation software. Inputs, imported
 recipes, crypto, rendering, secrets, caching, database access, HTTP/TLS, plugins,
 workers and supply-chain changes require threat review and executable tests.
-The foundations through v0.2.3 are signed and tagged with accepted maintainer
-pentests and green GitHub checks. The v0.3.0 workflow-reference candidate has
-maintainer pentest **PASS**; final release commits await GitHub and tagging. Automated tests do not attest pentest PASS.
-None is a production service. See the [candidate assessment](security/pentest/v0.3.0.md).
+The foundations through v0.3.0 are signed and tagged with accepted maintainer
+pentests and green GitHub checks. The v0.4.0 portable-graph/update candidate is
+**NOT RUN** for maintainer pentesting. Automated tests cannot attest acceptance.
+None is a production service. See the [candidate assessment](security/pentest/v0.4.0.md).
+The [development image policy](docs/DEVELOPMENT_IMAGE_POLICY.md) accepts only
+upstream bundled-Go-library findings for the private synthetic OpenBao fixture;
+it retains affected findings and does not change production release requirements.
 
 Runasmidja targets a normal public website. Review findings against its actual
 supported behavior, exploitability and trust boundaries, and choose controls
@@ -47,7 +50,8 @@ and aggregates in both backends. See [search design](docs/SEARCH_DESIGN.md).
 
 Apply the additive [verification gates](docs/VERIFICATION_GATES.md) and
 [versioned gap owners](docs/gap-reconciliation-2026-10-03.md). The v0.3.0 [workflow policy](docs/WORKFLOW_POLICY.md) addresses reference-admission
-bypasses. Portable-graph checks, fixture ownership and source/report metadata
+bypasses. The v0.4 [Cargo policy](docs/CARGO_POLICY.md) adds compiler-backed portable admission.
+Fixture ownership and source/report metadata
 validation retain confirmed enforcement limits with later owners;
 metadata PASS cannot authenticate an assessor or distributed artifacts.
 Public untrusted-job endpoints remain disabled until authority, admission,

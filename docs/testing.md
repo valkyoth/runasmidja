@@ -117,3 +117,12 @@ PyYAML version). `test_workflow_policy.py`, `test_workflow_local.py` and
 resource/ambiguity boundaries. Repository regressions exercise integration.
 See [policy](WORKFLOW_POLICY.md) for the deliberately limited YAML/reference
 profile. Tests cannot authenticate remote action content or a maintainer review.
+
+## Cargo profiles and refreshed fixtures (v0.4.0)
+
+The [Cargo gate](CARGO_POLICY.md) tests real compiler consumers and adversarial
+manifest/feature fixtures. Development image policy regressions exercise strict
+versus explicit acceptance, affected findings retention, exact identities, OS
+findings, scanner/signature failures and ambiguous inventories. Actual service
+qualification uses fresh v040-current custody and refuses beta/RC volume markers.
+Heavy image/service gates remain local; no new heavy GitHub workload is introduced.

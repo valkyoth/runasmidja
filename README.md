@@ -23,12 +23,12 @@ The same Rust engine will execute in a browser worker and native hosts.
 Browser processing is the default; saving, sharing, server execution and
 external network operations are distinct explicit actions.
 
-**Current status:** foundations through `v0.2.3` are signed and tagged with
-accepted pentests and green GitHub checks. The `0.3.0` candidate replaces textual
-workflow-reference checks with bounded YAML admission. Maintainer pentest is
-**PASS**; final release commits await GitHub and tagging. No workbench, transformation, browser UI, production HTTP server or
-CyberChef parity is implemented yet. See the [0.3.0 scope](docs/releases/v0.3.0-scope.md)
-and [candidate assessment](security/pentest/v0.3.0.md).
+**Current status:** foundations through `v0.3.0` are signed and tagged with
+accepted pentests and green GitHub checks. The `0.4.0` candidate adds compiler-backed
+portable Cargo admission and refreshes the toolchain and development services.
+Maintainer pentest is **NOT RUN**. No workbench, transformations, browser UI or
+production HTTP server is implemented. See the [0.4.0 scope](docs/releases/v0.4.0-scope.md),
+[Cargo policy](docs/CARGO_POLICY.md) and [candidate assessment](security/pentest/v0.4.0.md).
 
 GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the
@@ -44,13 +44,13 @@ workstreams. These are planned controls, not implemented remediation.
 
 ## Development
 
-Rust **1.99.0**, edition 2024; EUPL-1.2. Weekly automation checks stable Rust,
+Rust **1.100.1**, edition 2024; EUPL-1.2. Weekly automation checks stable Rust,
 crates, security tools, the pinned tooling-only PyYAML parser, GitHub Actions and
 service upstream releases. Python checks use the private `.local/check-tools`
 environment; no Rust/runtime dependency is added. See [workflow policy](docs/WORKFLOW_POLICY.md).
 
 ```sh
-rustup target add --toolchain 1.99.0 thumbv7em-none-eabihf wasm32-unknown-unknown
+rustup target add --toolchain 1.100.1 thumbv7em-none-eabihf wasm32-unknown-unknown
 scripts/install_python_tools.sh
 scripts/checks.sh
 cargo run -p runasmidja-server -- 18080
@@ -67,17 +67,18 @@ python3 scripts/stack.py smoke
 python3 scripts/stack.py stop
 ```
 
-Dependencies run in rootless Podman: PostgreSQL **19 beta 4**, OpenBao **2.7.1**
-and Valkey **9.1.2**. PostgreSQL is built automatically from pinned official source
-on a verified Wolfi base. Private custody lives in ignored `.local/stacks/v023-wolfi-bao`;
-earlier `.local/stacks/*` and `.local/stack` data remain separate and retained.
-OpenBao is initialized over TLS with declarative audit, KV v2, scoped AppRole
-and revoked bootstrap root token. Image provenance and exact-digest scans run
-before startup. Untriaged UNKNOWN and all HIGH/CRITICAL findings block execution.
-OpenBao retains one digest-specific, expiring not-affected review; no other
-blocking findings were reported. See [local stack](docs/local-stack.md) and the
-[PostgreSQL recipe](deploy/podman/postgres/README.md) and
-[OpenBao recipe](deploy/podman/openbao/README.md).
+Dependencies run in rootless Podman: PostgreSQL **19.0**, OpenBao **2.7.3**
+and Valkey **9.2.1**. PostgreSQL uses pinned official source on Wolfi; OpenBao
+uses its verified upstream static binary on Wolfi; Valkey uses its official
+Chainguard Wolfi image. Private custody lives in `.local/stacks/v040-current`;
+older fixture data is retained separately, without migration.
+OpenBao initializes over TLS with audit, KV v2, scoped AppRole and revoked root.
+Signatures and exact-image scans precede startup. The maintainer-approved
+[development risk policy](docs/DEVELOPMENT_IMAGE_POLICY.md) retains OpenBao's
+bundled Go advisory as **accepted-risk-not-clean** for synthetic disposable tests.
+OS-package, scanner and provenance failures still block. This is no production waiver.
+See [local stack](docs/local-stack.md) and [PostgreSQL](deploy/podman/postgres/README.md)/
+[OpenBao](deploy/podman/openbao/README.md) recipes.
 The new fixture obtains database/cache passwords from OpenBao before dependent
 startup, using separate scoped provisioning/runtime identities and version reuse.
 Private password/ACL delivery copies remain until the v0.8 qualification. All project-operated secrets, including initialization/private
@@ -109,7 +110,7 @@ Every code file has a hard 500-line ceiling.
 [release runbook](docs/RELEASE_RUNBOOK.md),
 [security controls](docs/security-controls.md),
 [dependency policy](docs/supply-chain-security.md),
-[candidate release notes](release-notes/v0.3.0.md),
+[candidate release notes](release-notes/v0.4.0.md),
 [tagged foundation notes](release-notes/v0.1.0.md).
 
 The [original idea](docs/IDEA.md) and [supplied planning bundle](docs/reference/workbench-plan/README.md)

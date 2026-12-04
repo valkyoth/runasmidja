@@ -15,7 +15,7 @@ from postgres_image import fingerprint, candidate_receipt, commit_candidate, bou
 from build_sandbox import sandbox
 from custody import sync_parent
 
-STATE = ROOT / '.local/postgres-wolfi'
+STATE = ROOT / '.local/postgres-wolfi-v040'
 PINS = json.loads((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
 SOURCE_URL, SOURCE_SHA = PINS['url'], PINS['sha256']
 
@@ -30,7 +30,7 @@ def build():
     provenance('wolfi-base', base, policy, tool('cosign'))
     if not scan('wolfi-base', base, tool('trivy'))[0]:
         raise RuntimeError('Wolfi base vulnerability gate failed')
-    source = STATE / 'postgresql-19beta4.tar.bz2'
+    source = STATE / 'postgresql-19.0.tar.bz2'
     if not source.exists() and not source.is_symlink():
         with urllib.request.urlopen(SOURCE_URL, timeout=30) as response:
             data = response.read(30_000_001)

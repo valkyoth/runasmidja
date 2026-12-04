@@ -35,7 +35,7 @@ class SwitchRetryTests(unittest.TestCase):
                     return json.dumps({'image':'wolfi'}) if path.name=='receipt.json' else read_private(path)
                 patches.enter_context(patch.dict(os.environ, {'RUNASMIDJA_OPENBAO_PROFILE':'wolfi'}))
                 patches.enter_context(patch.object(switch, 'STATE', root))
-                patches.enter_context(patch.object(switch, 'INSTANCE', 'v023-wolfi-bao'))
+                patches.enter_context(patch.object(switch, 'INSTANCE', 'v040-current'))
                 for name in ('selected_image', 'verify_images', 'fixture_images', 'preflight', 'removable'):
                     patches.enter_context(patch.object(switch, name))
                 patches.enter_context(patch.object(switch, 'cached_image', return_value='wolfi'))

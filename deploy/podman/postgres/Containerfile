@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: EUPL-1.2
-FROM cgr.dev/chainguard/wolfi-base@sha256:fbcaceb3a1eedec23eb80df9328f9be4a438546836ec15a67df39a104096d44a AS build
+FROM cgr.dev/chainguard/wolfi-base@sha256:808baa7a83b58115758cf37dcc7ccd254fe8488e1eb437fac2c5f91f97a085c3 AS build
 RUN apk add --no-cache build-base bison flex openssl-dev zlib-dev pkgconf bzip2 perl
-COPY postgresql-19beta4.tar.bz2 /tmp/postgresql.tar.bz2
-RUN echo '83157ee9c599d03b2f7a3d73ef3a56ec24e0e79cc2b3501a64d1364f56398c86  /tmp/postgresql.tar.bz2' | sha256sum -c - \
+COPY postgresql-19.0.tar.bz2 /tmp/postgresql.tar.bz2
+RUN echo 'a89fd70efbad6a08c7dbed8d4872e3af30170d9e5ca9dc7906523be95b4e692d  /tmp/postgresql.tar.bz2' | sha256sum -c - \
  && mkdir /src && tar -xjf /tmp/postgresql.tar.bz2 -C /src --strip-components=1 \
  && cd /src && ./configure --prefix=/usr/local --without-readline --without-icu --with-openssl --with-system-tzdata=/usr/share/zoneinfo \
  && make -s -j4 && make -s DESTDIR=/out install \
  && cd contrib && make -s -j4 && make -s DESTDIR=/out install
-FROM cgr.dev/chainguard/wolfi-base@sha256:fbcaceb3a1eedec23eb80df9328f9be4a438546836ec15a67df39a104096d44a
+FROM cgr.dev/chainguard/wolfi-base@sha256:808baa7a83b58115758cf37dcc7ccd254fe8488e1eb437fac2c5f91f97a085c3
 RUN apk add --no-cache libssl3 zlib glibc-locale-posix tzdata \
  && addgroup -g 999 postgres && adduser -u 999 -G postgres -H -D -s /bin/sh postgres \
  && mkdir -p /var/lib/postgresql /var/run/postgresql \

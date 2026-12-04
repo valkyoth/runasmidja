@@ -49,7 +49,7 @@ drift fail closed. No network calls or workflow execution occur during admission
 
 ## Tooling and maintenance
 
-PyYAML **6.0.3**, MIT license, is a development/checking dependency only. The separate `sbom/workflow-tooling.cdx.json` records its tooling scope. Rust and
+PyYAML **6.0.4**, MIT license, is a development/checking dependency only. The separate `sbom/workflow-tooling.cdx.json` records its tooling scope. Rust and
 production/container dependency graphs are unchanged. Its exact upstream wheel
 hashes are retained in `scripts/python-tools.lock`; no source build or transitive
 package is admitted by installation. `scripts/install_python_tools.sh` installs
@@ -70,7 +70,7 @@ Upstream references reviewed on 2026-10-04:
 
 - [GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) defines executable step/job reference positions and workflow file locations.
 - [PyYAML documentation](https://pyyaml.org/wiki/PyYAMLDocumentation) describes event/node parsing APIs and loader behavior.
-- [Official PyPI metadata](https://pypi.org/pypi/PyYAML/6.0.3/json) supplies the version, MIT metadata, wheel hashes and published vulnerability inventory.
+- [Official PyPI metadata](https://pypi.org/pypi/PyYAML/6.0.4/json) supplies the version, MIT metadata, wheel hashes and published vulnerability inventory.
 
 ## Trust limits and deferred owners
 

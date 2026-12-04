@@ -7,11 +7,11 @@
 | Code size | Implemented | scripts/check_repository.py, rejection tests, hard 500-line limit |
 | Integer overflow | Implemented | Release overflow-checks, abort policy |
 | Dependency/source/license policy | Configured | deny.toml, Cargo.lock, audit gate |
-| CI action provenance | Live SHA enforcement enabled; maintainer accepted v0.3.0 | Platform `sha_pinning_required=true` verified 2026-10-04; read-only live policy checker; full commit pins and weekly Actions Dependabot; reusable workflow coverage remains repository checks/review |
+| CI action provenance | Live SHA enforcement enabled; maintainer accepted v0.3.0 | Platform `sha_pinning_required=true` verified 2026-12-04; read-only live policy checker; full commit pins and weekly Actions Dependabot; reusable workflow coverage remains repository checks/review |
 | Tool provenance/freshness | Configured | Exact archive SHA-256 and versions; live freshness workflow |
 | Verified tool compilation | Implemented; maintainer retest accepted | CI compiles exact verified archive offline; corrupt/offline/traversal regressions |
 | Wolfi static probe qualification | Implemented; maintainer accepted v0.2.1 | Signed base/platform, exact archive/executable binding, live kernel limits/capabilities, owned cleanup; native/scratch regressions |
-| Fixture image provenance/inventory | Implemented; v0.2.0 accepted, v0.2.2 maintainer accepted | Signed OpenBao/Wolfi index-to-leaf binding, signed Wolfi Valkey index (exact official exception only for rollback), source-built PostgreSQL config/layer binding, per-image inventory and UNKNOWN/HIGH/CRITICAL rejection; only evidence-bound expiring UNKNOWN not-affected reviews; original PostgreSQL remains blocked |
+| Fixture image provenance/inventory | Implemented; v0.2.0 accepted, v0.2.2 maintainer accepted | Signed OpenBao/Wolfi index-to-leaf binding, signed Wolfi Valkey index (exact official exception only for rollback), source-built PostgreSQL config/layer binding, per-image inventory and UNKNOWN/HIGH/CRITICAL rejection; strict admission plus explicit [development-only bundled-Go acceptance](DEVELOPMENT_IMAGE_POLICY.md); original PostgreSQL remains blocked |
 | Public build containment | Implemented; maintainer retest accepted | Checked CPU/memory/PID owned cgroup and build-step limits, private 3 GiB store, pre-write 512 MiB atomic archive cap; actual build/kernel/tmpfs and failure regressions |
 | Public SBOM privacy | Implemented; maintainer retest accepted | Known host-root/URI/traversal detection in parsed keys and values; explicit module-name compatibility and privacy limits; see [evidence policy](IMAGE_EVIDENCE.md) |
 | Scanner completion and build publication | Implemented; maintainer retest accepted | Nonzero scanner exits always reject; findings evaluated only after completion; candidate scan/import/identity checks precede final receipt; failure/retry and previous-artifact preservation regressions |
@@ -25,8 +25,8 @@
 | Search optionality and live authorization | Planned | Early SearchService, repository/Meilisearch profiles, metadata allowlist, outbox and current-authority rechecks; see [design](SEARCH_DESIGN.md) |
 | PostgreSQL/Valkey test controls | Implemented harness | Runtime DB role, cache ACL/prefix/TTL/memory, loopback ports |
 | Release metadata readiness | Configured; limited | Report shape/digest/lineage/SBOM-presence only; no assessor/artifact authentication; trusted review required |
-| Workflow reference admission | Implemented candidate; maintainer pentest PASS | Bounded structural YAML for both suffixes, remote commits, container digests and reviewed recursive local references; [policy and limits](WORKFLOW_POLICY.md) |
-| Portable graph enforcement hardening | Required; v0.4.0 | no_std comment spoof and dependency/feature graph limits retain their [owners](gap-reconciliation-2026-10-03.md) |
+| Workflow reference admission | Released v0.3.0; maintainer pentest PASS | Bounded structural YAML for both suffixes, remote commits, container digests and reviewed recursive local references; [policy and limits](WORKFLOW_POLICY.md) |
+| Portable graph enforcement hardening | Implemented v0.4.0 candidate; pentest NOT RUN | Reviewed dependency/feature profiles, independent/joint compiler consumers, real negative fixtures; [limits](CARGO_POLICY.md) |
 | Fixture ownership/drift | Minimum ownership implemented; full drift pending v0.5 | Project/service/instance labels before network/volume/container reuse and stop; pinned image ID checked. Full fingerprints and inspect/mutate races unqualified |
 | Wolfi Valkey fixture | Implemented; v0.2.2 maintainer accepted | Exact version/base, auth/ACL/key denials, real eviction, kernel restrictions, outage/restart/nonpersistence and preserved-instance-only official rollback; nonzero host/container UID and selected-engine rootless enforcement |
 | Valkey expiry evidence | Required; planned | Current smoke accepts EX then deletes; actual TTL/countdown/expiry qualification remains pending |
@@ -58,3 +58,6 @@ evidence locks, immutable snapshots, canonical exports, descriptor custody,
 strict JSON/Unicode, resource budgets and known-path detection have tested
 remediation. This is bounded fixture/evidence assurance, not production approval;
 see [assessment](../security/pentest/v0.2.3.md). GitHub passed and v0.2.3 is signed/tagged.
+
+The v0.4 candidate adds [reviewed Cargo graphs and compiler consumers](CARGO_POLICY.md).
+Its maintainer pentest is NOT RUN; fixture ownership/drift remains v0.5.0.

@@ -6,30 +6,33 @@ plus their Wolfi build base. They
 supplement the separate Cargo-only inventory. The local PostgreSQL marker and selected Wolfi OpenBao profile
 resolve to immutable image IDs bound by their private build receipts.
 
-Current images scanned on 2026-10-04 using reviewed Trivy 0.75.0, with
-`--scanners vuln`, UNKNOWN/HIGH/CRITICAL severity, unfixed findings included and
-no ignore/VEX policy. The historical official PostgreSQL report retains its
-2026-10-03 HIGH/CRITICAL scan; it was not regenerated or admitted.
-The database was updated at 2026-10-03T14:28:08Z and downloaded at 17:22:49Z.
+Current images scanned on 2026-12-04 using reviewed Trivy 0.77.0, with
+UNKNOWN/HIGH/CRITICAL severity, unfixed findings included, fresh advisory data
+and no ignore/VEX policy. Each committed current report is an identity-checked
+copy of an immutable local snapshot. Historical rollback files retain their
+original dates and do not authorize execution with current pins.
 
-| Image | Inventory components | Reported findings | Execution disposition |
-| --- | --- | --- | --- |
-| Wolfi OpenBao | 313 | 1 UNKNOWN, 0 HIGH/CRITICAL | Signed inputs, local archive binding; exact-image review expires 2026-11-02 |
-| Official OpenBao (rollback) | 322 | 1 UNKNOWN, 0 HIGH/CRITICAL | Signed index; original exact-image review expires 2026-11-02 |
-| Wolfi/PostgreSQL | 24 | 0 | Authorized public-source build; local archive/config/layer binding |
-| Wolfi Valkey | 20 | 0 | Signed Chainguard index binds exact platform leaf |
-| Official Valkey (rollback) | 24 | 0 | Exact unsigned-image exception approved by maintainer |
-| Wolfi base | 20 | 0 | Signed Chainguard index binds exact platform leaf |
-| Original official PostgreSQL (historical) | 151 | 42 HIGH/CRITICAL | BLOCKED; not executed by current fixture |
+| Image | Components | Findings | Disposition |
+| --- | ---: | --- | --- |
+| Wolfi OpenBao 2.7.3 | 313 | 1 HIGH (CVE-2026-116587) | Accepted risk for synthetic development only; not clean |
+| Wolfi/PostgreSQL 19.0 | 24 | 0 blocking | Verified source/base and local archive binding |
+| Wolfi Valkey 9.2.1 | 20 | 0 blocking | Signed index binds platform leaf |
+| Wolfi base | 20 | 0 blocking | Signed index binds platform leaf |
+| Wolfi probe base | 4 | 0 blocking | Signed index binds platform leaf |
+| Wolfi Runasmidja probe | 5 | 0 blocking | Local archive/executable binding and actual probe qualification |
 
-The qualified local PostgreSQL image ID is
-`sha256:1c2b3174ef094bf8344a587a74c79bb130af033ccb3e11cb2bf5e738fe0bdf9d`.
-Its scanned Docker archive SHA-256 is
-`feb3101d0fbdefe7276326e985e0c0b854cd51949f25032ce5f44d45daeaacc8`.
-The [recipe/source pins](../../deploy/podman/postgres/README.md) describe official
-source custody, base publisher verification, current signed APK dependencies,
-runtime configuration and the trusted-host receipt limitation. Builds are not
-claimed bit-for-bit reproducible or publisher-signed portable artifacts.
+Old official OpenBao/Valkey and blocked PostgreSQL reports are historical. The
+current upstream OpenBao source-rootfs diagnostic is retained privately; it has
+OS findings and is not admitted for runtime. Only its hash-verified static binary
+is copied to the independently scanned Wolfi image. See
+[development risk approval](../../docs/DEVELOPMENT_IMAGE_POLICY.md).
+
+The local PostgreSQL image ID is
+`sha256:9cfc2e737b1b3476767bbdd812bcc876e05fc0ce7c8f6a009216ac90ef2f81d0`.
+The local OpenBao image ID is
+`sha256:5f36c0df9e753916349bafb9cb7499906b452ce0c693f72287934853e7aa46ad`.
+Private receipts bind source recipes and archive hashes. These are trusted-host
+local builds, not bit-for-bit reproducible or publisher-signed distributions.
 
 The PostgreSQL application is explicitly recorded with the official source hash
 and license; Trivy inventories the runtime OS libraries but does not automatically
@@ -38,14 +41,14 @@ and release review remains necessary. A zero scanner result is not a pentest PAS
 
 The original blocked scan is retained in
 [postgres-official-blocked-2026-10-03.cdx.json](postgres-official-blocked-2026-10-03.cdx.json).
-No CVE waiver or ignore/VEX filter is admitted. OpenBao's UNKNOWN
-[GO-2026-5932 review](../../security/advisories/README.md) binds the pinned binary's
-complete affected-package absence inventory, exact module/version and expiring
-evidence. The advisory remains visible; it is not blanket-ignored. The original
-PostgreSQL provenance exception did not waive its findings.
+No ignore/VEX filter removes findings. The earlier
+[GO-2026-5932 review](../../security/advisories/README.md) is historical and expired;
+it does not authorize the refreshed OpenBao binary. The original PostgreSQL
+provenance exception did not waive its findings.
 
-Run `python3 scripts/install_image_tools.py`, then `python3 scripts/image_gate.py`
-to regenerate reports in ignored `.local/image-evidence`. Startup always rescans.
+Run `python3 scripts/install_image_tools.py`, then `python3 scripts/stack.py smoke`
+to regenerate development-profile reports. Strict `python3 scripts/image_gate.py`
+intentionally rejects accepted-risk OpenBao. Startup always rescans.
 Heavy qualification and evidence retention are local, not GitHub CI. Committed
 snapshots are evidence for these specific images and scanner database, not future
 rebuilds or advisory databases.

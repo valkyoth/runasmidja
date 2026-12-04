@@ -6,7 +6,7 @@ try:
 except ImportError as error:
     raise RuntimeError('Run scripts/install_python_tools.sh and use .local/check-tools/bin/python3') from error
 
-VERSION = '6.0.3'
+VERSION = '6.0.4'
 MAX_BYTES = 128 * 1024
 MAX_EVENTS = 20_000
 MAX_TOKENS = 40_000

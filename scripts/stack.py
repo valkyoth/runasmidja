@@ -19,7 +19,7 @@ def up():
     files()
     preflight()
     images = fixture_images()
-    verify_images(images)
+    verify_images(images, development=True)
     for image in images.values():
         if podman('image', 'exists', image, allowed=(0, 1)).returncode:
             podman('pull', image)
@@ -82,7 +82,7 @@ def main():
             upgrade_bounds(fixture_images())
         else:
             preflight()
-            verify_images(fixture_images())
+            verify_images(fixture_images(), development=True)
             from stack_smoke import smoke
             smoke()
 

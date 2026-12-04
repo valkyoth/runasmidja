@@ -12,7 +12,7 @@ from podman_guard import podman, require_rootless
 from process_limits import run_bounded
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE = ROOT / '.local/openbao-wolfi'
+STATE = ROOT / '.local/openbao-wolfi-v040'
 RECIPE = ROOT / 'deploy/podman/openbao'
 MARKER = 'local:openbao-wolfi'
 
@@ -24,7 +24,7 @@ def pins():
 def fingerprint():
     files = {name: bounded_hash(RECIPE / name, 65536) for name in
              ('Containerfile', '.containerignore', 'image.lock.json', 'OPENBAO-LICENSE')}
-    for name in ('openbao_image.py', 'build_openbao_image.py', 'openbao_material.py', 'openbao_lock.py', 'image_evidence.py',
+    for name in ('openbao_image.py', 'build_openbao_image.py', 'openbao_material.py', 'openbao_lock.py', 'image_evidence.py', 'development_openbao.py',
                  'podman_guard.py', 'stream_archive.py', 'image_archive.py', 'process_limits.py'):
         files[name] = bounded_hash(ROOT / 'scripts' / name, 65536)
     return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
@@ -87,7 +87,7 @@ def selected_image():
     # Release shared custody before requesting exclusive access; the builder
     # rechecks existence so simultaneous cold starts do not both rebuild.
     from build_openbao_image import build
-    build(if_missing=True)
+    build(if_missing=True, development=True)
     return cached_image()
 
 

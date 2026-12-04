@@ -1,6 +1,6 @@
 # Runasmidja Implementation Plan
 
-Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3 tagged; v0.3.0 workflow-reference candidate; maintainer pentest PASS; GitHub/tag pending.
+Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 feature/target candidate; maintainer pentest NOT RUN.
 The authorized Wolfi/PostgreSQL fixture passes scans and real qualification; see the
 [assessment](../security/pentest/v0.2.0.md).
 
@@ -32,7 +32,7 @@ compromise protection; no high-assurance browser support is claimed now.
 
 ## Engineering rules
 
-- Pin current stable Rust 1.99.0, edition 2024/resolver 3. The compiler floor
+- Pin current stable Rust 1.100.1, edition 2024/resolver 3. The compiler floor
   follows reviewed stable upgrades; no older MSRV is promised.
 - Check upstream versions weekly and before dependency/tool changes. Keep
   exact lockfiles, immutable image references and workflow action commits.
@@ -74,7 +74,7 @@ Extract the following only when real behavior needs ownership:
 | runasmidja-html | Inert formatting and owned web-boundary contracts | portable core + host adapter |
 | runasmidja-crypto | Secret/provider policy seams, distinct analysis/live security | portable core + host adapter |
 | runasmidja-postgres / runasmidja-mysql | Backend-owned migrations and repository conformance | std adapters |
-| runasmidja-openbao | Latest reviewed openbao SDK, AppRole and leases | std adapter |
+| runasmidja-openbao | Latest reviewed openbao-sdk crate, AppRole and leases | std adapter |
 | runasmidja-valkey | Optional bounded cache and invalidation | std adapter |
 | runasmidja-search-meilisearch | Optional saved-metadata search and outbox consumer | std adapter |
 | runasmidja-browser / runasmidja-web | Wasm worker bindings and accessible Rust DOM UI | browser host |
@@ -87,8 +87,8 @@ provider footprint or review size justify separation. `lib.rs` exports;
 ## Implementation order
 
 Repository and container fixtures come first so every later hosted feature can
-test itself. The current bounded pass is [workflow reference policy](releases/v0.3.0-scope.md);
-v0.4.0 feature/target admission remains next. Released [OpenBao-first provisioning](releases/v0.2.0-scope.md) ensures vault
+test itself. The current bounded pass is [feature/target admission](releases/v0.4.0-scope.md);
+v0.5.0 fixture ownership/drift remains next. Released [OpenBao-first provisioning](releases/v0.2.0-scope.md) ensures vault
 initialization precedes PostgreSQL/Valkey credentials and startup. Qualify private
 temporary delivery and build/release identity separately. Then prove one
 transformation on native and actual browser hosts using the preceding checked
@@ -171,7 +171,7 @@ same semantics on real containers and preserves a tested rollback path.
 
 Separate HTML generation, inbound/outbound HTTP, native TLS and database TLS.
 Vef and Brynja integration must consume verified current APIs when ready;
-default builds require no sibling directory. The openbao SDK has its own HTTP/TLS
+default builds require no sibling directory. The openbao-sdk crate has its own HTTP/TLS
 transport: isolate and inventory that replacement risk, rather than pretend it
 already uses a Runasmidja connector. Browser Fetch/HTTPS remains browser-owned.
 A second adapter and shared contracts prove boundaries even when siblings are

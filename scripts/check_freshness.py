@@ -79,7 +79,7 @@ def main():
     metadata = json.loads((ROOT / 'docs/upstream-lock.json').read_text())
     for repo, version in metadata['github_releases'].items():
         compare(repo, version, lambda repo=repo: json.loads(fetch(f'https://api.github.com/repos/{repo}/releases/latest'))['tag_name'])
-    compare('OpenBao SDK (planned adapter)', metadata['openbao_sdk'], lambda: crate_version(json.loads(fetch('https://crates.io/api/v1/crates/openbao'))))
+    compare('OpenBao SDK (planned adapter)', metadata['openbao_sdk'], lambda: crate_version(json.loads(fetch('https://crates.io/api/v1/crates/openbao-sdk'))))
     compare('PostgreSQL 19 release', metadata['postgres'], lambda: postgres_version(fetch('https://www.postgresql.org/ftp/source/').decode()))
     source = json.loads((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
     compare('PostgreSQL source checksum', source['sha256'], lambda: fetch(source['checksum_source']).decode().split()[0])

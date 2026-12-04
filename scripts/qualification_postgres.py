@@ -46,7 +46,9 @@ def denied(image, folder, case, expected):
     else:
         (cluster / 'PG_VERSION').write_text('18' if case == 'wrong-version' else '19')
         if case != 'incomplete':
-            (cluster / '.runasmidja-ready').write_text('wrong' if case == 'wrong-ready' else '19beta4:runasmidja')
+            marker = {'wrong-ready': 'wrong', 'beta-volume': '19beta4:runasmidja',
+                      'rc-volume': '19rc2:runasmidja'}.get(case, '19.0:runasmidja')
+            (cluster / '.runasmidja-ready').write_text(marker)
     def contents():
         return {str(path.relative_to(root)): ('link', str(path.readlink())) if path.is_symlink()
                 else ('file', path.read_bytes()) for path in root.rglob('*') if path.is_symlink() or path.is_file()}
@@ -97,16 +99,18 @@ def qualify():
              'password-symlink': None, 'trust-auth': None, 'legacy': 'Legacy data requires migration',
              'partial': 'Partial database requires recovery', 'data-symlink': 'Database symlink refused',
              'incomplete': 'Incomplete database initialization', 'wrong-version': 'Database version refused',
-             'wrong-ready': 'Incomplete database initialization'}
+             'wrong-ready': 'Incomplete database initialization',
+             'beta-volume': 'Incomplete database initialization',
+             'rc-volume': 'Incomplete database initialization'}
     with tempfile.TemporaryDirectory(prefix='pg-denials-', dir=STATE) as directory:
         for case, expected in cases.items():
             denied(image, Path(directory), case, expected)
-    print('Actual PostgreSQL UTF8/locale/runtime inventory and 12 fail-closed initialization profiles: PASS')
+    print('Actual PostgreSQL UTF8/locale/runtime inventory and 14 fail-closed initialization profiles: PASS')
 
 
 if __name__ == '__main__':
     with fixture_lock():
         from image_gate import verify_images
         from postgres_image import fixture_images
-        verify_images(fixture_images())
+        verify_images(fixture_images(), development=True)
         qualify()
