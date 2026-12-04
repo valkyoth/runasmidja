@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 — candidate; pentest NOT RUN
+## 0.4.0 — candidate; pentest PASS for the disposable foundation
 
 - Replace source-text no_std heuristics with reviewed Cargo declarations/resolution
   and independent/joint native, bare-metal and Wasm compiler consumers.

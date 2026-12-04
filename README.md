@@ -26,7 +26,7 @@ external network operations are distinct explicit actions.
 **Current status:** foundations through `v0.3.0` are signed and tagged with
 accepted pentests and green GitHub checks. The `0.4.0` candidate adds compiler-backed
 portable Cargo admission and refreshes the toolchain and development services.
-Maintainer pentest is **NOT RUN**. No workbench, transformations, browser UI or
+Maintainer pentest is **PASS** for the disposable foundation. No workbench, transformations, browser UI or
 production HTTP server is implemented. See the [0.4.0 scope](docs/releases/v0.4.0-scope.md),
 [Cargo policy](docs/CARGO_POLICY.md) and [candidate assessment](security/pentest/v0.4.0.md).
 

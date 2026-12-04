@@ -4,8 +4,8 @@ Runasmidja is security-sensitive data-transformation software. Inputs, imported
 recipes, crypto, rendering, secrets, caching, database access, HTTP/TLS, plugins,
 workers and supply-chain changes require threat review and executable tests.
 The foundations through v0.3.0 are signed and tagged with accepted maintainer
-pentests and green GitHub checks. The v0.4.0 portable-graph/update candidate is
-**NOT RUN** for maintainer pentesting. Automated tests cannot attest acceptance.
+pentests and green GitHub checks. The v0.4.0 portable-graph/update candidate has
+**PASS** for the disposable foundation. Automated tests cannot attest acceptance.
 None is a production service. See the [candidate assessment](security/pentest/v0.4.0.md).
 The [development image policy](docs/DEVELOPMENT_IMAGE_POLICY.md) accepts only
 upstream bundled-Go-library findings for the private synthetic OpenBao fixture;

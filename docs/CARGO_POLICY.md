@@ -1,6 +1,6 @@
 # Cargo feature and target admission
 
-v0.4.0 candidate; maintainer pentest NOT RUN. The six first-party crates have no
+v0.4.0 candidate; maintainer pentest PASS for the disposable foundation. The six first-party crates have no
 external Rust dependencies. `cargo_policy.py` uses Cargo metadata, not dependency
 counts or Rust comment matching. `docs/cargo-policy.json` explicitly admits each
 package/version/source/path, feature map, full dependency declarations and build
