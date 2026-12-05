@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 — candidate
+## 0.8.0 — pentest passed, pending tag
 
 The private fixture retrieves credentials from OpenBao on every startup.
 Service-specific tmpfs files are unlinked after consumption. Development
