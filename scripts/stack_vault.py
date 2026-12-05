@@ -72,6 +72,11 @@ def configure(root):
             'token_max_ttl': '1h', 'secret_id_ttl': '24h', 'secret_id_num_uses': 0,
             'token_no_default_policy': True}, root)
     issue_credentials(root)
+    from stack_common import INSTANCE
+    from build_identity import FIXTURE_INSTANCE
+    if INSTANCE == FIXTURE_INSTANCE:
+        from build_identity_fixture import configure as configure_build_identity
+        configure_build_identity(root)
     for role in POLICIES:
         path = STATE / (role + '-role.json')
         if not path.exists():

@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:f33e79dd-f846-4859-9e9b-068ab7d2fb49",
+  "serialNumber": "urn:uuid:2eb66c3e-cb82-4ff0-b474-ac8e068ec2ae",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T09:44:12+00:00",
+    "timestamp": "2026-12-05T10:24:23+00:00",
     "tools": {
       "components": [
         {
@@ -20,21 +20,21 @@
       ]
     },
     "component": {
-      "bom-ref": "ae4d7566-9c7e-4dba-b9dd-69ec0ca75818",
+      "bom-ref": "e2a38f16-b4c4-4e73-86d5-79c1aa42f614",
       "type": "container",
-      "name": "runasmidja/probe@sha256:39097807f16192bf78d84efc019be07eb78394df79d1e474c0dad60ef20c4dd1",
+      "name": "runasmidja/probe@sha256:5b163aa419837bb35e304d11d0bdaca06e331e4ae58d41afe1ab09f6d77e690b",
       "properties": [
+        {
+          "name": "aquasecurity:trivy:DiffID",
+          "value": "sha256:175f4bf8366b23ae4ad44872ed490767479dc66531e20330884a95ebe909e4de"
+        },
         {
           "name": "aquasecurity:trivy:DiffID",
           "value": "sha256:84c47bf7f6857000761d959c609554b8710b56d381cfc9ba513270b7b9852ce1"
         },
         {
-          "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:badda1d6c94c4c79cbe940b9b61e529f4b00365e6afa74af55eb14489bf8573c"
-        },
-        {
           "name": "aquasecurity:trivy:ImageID",
-          "value": "sha256:39097807f16192bf78d84efc019be07eb78394df79d1e474c0dad60ef20c4dd1"
+          "value": "sha256:5b163aa419837bb35e304d11d0bdaca06e331e4ae58d41afe1ab09f6d77e690b"
         },
         {
           "name": "aquasecurity:trivy:Labels:io.buildah.version",
@@ -53,7 +53,7 @@
   },
   "components": [
     {
-      "bom-ref": "12019e76-5a88-428b-80d4-2db5872e9d59",
+      "bom-ref": "02729205-9d04-47c9-b09b-54d680ffabc9",
       "type": "operating-system",
       "name": "wolfi",
       "version": "20230201",
@@ -235,12 +235,12 @@
     {
       "type": "application",
       "name": "runasmidja-server",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "bom-ref": "runasmidja-static-probe",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "dcb5571ca7700c4a118a8db78156839a5bd8242295aa7605b3f0d722c8fba357"
+          "content": "9cf9b47901445b4f4f4410a56ea83fa699d8ef3cf9d91413b575ec48b993b4e3"
         }
       ],
       "licenses": [
@@ -260,15 +260,15 @@
   ],
   "dependencies": [
     {
-      "ref": "12019e76-5a88-428b-80d4-2db5872e9d59",
+      "ref": "02729205-9d04-47c9-b09b-54d680ffabc9",
       "dependsOn": [
         "pkg:apk/wolfi/tzdata@2026f-r1?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "ae4d7566-9c7e-4dba-b9dd-69ec0ca75818",
+      "ref": "e2a38f16-b4c4-4e73-86d5-79c1aa42f614",
       "dependsOn": [
-        "12019e76-5a88-428b-80d4-2db5872e9d59"
+        "02729205-9d04-47c9-b09b-54d680ffabc9"
       ]
     },
     {

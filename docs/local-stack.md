@@ -53,8 +53,8 @@ do not waive CVEs and must be reviewed again on digest changes. Startup always
 scans, with unfixed findings included and no ignore/VEX filter. Completed scans retain local per-image SBOMs even when findings block admission.
 An operational scanner failure cannot produce fresh valid evidence.
 
-The v0.8 fixture uses the private login-session tmpfs at
-`/run/user/<uid>/runasmidja-v080-delivery` and `runasmidja-v080-delivery-*` containers,
+The v0.9 service fixture uses the private login-session tmpfs at
+`/run/user/<uid>/runasmidja-v090-services` and `runasmidja-v090-services-*` containers,
 network and PostgreSQL volume. `RUNASMIDJA_STACK_ID` accepts a bounded lowercase
 identifier for a separate test profile; ports stay fixed, so run only one profile
 at a time. Every mutation verifies project/service/instance ownership labels.
@@ -253,12 +253,12 @@ and private image receipt before admission. See the
 The v0.5 default instance and build caches preserve previous custody unchanged.
 Do not point current binaries at old beta volumes or vault state. Use the
 corresponding historical checkout and its still-valid admission policy to operate
-an older retained fixture; current startup defaults to v080-delivery. Historical
+an older retained fixture; current startup defaults to v090-services. Historical
 rollback evidence belongs to v0.2.3, not these refreshed images. Current official
 OpenBao rootfs findings block runtime admission, including switching to it.
 The switch helper preflights admission before stopping services. Do not waive
 OS-package findings to obtain a rollback PASS. Its current instance restriction
-includes v050-current and v080-delivery; failed or interrupted checkpoints must be retried, not deleted.
+includes v050-current, v080-delivery and v090-services; failed or interrupted checkpoints must be retried, not deleted.
 See the [development-only approval](DEVELOPMENT_IMAGE_POLICY.md).
 
 Full qualification checks actual static executable, Wolfi base, nonroot/capability

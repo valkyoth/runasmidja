@@ -35,7 +35,7 @@ def removable(info, images):
 
 
 def switch(target):
-    if INSTANCE not in ('v050-current', 'v080-delivery') or target not in ('official', 'wolfi'):
+    if INSTANCE not in ('v050-current', 'v080-delivery', 'v090-services') or target not in ('official', 'wolfi'):
         raise RuntimeError('Unknown fixture switch target')
     os.environ['RUNASMIDJA_OPENBAO_PROFILE'] = target
     selected_image()

@@ -3,7 +3,7 @@
 The v0.8 disposable fixture qualifies session-bound bootstrap custody and
 temporary service delivery. The [scope and inventory](releases/v0.8.0-scope.md)
 describe lifetimes, interruption handling and recovery limits. Production
-custody, rotation and build/release identity retain separate qualification.
+custody and rotation retain separate qualification. The [v0.9 build identity fixture](releases/v0.9.0-scope.md) exercises four purpose-specific grants against local OpenBao.
 
 ## Source and scope
 

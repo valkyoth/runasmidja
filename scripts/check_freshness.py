@@ -57,6 +57,18 @@ def check_openbao_packaging(root):
         raise RuntimeError('OpenBao packaging pins drifted from monitored upstream/base')
 
 
+def github_identity_current():
+    from build_identity import GITHUB, REPOSITORY, role
+    claims = role('registry')['bound_claims']
+    repo = json.loads(fetch('https://api.github.com/repos/' + REPOSITORY))
+    provider = json.loads(fetch(GITHUB + '/.well-known/openid-configuration'))
+    return (repo['full_name'] == REPOSITORY and str(repo['id']) == claims['repository_id']
+            and str(repo['owner']['id']) == claims['repository_owner_id']
+            and provider['issuer'] == GITHUB and provider['jwks_uri'] == GITHUB + '/.well-known/jwks'
+            and 'RS256' in provider['id_token_signing_alg_values_supported']
+            and set(claims).issubset(provider['claims_supported']))
+
+
 def main():
     check_openbao_packaging(ROOT)
     issues = []
@@ -70,6 +82,7 @@ def main():
         except Exception as error:
             issues.append(f'{label}: verification unavailable ({type(error).__name__})')
     rust = tomllib.loads((ROOT / 'rust-toolchain.toml').read_text())['toolchain']['channel']
+    compare('GitHub workload identity metadata', True, github_identity_current)
     compare('Rust stable', rust, lambda: tomllib.loads(fetch('https://static.rust-lang.org/dist/channel-rust-stable.toml').decode())['pkg']['rust']['version'].split()[0])
     for line in (ROOT / 'scripts/ci-tools.lock').read_text().splitlines():
         name, version, _digest = line.split()

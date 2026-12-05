@@ -19,9 +19,9 @@
     "reason": "Maintainer authorized own Wolfi/PostgreSQL source image on 2026-10-03 and requested the 19.0 GA refresh on 2026-12-04; original official image retained only as blocked historical evidence."
   },
   "valkey": {
-    "image": "cgr.dev/chainguard/valkey@sha256:7c23721b6f437b41e1294d744bcb4673cd146e95b2ad4532d959ab24a70e99b1",
+    "image": "cgr.dev/chainguard/valkey@sha256:6dd1959b29d22dabd1bd99196232656b4cb88ff3619baffbffe582829bd077a3",
     "method": "signed-index",
-    "index": "cgr.dev/chainguard/valkey@sha256:11d9d288557c9701bdd0162d1eaa6401efbf80e3d8f2c0334ee5380f1f821d38",
+    "index": "cgr.dev/chainguard/valkey@sha256:5d97020106b3310c20b891db78c1bc8af9a8add33a466aa7c131fe7f8b9b0d10",
     "identity": "https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main",
     "issuer": "https://token.actions.githubusercontent.com"
   },

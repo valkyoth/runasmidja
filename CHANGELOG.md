@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.8.0 — pentest passed, pending tag
+## 0.9.0 — candidate
+
+Qualify four scoped OpenBao roles for build and release credentials. Refresh the signed Valkey image. [Release notes](release-notes/v0.9.0.md).
+
+## 0.8.0 — released
 
 The private fixture retrieves credentials from OpenBao on every startup.
 Service-specific tmpfs files are unlinked after consumption. Development

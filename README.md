@@ -23,9 +23,10 @@ The same Rust engine will execute in a browser worker and native hosts.
 Browser processing is the default; saving, sharing, server execution and
 external network operations are distinct explicit actions.
 
-**Current status:** v0.7.0 is signed and tagged. The v0.8.0 candidate
-delivers fixture credentials through stdin and short-lived private tmpfs files.
-The scoped pentest passed. See the [scope](docs/releases/v0.8.0-scope.md) and [assessment](security/pentest/v0.8.0.md).
+Signed release **v0.8.0** covers fixture credential delivery. The **v0.9.0 candidate**
+qualifies purpose-specific build and release credentials with a local test issuer
+and real OpenBao. The maintainer pentest is pending. See the [scope](docs/releases/v0.9.0-scope.md)
+and [assessment](security/pentest/v0.9.0.md).
 
 GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the
@@ -67,7 +68,7 @@ python3 scripts/stack.py stop
 Dependencies run in rootless Podman: PostgreSQL **19.0**, OpenBao **2.7.3**
 and Valkey **9.2.1**. PostgreSQL uses pinned official source on Wolfi; OpenBao
 uses its verified upstream static binary on Wolfi; Valkey uses its official
-Chainguard Wolfi image. Private custody lives on login-session tmpfs under `/run/user/<uid>/runasmidja-v080-delivery`;
+Chainguard Wolfi image. Private custody lives on login-session tmpfs under `/run/user/<uid>/runasmidja-v090-services`;
 older fixture data is retained separately, without migration.
 OpenBao initializes over TLS with audit, KV v2, scoped AppRole and revoked root.
 Signatures and exact-image scans precede startup. The maintainer-approved
@@ -78,9 +79,39 @@ See [local stack](docs/local-stack.md) and [PostgreSQL](deploy/podman/postgres/R
 [OpenBao](deploy/podman/openbao/README.md) recipes.
 The new fixture obtains database/cache passwords from OpenBao before dependent
 startup, using separate scoped provisioning/runtime identities and version reuse.
-Private password/ACL delivery copies remain until the v0.8 qualification. All project-operated secrets, including initialization/private
+Startup removes the temporary password and ACL delivery files after use. All project-operated secrets, including initialization/private
 build/release credentials, must come through OpenBao; public Rust builds need
 none. See [secret lifecycle](docs/SECRETS_POLICY.md) for bootstrap custody.
+
+## Reproduce the build and release credential tests
+
+Run this from the checkout on Linux with rootless Podman and rustup. Stop any
+other Runasmidja fixture using its own instance first. The local stack needs
+three free loopback ports and network access to verify public images and tools.
+See the [host prerequisites](docs/local-stack.md).
+
+```sh
+(
+  set -eu
+  export RUNASMIDJA_STACK_ID=v090-identity
+  python3 scripts/install_image_tools.py
+  scripts/qualify_public_build.sh
+  python3 scripts/stack.py up
+  trap 'python3 scripts/stack.py stop' EXIT
+  python3 scripts/qualify_build_identity.py
+)
+```
+
+The first test installs the pinned Rust toolchain into a fresh directory and
+runs the workspace tests offline without project credentials. The second test
+uses real OpenBao and locally signed test identities. Success prints
+`Real JWT signature/claims, four purpose policies, Transit signing, expiry, revocation and reacquisition: PASS`.
+It also checks denials with a stopped or sealed vault and scans the fixture
+for leaked credentials. The command exits unsuccessfully if a check fails.
+
+This verifies local credential delivery. Before activating private GitHub
+publishing or deployment, the intended job must also exchange a GitHub-issued
+token with the destination vault. [Qualification scope](docs/releases/v0.9.0-scope.md)
 
 ## Workspace
 
@@ -107,7 +138,7 @@ Every code file has a hard 500-line ceiling.
 [release runbook](docs/RELEASE_RUNBOOK.md),
 [security controls](docs/security-controls.md),
 [dependency policy](docs/supply-chain-security.md),
-[candidate release notes](release-notes/v0.8.0.md),
+[candidate release notes](release-notes/v0.9.0.md),
 [tagged foundation notes](release-notes/v0.1.0.md).
 
 The [original idea](docs/IDEA.md) and [supplied planning bundle](docs/reference/workbench-plan/README.md)
