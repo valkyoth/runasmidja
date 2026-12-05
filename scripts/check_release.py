@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Reject missing or fabricated readiness; bind assessment to exact source."""
+"""Validate scoped source/report metadata on the trusted local review host."""
 import hashlib
+import json
 import re
 import subprocess
 import sys
+from release_evidence import VERSION, bindings, blob, candidate_scope, git, require, validate_review
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,37 +43,50 @@ def validate_report(content):
             errors.append('missing zero unresolved ' + severity + ' finding count')
     return errors
 
-def git(*args):
-    return subprocess.check_output(['git', *args], cwd=ROOT, text=True).strip()
-
-def main(version):
-    if not re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\.\d+)?', version):
-        raise SystemExit('invalid version')
-    report_path = ROOT / f'security/pentest/v{version}.md'
-    if not report_path.exists():
-        raise SystemExit('release blocked: pentest report missing (NOT RUN)')
-    content = report_path.read_text()
+def check(version, root=ROOT, *, describe=False):
+    require(re.fullmatch(VERSION, version), 'Invalid release version')
+    require(not git(root, 'status', '--porcelain') and not (root / 'PENTEST.md').exists(),
+            'Clean candidate checkout required')
+    head = git(root, 'rev-parse', 'HEAD').decode().strip()
+    report = f'security/pentest/v{version}.md'
+    if describe:
+        scope = candidate_scope(root, head, version)
+        tree, artifacts = bindings(root, head, scope)
+        print('Reviewed commit:', head)
+        print('Source SHA256:', tree)
+        print('\n```toml', 'schema = 1', sep='\n')
+        for field in ('assessor', 'reviewer'):
+            print(field, '=', json.dumps(scope[field]))
+        print('decision = "pending"\ndisposition = ""\n[targets]')
+        for target in scope['targets']:
+            print(target, '= ""')
+        print('[artifacts]')
+        for path, digest in artifacts.items():
+            print(json.dumps(path), '=', json.dumps(digest))
+        print('```')
+        return
+    content = blob(root, head, report, 65536).decode()
     errors = validate_report(content)
-    if errors:
-        raise SystemExit('release blocked: ' + '; '.join(errors))
-    reviewed = re.search(r'^Reviewed commit: (.+)$', content, re.MULTILINE)[1]
-    digest = re.search(r'^Source SHA256: (.+)$', content, re.MULTILINE)[1]
-    if git('status', '--porcelain'):
-        raise SystemExit('release blocked: uncommitted source')
-    if git('rev-parse', 'HEAD^') != reviewed:
-        raise SystemExit('release blocked: report must be direct child of reviewed commit')
-    changes = git('diff', '--name-only', reviewed, 'HEAD').splitlines()
-    if changes != [f'security/pentest/v{version}.md']:
-        raise SystemExit('release blocked: report commit changed reviewed source')
-    if source_digest() != digest:
-        raise SystemExit('release blocked: source digest differs from assessment')
-    if not (ROOT / f'release-notes/v{version}.md').exists() or not list((ROOT / 'sbom').glob('*.json')):
-        raise SystemExit('release blocked: release notes or SBOM missing')
-    if (ROOT / 'PENTEST.md').exists():
-        raise SystemExit('release blocked: private pentest scratch remains')
-    print('Local source/report readiness: PASS; review GitHub checks and signing separately')
+    require(not errors, ', '.join(errors))
+    parents = git(root, 'show', '-s', '--format=%P', head).decode().split()
+    require(len(parents) == 1, 'Expected one reviewed parent')
+    candidate = parents[0]
+    changes = git(root, 'diff-tree', '--no-renames', '--no-commit-id', '-r', '-z', '--name-only', candidate, head)
+    require(changes == report.encode() + b'\0', 'Expected report-only commit')
+    scope = candidate_scope(root, candidate, version)
+    tree, artifacts = bindings(root, candidate, scope)
+    validate_review(content, scope, candidate, tree, artifacts)
+    blob(root, candidate, f'release-notes/v{version}.md', 65536)
+    print('Local source/report metadata: PASS. Distribution requires separate trusted assessment.')
+
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        raise SystemExit('usage: check_release.py X.Y.Z')
-    main(sys.argv[1])
+    args = sys.argv[1:]
+    describe = args[:1] == ['--describe']
+    if len(args) != 1 + describe:
+        raise SystemExit('usage: check_release.py [--describe] X.Y.Z')
+    try:
+        check(args[-1], describe=describe)
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
+        reason = str(error) if type(error) is ValueError else 'invalid or unavailable release evidence'
+        raise SystemExit('release blocked: ' + reason) from None

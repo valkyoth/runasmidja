@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.9.0 — candidate
+## 0.10.0 — candidate
+
+Bind scoped maintainer review metadata to Git source, target observations and artifact digests. [Release notes](release-notes/v0.10.0.md).
+
+## 0.9.0 — released
 
 Qualify four scoped OpenBao roles for build and release credentials. Refresh the signed Valkey image. [Release notes](release-notes/v0.9.0.md).
 

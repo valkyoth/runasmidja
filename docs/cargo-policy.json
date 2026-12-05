@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "packages": {
-    "runasmidja@0.9.0": {
+    "runasmidja@0.10.0": {
       "profile": "no-alloc",
       "path": "crates/runasmidja",
       "source": null,
@@ -15,7 +15,7 @@
           "optional": false,
           "uses_default_features": false,
           "features": [],
-          "req": "=0.9.0",
+          "req": "=0.10.0",
           "source": null,
           "path": "crates/runasmidja-core"
         },
@@ -27,7 +27,7 @@
           "optional": false,
           "uses_default_features": false,
           "features": [],
-          "req": "=0.9.0",
+          "req": "=0.10.0",
           "source": null,
           "path": "crates/runasmidja-crypto"
         },
@@ -39,7 +39,7 @@
           "optional": false,
           "uses_default_features": false,
           "features": [],
-          "req": "=0.9.0",
+          "req": "=0.10.0",
           "source": null,
           "path": "crates/runasmidja-html"
         },
@@ -51,14 +51,14 @@
           "optional": false,
           "uses_default_features": false,
           "features": [],
-          "req": "=0.9.0",
+          "req": "=0.10.0",
           "source": null,
           "path": "crates/runasmidja-ports"
         }
       ],
       "build_script": false
     },
-    "runasmidja-core@0.9.0": {
+    "runasmidja-core@0.10.0": {
       "profile": "no-alloc",
       "path": "crates/runasmidja-core",
       "source": null,
@@ -66,7 +66,7 @@
       "dependencies": [],
       "build_script": false
     },
-    "runasmidja-crypto@0.9.0": {
+    "runasmidja-crypto@0.10.0": {
       "profile": "no-alloc",
       "path": "crates/runasmidja-crypto",
       "source": null,
@@ -74,7 +74,7 @@
       "dependencies": [],
       "build_script": false
     },
-    "runasmidja-html@0.9.0": {
+    "runasmidja-html@0.10.0": {
       "profile": "no-alloc",
       "path": "crates/runasmidja-html",
       "source": null,
@@ -82,7 +82,7 @@
       "dependencies": [],
       "build_script": false
     },
-    "runasmidja-ports@0.9.0": {
+    "runasmidja-ports@0.10.0": {
       "profile": "no-alloc",
       "path": "crates/runasmidja-ports",
       "source": null,
@@ -90,7 +90,7 @@
       "dependencies": [],
       "build_script": false
     },
-    "runasmidja-server@0.9.0": {
+    "runasmidja-server@0.10.0": {
       "profile": "std",
       "path": "crates/runasmidja-server",
       "source": null,

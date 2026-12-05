@@ -21,10 +21,10 @@
 | GitHub CodeQL | External setting required | GitHub Default setup only; no advanced workflow |
 | Local secret isolation | Implemented harness | Login-session tmpfs, service-specific read-only delivery mounts, parent-death cleanup |
 | OpenBao test bootstrap | Implemented harness | TLS validation, declarative audit, KV v2, AppRole, root revoke |
-| OpenBao source for all project secrets | Implemented for v0.2 fixture passwords; wider policy pending | Vault-first random/KV issuance and scoped reads; v0.8 startup delivery qualified in the disposable fixture, build/release identity pending; see [policy](SECRETS_POLICY.md) |
+| OpenBao source for all project secrets | Implemented for v0.2 fixture passwords; wider policy pending | Vault-first random/KV issuance and scoped reads; v0.8 startup delivery qualified in the disposable fixture, v0.9 qualifies local build/release identity; see [policy](SECRETS_POLICY.md) |
 | Search optionality and live authorization | Planned | Early SearchService, repository/Meilisearch profiles, metadata allowlist, outbox and current-authority rechecks; see [design](SEARCH_DESIGN.md) |
 | PostgreSQL/Valkey test controls | Implemented harness | Runtime DB role, cache ACL/prefix/TTL/memory, loopback ports |
-| Release metadata readiness | Configured; limited | Report shape/digest/lineage/SBOM-presence only; no assessor/artifact authentication; trusted review required |
+| Release metadata readiness | v0.10.0 candidate | Scoped identities, target observations, single-parent lineage, Git tree binding and per-inventory SHA-256; maintainer review required. [Contract](RELEASE_EVIDENCE.md) |
 | Workflow reference admission | Released v0.3.0; maintainer pentest PASS | Bounded structural YAML for both suffixes, remote commits, container digests and reviewed recursive local references; [policy and limits](WORKFLOW_POLICY.md) |
 | Portable graph enforcement hardening | Implemented v0.4.0 candidate; pentest PASS for the disposable foundation | Reviewed dependency/feature profiles, independent/joint compiler consumers, real negative fixtures; [limits](CARGO_POLICY.md) |
 | Fixture ownership/drift | Implemented v0.5 candidate, maintainer pentest PASS | Project/service/instance labels before network/volume/container reuse and stop; pinned image ID checked. Expected launch settings and effective mounts/limits/ports/network checked; network and volume identities retained privately. Host administration remains trusted |

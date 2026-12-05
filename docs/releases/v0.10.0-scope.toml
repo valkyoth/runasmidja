@@ -1,0 +1,14 @@
+schema = 1
+version = "0.10.0"
+baseline = "v0.9.0"
+baseline_commit = "573b4090b190d86dd811a81e7bd8c1e6031c5c59"
+assessor = "eldryoth"
+reviewer = "eldryoth"
+artifacts = ["sbom/runasmidja.cdx.json", "sbom/workflow-tooling.cdx.json", "sbom/images/probe.cdx.json", "sbom/images/probe-base.cdx.json"]
+
+[targets]
+linux = "scripts/checks.sh"
+bare-metal = "scripts/check_no_std.sh (thumbv7em-none-eabihf)"
+wasm = "scripts/check_no_std.sh (wasm32-unknown-unknown)"
+release-gate = "python3 -m unittest discover -s scripts -p test_release*.py"
+wolfi-probe = "python3 scripts/qualify_probe_wolfi.py"

@@ -42,10 +42,10 @@ This loop starts at 0.1.0 and repeats for each bounded version. Do not start the
 next version while the current candidate is awaiting pentest, GitHub results or
 the maintainer's tag instruction. Local commits do not authorize pushing or tagging.
 
-`python3 scripts/check_release.py X.Y.Z` checks report shape/source lineage and
-SBOM presence only; it does not authenticate the assessor or built artifacts.
-Source changes after a green assessment need an updated source binding and
-affected coverage reviewed again; report editing cannot make old evidence current.
+From v0.10.0 the [evidence procedure](RELEASE_EVIDENCE.md) fixes the scoped
+participants, target checks and inventory hashes. Use `--describe` on the
+candidate. Run the normal checker on its report-only child. The maintainer
+authenticates the assessment and separately authorizes signing.
 
 Apply [G0–G7](VERIFICATION_GATES.md). The trust-contract and distribution-binding
 passes in [gap reconciliation](gap-reconciliation-2026-10-03.md) qualify reviewed

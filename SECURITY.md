@@ -6,7 +6,7 @@ workers and supply-chain changes require threat review and executable tests.
 The foundations through v0.7.0 are signed and tagged. The PostgreSQL 19 GA
 fixture qualification passed its [scoped security assessment](security/pentest/v0.6.0.md).
 The v0.7.0 Valkey expiry [assessment](security/pentest/v0.7.0.md) records a scoped PASS.
-The [v0.9.0 candidate](docs/releases/v0.9.0-scope.md) covers build and release identities in the private fixture.
+The [signed v0.9.0 release](docs/releases/v0.9.0-scope.md) covers build and release identities in the private fixture.
 The [v0.8.0 assessment](security/pentest/v0.8.0.md) covers disposable fixture secret delivery.
 The [development image policy](docs/DEVELOPMENT_IMAGE_POLICY.md) accepts only
 upstream bundled-Go-library findings for the private synthetic OpenBao fixture;
@@ -54,6 +54,6 @@ Apply the additive [verification gates](docs/VERIFICATION_GATES.md) and
 bypasses. The v0.4 [Cargo policy](docs/CARGO_POLICY.md) adds compiler-backed portable admission.
 Fixture ownership and source/report metadata
 validation retain confirmed enforcement limits with later owners;
-metadata PASS cannot authenticate an assessor or distributed artifacts.
+the [v0.10.0 evidence contract](docs/RELEASE_EVIDENCE.md) binds reviewed metadata to Git source and exact inventories. Assessor and distributed-artifact authentication require independent trust.
 Public untrusted-job endpoints remain disabled until authority, admission,
 kernel isolation, fencing, egress, TLS and recovery qualify together.

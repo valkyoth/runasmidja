@@ -23,10 +23,11 @@ The same Rust engine will execute in a browser worker and native hosts.
 Browser processing is the default; saving, sharing, server execution and
 external network operations are distinct explicit actions.
 
-Signed release **v0.8.0** covers fixture credential delivery. The **v0.9.0 candidate**
-qualifies purpose-specific build and release credentials with a local test issuer
-and real OpenBao. The maintainer pentest is pending. See the [scope](docs/releases/v0.9.0-scope.md)
-and [assessment](security/pentest/v0.9.0.md).
+Signed release **v0.9.0** qualifies local build and release credential delivery.
+The **v0.10.0 candidate** binds the maintainer's scoped review to the source,
+target results and inventory hashes. To inspect the current candidate, run
+`python3 scripts/check_release.py --describe 0.10.0`. See the
+[review procedure](docs/RELEASE_EVIDENCE.md) and [assessment](security/pentest/v0.10.0.md).
 
 GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the
@@ -138,7 +139,7 @@ Every code file has a hard 500-line ceiling.
 [release runbook](docs/RELEASE_RUNBOOK.md),
 [security controls](docs/security-controls.md),
 [dependency policy](docs/supply-chain-security.md),
-[candidate release notes](release-notes/v0.9.0.md),
+[candidate release notes](release-notes/v0.10.0.md),
 [tagged foundation notes](release-notes/v0.1.0.md).
 
 The [original idea](docs/IDEA.md) and [supplied planning bundle](docs/reference/workbench-plan/README.md)
