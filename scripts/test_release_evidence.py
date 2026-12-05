@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 from check_release import check
+from release_source import source_tree_sha256
 from release_evidence import candidate_scope, scope_at
 
 VERSION = '0.10.0'
@@ -45,8 +46,7 @@ native = "fixture-test"
         self.write(ARTIFACT, '{"bomFormat":"CycloneDX"}\n')
         self.commit('candidate')
         self.candidate = self.git('rev-parse', 'HEAD')
-        tree = subprocess.check_output(['git', 'cat-file', 'tree', 'HEAD^{tree}'], cwd=self.root)
-        digest = hashlib.sha256(tree).hexdigest()
+        digest = source_tree_sha256(self.root, self.candidate)
         self.artifact_hash = hashlib.sha256((self.root / ARTIFACT).read_bytes()).hexdigest()
         self.report = f"""Status: PASS
 Reviewed commit: {self.candidate}
@@ -115,6 +115,8 @@ native = "PASS: fixture target completed"
             ('PASS: fixture target completed', 'PASS:  '),
             ('[artifacts]', 'unexpected = "PASS: unsupported target"\n[artifacts]'),
             (self.artifact_hash, '0' * 64), (ARTIFACT, '../private.cdx.json'),
+            (source_tree_sha256(self.root, self.candidate), hashlib.sha256(subprocess.check_output(
+                ['git', 'cat-file', 'tree', 'HEAD^{tree}'], cwd=self.root)).hexdigest()),
             ('Source SHA256: ', 'Source SHA256: a'), (self.candidate, self.base),
         ]:
             with self.subTest(old=old, new=new):

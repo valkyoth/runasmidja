@@ -87,6 +87,6 @@ if __name__ == '__main__':
         raise SystemExit('usage: check_release.py [--describe] X.Y.Z')
     try:
         check(args[-1], describe=describe)
-    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
+    except (RuntimeError, ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError) as error:
         reason = str(error) if type(error) is ValueError else 'invalid or unavailable release evidence'
         raise SystemExit('release blocked: ' + reason) from None

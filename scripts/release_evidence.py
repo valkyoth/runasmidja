@@ -3,6 +3,7 @@ import hashlib
 import re
 import subprocess
 import tomllib
+from release_source import source_tree_sha256
 
 VERSION = r'(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}(?:-rc\.(?:0|[1-9][0-9]{0,5}))?'
 ID = r'[a-z0-9][a-z0-9-]{0,63}'
@@ -56,10 +57,7 @@ def description(value):
 
 
 def bindings(root, candidate, scope):
-    # Nested tree IDs recursively bind tracked filenames, modes and content.
-    tree_oid = git(root, 'rev-parse', candidate + '^{tree}').decode().strip()
-    require(int(git(root, 'cat-file', '-s', tree_oid)) <= 1024 * 1024, 'Oversized root tree')
-    tree = hashlib.sha256(git(root, 'cat-file', 'tree', tree_oid)).hexdigest()
+    tree = source_tree_sha256(root, candidate)
     artifacts = {p: hashlib.sha256(blob(root, candidate, p, 16 * 1024 * 1024)).hexdigest()
                  for p in scope['artifacts']}
     return tree, artifacts

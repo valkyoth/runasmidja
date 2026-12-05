@@ -21,7 +21,7 @@ def _kill_reap(child):
 
 
 def run_bounded(*args, data=None, allowed=(0,), input_limit=MAX_INPUT,
-                output_limit=MAX_OUTPUT, timeout=180, env=None):
+                output_limit=MAX_OUTPUT, timeout=180, env=None, binary=False):
     if not args or type(input_limit) is not int or type(output_limit) is not int:
         raise ValueError('Invalid child limits')
     if input_limit < 0 or output_limit < 0 or not 0 < timeout <= 1800:
@@ -81,6 +81,8 @@ def run_bounded(*args, data=None, allowed=(0,), input_limit=MAX_INPUT,
             raise RuntimeError(f'Child failed (exit {returncode}); output withheld')
         if payload and offset != len(payload):
             raise RuntimeError('Child input delivery incomplete; content withheld')
+        if binary:
+            return subprocess.CompletedProcess(args, returncode, bytes(buffers['stdout']), bytes(buffers['stderr']))
         return subprocess.CompletedProcess(args, returncode,
             buffers['stdout'].decode('utf-8', errors='replace'),
             buffers['stderr'].decode('utf-8', errors='replace'))

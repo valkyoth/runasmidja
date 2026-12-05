@@ -17,9 +17,12 @@ python3 -m unittest discover -s scripts -p 'test_release*.py'
 ```
 
 The first command prints the commit, source digest and each required inventory's
-SHA-256 in a copyable, pending TOML record. Fill in the observed results after review. The source digest is SHA-256 of Git's raw root tree object content.
-That tree recursively binds tracked names, permissions and blob identities,
-including the candidate's pending assessment. The inventory digests cover the
+SHA-256 in a copyable, pending TOML record. Fill in the observed results after review. The source digest directly covers every committed leaf, including the candidate's pending
+assessment. SHA-256 starts with the ASCII bytes of `runasmidja-source-tree-v1`
+and a NUL byte. In raw pathname byte order, append the ASCII Git mode, full
+raw path and raw blob contents. Prefix each field with its byte length as an
+unsigned 64-bit big-endian integer. Symlinks contribute their stored target
+bytes. Gitlinks are rejected. The inventory digests cover the
 raw committed file bytes. Both commands can be run without credentials.
 
 ## Maintainer acceptance
@@ -51,8 +54,9 @@ evidence. The new review must identify the new candidate.
 ## Limits and authority
 
 The checker reads tracked regular blobs from Git. Report and notes are limited
-to 64 KiB each, scope to 16 KiB, the root tree to 1 MiB and each inventory to
-16 MiB. A scope may name 1–32 targets and 1–32 inventories. Human observations
+to 64 KiB each, scope to 16 KiB and each inventory to 16 MiB. Source hashing admits up to
+20,000 leaves, a 4 MiB Git listing, 16 MiB per blob and 512 MiB total blob
+content, with a 120-second aggregate deadline. A scope may name 1–32 targets and 1–32 inventories. Human observations
 are bounded to 512 printable characters. Keep private logs out of the report.
 
 A person who can edit the candidate can also change the scope or write a
