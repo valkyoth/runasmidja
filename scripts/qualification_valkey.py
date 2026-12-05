@@ -6,7 +6,7 @@ import re
 import tempfile
 import uuid
 from pathlib import Path
-from stack_common import ROOT, STATE, NAMES, INSTANCE, podman, valkey, read_private, wait_for
+from stack_common import ROOT, STATE, NAMES, INSTANCE, podman, valkey, wait_for
 from stack_resources import owned
 from stack_vault import runtime_values
 from smoke_probe import require
@@ -31,12 +31,12 @@ def configuration(info, image):
     ports = info.get('NetworkSettings', {}).get('Ports', {}).get('6379/tcp')
     require(ports == [{'HostIp': '127.0.0.1', 'HostPort': '16379'}], 'Valkey publication drift')
     mounts = info.get('Mounts', [])
-    require(len(mounts) == 1 and mounts[0].get('Destination') == '/config/valkey.conf' and
-            mounts[0].get('Source') == str(STATE / 'valkey.conf') and mounts[0].get('RW') is False,
+    require(len(mounts) == 1 and mounts[0].get('Destination') == '/config' and
+            mounts[0].get('Source') == str(STATE / 'cache-delivery') and mounts[0].get('RW') is False,
             'Valkey delivery mount drift')
-    lines = read_private(STATE / 'valkey.conf').splitlines()
-    for setting in ('save ""', 'appendonly no', 'maxmemory 64mb', 'maxmemory-policy allkeys-lru', 'user default off'):
-        require(lines.count(setting) == 1, 'Valkey cache policy drift')
+    if any((STATE / 'cache-delivery').iterdir()):
+        raise RuntimeError('Valkey delivery directory is not empty')
+
 
 
 def kernel(info):
@@ -110,8 +110,11 @@ def qualify():
         else: raise RuntimeError('Stopped Valkey responded')
     finally:
         require(owned('container', NAMES['valkey'], 'valkey')['Id'] == identity, 'Valkey restart ownership changed')
-        podman('start', identity)
-    wait_for(lambda: valkey('PING') == b'+PONG')
+        from secret_delivery import delivery
+        from stack_vault import provisioning_values
+        with delivery('valkey', provisioning_values()['valkey_password']):
+            podman('start', identity)
+            wait_for(lambda: valkey('PING') == b'+PONG')
     require(runtime_values() == values, 'Cache restart changed vault secret versions')
     require(valkey('GET', 'runasmidja:restart-check') is None, 'Disposable cache unexpectedly persisted')
     configuration(owned('container', NAMES['valkey'], 'valkey'), image)

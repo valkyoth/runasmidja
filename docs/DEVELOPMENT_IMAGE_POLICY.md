@@ -6,8 +6,7 @@ clean-scan claims, public image distribution or removal of scanner findings.
 
 The current fixture uses PostgreSQL 19.0 source on Wolfi, the upstream OpenBao
 2.7.3 static binary on Wolfi and the signed Chainguard Valkey 9.2.1 image.
-PostgreSQL and OpenBao caches have separate v050 directories. State is under
-`.local/stacks/v050-current`; previous vault/database custody is preserved.
+PostgreSQL and OpenBao caches have separate v050 directories. The v0.8 fixture keeps session custody on private tmpfs.
 PostgreSQL beta/RC ready markers are explicitly rejected without altering data.
 This fresh GA qualification is not a beta-to-GA migration claim.
 
@@ -37,8 +36,8 @@ Current retained finding: **CVE-2026-116587 (HIGH)** in bundled go-jose v3/v4.
 This is acceptance of risk, not evidence that the binary is unaffected.
 
 Build explicitly with `python3 scripts/build_openbao_image.py --development`.
-The fixture selector uses this profile; runtime admission enables it only for
-v050-current and only the validated local OpenBao image. A strict builder cannot
+The fixture selector uses this profile; development admission applies to the validated local OpenBao image across private
+fixture instance names. The gate runs at admission and never stops running services. A strict builder cannot
 reuse a development receipt. Strict `python3 scripts/image_gate.py` still rejects
 this affected image. Changing an upstream/base/binary pin requires renewed policy
 review; new bundled findings for the approved binary remain visible under this

@@ -142,6 +142,9 @@ class SequencingTests(unittest.TestCase):
                 events.append(name)
                 if name == failure:
                     raise RuntimeError('deliberate interruption')
+                if name == 'delivery':
+                    from contextlib import nullcontext
+                    return nullcontext()
                 return result
             return run
         from contextlib import ExitStack
@@ -264,9 +267,10 @@ class CustodyTests(unittest.TestCase):
         label = 'Valkey application commands: '
         inventory, = [line.removeprefix(label) for line in manual if line.startswith(label)]
         documented = inventory.removesuffix('.').split(', ')
-        with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'STATE', Path(folder)):
-            stack_files.delivery(VALUES)
-            lines = common.read_private(Path(folder) / 'valkey.conf').splitlines()
+        import secret_delivery
+        with tempfile.TemporaryDirectory() as folder, patch.object(secret_delivery, 'STATE', Path(folder)):
+            with secret_delivery.delivery('valkey', VALUES['valkey_password']):
+                lines = common.read_private(Path(folder) / 'cache-delivery/valkey.conf').splitlines()
         rule, = [line.split() for line in lines if line.startswith('user runasmidja ')]
         self.assertEqual(rule[:5], ['user', 'runasmidja', 'on', '>' + VALUES['valkey_password'],
                                    '~runasmidja:*'])
@@ -274,32 +278,6 @@ class CustodyTests(unittest.TestCase):
         for token in commands:
             self.assertRegex(token, r'^\+[a-z]+$')
         self.assertCountEqual(documented, [f'`{token[1:].upper()}`' for token in commands])
-
-    def test_delivery_drift_refuses_rekey(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'STATE', Path(folder)):
-            stack_files.delivery(VALUES)
-            stack_files.delivery(VALUES)
-            with self.assertRaises(RuntimeError):
-                stack_files.delivery({**VALUES, 'postgres_admin_password': 'f' * 64})
-            self.assertEqual(common.read_private(Path(folder) / 'postgres.password'), VALUES['postgres_admin_password'])
-
-    def test_valkey_acl_upgrade_requires_exact_old_config_and_stopped_cache(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'STATE', Path(folder)):
-            stack_files.delivery(VALUES)
-            path = Path(folder) / 'valkey.conf'
-            current = common.read_private(path)
-            self.assertTrue(current.endswith(' +pttl\n'))
-            previous = current.removesuffix(' +pttl\n') + '\n'
-            for existing, state in ((previous + '# drift', 'exited'), (previous, 'running')):
-                common.replace_private(path, existing)
-                with patch('stack_resources.owned', return_value={'State': {'Status': state}}):
-                    with self.assertRaises(RuntimeError):
-                        stack_files.delivery(VALUES)
-                self.assertEqual(common.read_private(path), existing)
-            with patch('stack_resources.owned', return_value={'State': {'Status': 'exited'}}):
-                stack_files.delivery(VALUES)
-                stack_files.delivery(VALUES)
-            self.assertEqual(common.read_private(path), current)
 
     def test_no_service_credentials_before_vault(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'STATE', Path(folder)):

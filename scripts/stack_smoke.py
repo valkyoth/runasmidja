@@ -8,8 +8,11 @@ def smoke():
         raise RuntimeError('Private stack directory permissions are too broad')
     if (STATE / 'bootstrap.json').exists():
         raise RuntimeError('Bootstrap root token retained after provisioning')
-    for name in ('recovery.json', 'provision-role.json', 'runtime-role.json', 'postgres.password', 'app-db.password', 'valkey.password', 'bao.key'):
+    for name in ('recovery.json', 'provision-role.json', 'runtime-role.json', 'bao.key'):
         read_private(STATE / name)
+    for directory in ('pg-delivery', 'cache-delivery'):
+        if any((STATE / directory).iterdir()):
+            raise RuntimeError('Service delivery file retained')
     from stack_resources import owned
     postgres_id = owned('container', NAMES['postgres'], 'postgres')['Id']
     from postgres_smoke import qualify as qualify_postgres
@@ -37,7 +40,7 @@ def smoke():
     from valkey_smoke import qualify as qualify_valkey
     qualify_valkey(data['valkey_password'])
     with identity('provision') as token:
-        for path, payload in (('sys/mounts', None), ('sys/tools/random', {'bytes': 32, 'format': 'hex'}),
+        for path, payload in (('sys/mounts', None), ('runasmidja/data/runtime', None), ('sys/tools/random', {'bytes': 32, 'format': 'hex'}),
                               ('runasmidja/data/provisioning', {'data': {}})):
             try:
                 bao(path, payload, token)

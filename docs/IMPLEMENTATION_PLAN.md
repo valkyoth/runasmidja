@@ -1,6 +1,6 @@
 # Runasmidja Implementation Plan
 
-Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 tagged; v0.6.0 tagged; v0.7.0 Valkey fixture candidate, scoped pentest PASS, awaiting tag.
+Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 tagged; v0.6.0 tagged; v0.7.0 tagged; v0.8.0 initialization secret delivery candidate, pentest pending.
 The authorized Wolfi/PostgreSQL fixture passes scans and real qualification; see the
 [assessment](../security/pentest/v0.2.0.md).
 
@@ -49,7 +49,7 @@ compromise protection; no high-assurance browser support is claimed now.
 - Source every project-operated secret from OpenBao, including initial service,
   private Rust/build, CI and release credentials. Public builds need no secrets.
   Minimal vault startup/recovery trust has separate enumerated custody; see
-  [secret lifecycle](SECRETS_POLICY.md). The v0.2.0 fixture implements vault-first password issuance; temporary delivery and build/release identity remain later passes.
+  [secret lifecycle](SECRETS_POLICY.md). The v0.2.0 fixture implements vault-first password issuance; v0.8.0 qualifies temporary delivery for the disposable login-session fixture.
 - Test every admitted behavior, malformed path, resource limit and lifecycle.
   Tests, security docs and release notes arrive in the same implementation pass.
 - EUPL-1.2 applies to project code. External asset/code rights are reviewed
@@ -87,7 +87,7 @@ provider footprint or review size justify separation. `lib.rs` exports;
 ## Implementation order
 
 Repository and container fixtures come first so every later hosted feature can
-test itself. The current bounded pass is [Valkey fixture qualification](releases/v0.7.0-scope.md). Released [OpenBao-first provisioning](releases/v0.2.0-scope.md) ensures vault
+test itself. The current bounded pass is [initialization secret delivery](releases/v0.8.0-scope.md). Released [OpenBao-first provisioning](releases/v0.2.0-scope.md) ensures vault
 initialization precedes PostgreSQL/Valkey credentials and startup. Qualify private
 temporary delivery and build/release identity separately. Then prove one
 transformation on native and actual browser hosts using the preceding checked

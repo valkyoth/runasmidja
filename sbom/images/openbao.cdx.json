@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:8cc146c9-143e-45f5-8040-beecf76d763c",
+  "serialNumber": "urn:uuid:06d346e9-fdce-4225-8438-11c2c8b89948",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T07:10:16+00:00",
+    "timestamp": "2026-12-05T09:43:52+00:00",
     "tools": {
       "components": [
         {
@@ -20,7 +20,7 @@
       ]
     },
     "component": {
-      "bom-ref": "c534fb16-a170-4226-b211-d7a50745eea0",
+      "bom-ref": "d08bed8d-2f1d-4ad5-892f-d5d93ee2aea7",
       "type": "container",
       "name": "runasmidja/openbao@sha256:527ac00f1360b77c6c094c698e1e78054561a42435fdc302010fce079d5c6873",
       "properties": [
@@ -93,57 +93,7 @@
   },
   "components": [
     {
-      "bom-ref": "3b06f4cb-09e1-4320-a0a1-1d4ac6002047",
-      "type": "library",
-      "name": "./api",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:b15355b6851941341b5da11d7cb19afb045c23c5f532997cdee870ecefefdaf7"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "./api"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "gobinary"
-        }
-      ]
-    },
-    {
-      "bom-ref": "4ab58185-583a-4190-bdd0-0d70c75c90a9",
-      "type": "operating-system",
-      "name": "wolfi",
-      "version": "20230201",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:Class",
-          "value": "os-pkgs"
-        },
-        {
-          "name": "aquasecurity:trivy:Type",
-          "value": "wolfi"
-        }
-      ]
-    },
-    {
-      "bom-ref": "50f46d73-4a8b-4863-86e2-9548b2567030",
-      "type": "application",
-      "name": "usr/bin/bao",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:Class",
-          "value": "lang-pkgs"
-        },
-        {
-          "name": "aquasecurity:trivy:Type",
-          "value": "gobinary"
-        }
-      ]
-    },
-    {
-      "bom-ref": "83661057-7109-49d8-994f-ff424808e758",
+      "bom-ref": "3357f6e5-e2e5-44ae-bfb4-f4886a3bb1ae",
       "type": "library",
       "name": "./internal/helper/stubbolt",
       "properties": [
@@ -162,7 +112,57 @@
       ]
     },
     {
-      "bom-ref": "c85c9023-06b3-41bf-99a5-6db75bf11dec",
+      "bom-ref": "9f4efe6a-b316-4ee9-bc0a-058e58d321e1",
+      "type": "library",
+      "name": "./api",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:LayerDiffID",
+          "value": "sha256:b15355b6851941341b5da11d7cb19afb045c23c5f532997cdee870ecefefdaf7"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "./api"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "gobinary"
+        }
+      ]
+    },
+    {
+      "bom-ref": "acc06800-2042-41eb-96b4-c71b3ea7edbf",
+      "type": "application",
+      "name": "usr/bin/bao",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:Class",
+          "value": "lang-pkgs"
+        },
+        {
+          "name": "aquasecurity:trivy:Type",
+          "value": "gobinary"
+        }
+      ]
+    },
+    {
+      "bom-ref": "c4ee95c4-6a3b-46a5-a191-be7ba69342bb",
+      "type": "operating-system",
+      "name": "wolfi",
+      "version": "20230201",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:Class",
+          "value": "os-pkgs"
+        },
+        {
+          "name": "aquasecurity:trivy:Type",
+          "value": "wolfi"
+        }
+      ]
+    },
+    {
+      "bom-ref": "d963225f-4a33-45d9-a777-ea2d2cf4e445",
       "type": "library",
       "name": "./api/auth/kubernetes",
       "properties": [
@@ -181,7 +181,7 @@
       ]
     },
     {
-      "bom-ref": "e99a03bb-d316-4958-a4f1-4b783d9f79d0",
+      "bom-ref": "e51289c0-b800-4251-885d-cffdeca698f3",
       "type": "library",
       "name": "./sdk",
       "properties": [
@@ -10130,38 +10130,38 @@
   ],
   "dependencies": [
     {
-      "ref": "3b06f4cb-09e1-4320-a0a1-1d4ac6002047",
+      "ref": "3357f6e5-e2e5-44ae-bfb4-f4886a3bb1ae",
       "dependsOn": []
     },
     {
-      "ref": "4ab58185-583a-4190-bdd0-0d70c75c90a9",
-      "dependsOn": [
-        "pkg:apk/wolfi/wolfi-base@1-r8?arch=x86_64&distro=20230201"
-      ]
+      "ref": "9f4efe6a-b316-4ee9-bc0a-058e58d321e1",
+      "dependsOn": []
     },
     {
-      "ref": "50f46d73-4a8b-4863-86e2-9548b2567030",
+      "ref": "acc06800-2042-41eb-96b4-c71b3ea7edbf",
       "dependsOn": [
         "pkg:golang/github.com/openbao/openbao/v2@v2.7.3"
       ]
     },
     {
-      "ref": "83661057-7109-49d8-994f-ff424808e758",
-      "dependsOn": []
-    },
-    {
-      "ref": "c534fb16-a170-4226-b211-d7a50745eea0",
+      "ref": "c4ee95c4-6a3b-46a5-a191-be7ba69342bb",
       "dependsOn": [
-        "4ab58185-583a-4190-bdd0-0d70c75c90a9",
-        "50f46d73-4a8b-4863-86e2-9548b2567030"
+        "pkg:apk/wolfi/wolfi-base@1-r8?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "c85c9023-06b3-41bf-99a5-6db75bf11dec",
+      "ref": "d08bed8d-2f1d-4ad5-892f-d5d93ee2aea7",
+      "dependsOn": [
+        "acc06800-2042-41eb-96b4-c71b3ea7edbf",
+        "c4ee95c4-6a3b-46a5-a191-be7ba69342bb"
+      ]
+    },
+    {
+      "ref": "d963225f-4a33-45d9-a777-ea2d2cf4e445",
       "dependsOn": []
     },
     {
-      "ref": "e99a03bb-d316-4958-a4f1-4b783d9f79d0",
+      "ref": "e51289c0-b800-4251-885d-cffdeca698f3",
       "dependsOn": []
     },
     {
@@ -11090,10 +11090,10 @@
     {
       "ref": "pkg:golang/github.com/openbao/openbao/v2@v2.7.3",
       "dependsOn": [
-        "3b06f4cb-09e1-4320-a0a1-1d4ac6002047",
-        "83661057-7109-49d8-994f-ff424808e758",
-        "c85c9023-06b3-41bf-99a5-6db75bf11dec",
-        "e99a03bb-d316-4958-a4f1-4b783d9f79d0",
+        "3357f6e5-e2e5-44ae-bfb4-f4886a3bb1ae",
+        "9f4efe6a-b316-4ee9-bc0a-058e58d321e1",
+        "d963225f-4a33-45d9-a777-ea2d2cf4e445",
+        "e51289c0-b800-4251-885d-cffdeca698f3",
         "pkg:golang/cel.dev/cel-go@v0.32.0",
         "pkg:golang/cel.dev/expr@v0.25.2",
         "pkg:golang/cloud.google.com/go/auth/oauth2adapt@v0.2.8",
@@ -11788,7 +11788,7 @@
         770
       ],
       "description": "Go JOSE provides an implementation of the Javascript Object Signing and Encryption set of standards in Go, including support for JSON Web Encryption (JWE), JSON Web Signature (JWS), and JSON Web Token (JWT) standards. Prior to 4.1.6, go-jose parses attacker-controlled RSA modulus and prime values from JWKs without enforcing size and consistency bounds before passing them to crypto/rsa.PrivateKey.Validate. On Go 1.24 and later, crafted large or degenerate RSA parameters can make that validation consume cubic CPU time, allowing remote denial of service in applications that parse JWKs from untrusted sources. This issue is fixed in version 4.1.6.",
-      "recommendation": "Upgrade github.com/go-jose/go-jose/v4 to version 4.1.6",
+      "recommendation": "; Upgrade github.com/go-jose/go-jose/v4 to version 4.1.6",
       "advisories": [
         {
           "url": "https://avd.aquasec.com/nvd/cve-2026-116587"

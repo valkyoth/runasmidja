@@ -35,8 +35,8 @@ def removable(info, images):
 
 
 def switch(target):
-    if INSTANCE != 'v050-current' or target not in ('official', 'wolfi'):
-        raise RuntimeError('Switch is limited to the v0.5.0 qualification fixture')
+    if INSTANCE not in ('v050-current', 'v080-delivery') or target not in ('official', 'wolfi'):
+        raise RuntimeError('Unknown fixture switch target')
     os.environ['RUNASMIDJA_OPENBAO_PROFILE'] = target
     selected_image()
     verify_images(fixture_images(), development=True)

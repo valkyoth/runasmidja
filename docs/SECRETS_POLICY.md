@@ -1,10 +1,9 @@
 # Project Secret Lifecycle
 
-Status: mandatory target policy. The v0.2.0 candidate obtains fixture service
-passwords from OpenBao before dependent startup and uses scoped identities.
-The old v0.1.0 fixture is retained separately. Persistent private delivery copies,
-private-build/release identity, migration/rotation and production custody remain
-unqualified; see the [bounded scope](releases/v0.2.0-scope.md). Pentest NOT RUN.
+The v0.8 disposable fixture qualifies session-bound bootstrap custody and
+temporary service delivery. The [scope and inventory](releases/v0.8.0-scope.md)
+describe lifetimes, interruption handling and recovery limits. Production
+custody, rotation and build/release identity retain separate qualification.
 
 ## Source and scope
 

@@ -18,8 +18,8 @@ def postgres():
                        'PortBindings': {'5432/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '15432'}]}},
         'Mounts': [{'Destination': '/var/lib/postgresql', 'Type': 'volume',
                     'Name': NAMES['postgres'], 'RW': True},
-                   {'Destination': '/run/secrets/postgres.password', 'Type': 'bind',
-                    'Source': str(STATE / 'postgres.password'), 'RW': False}],
+                   {'Destination': '/run/secrets', 'Type': 'bind',
+                    'Source': str(STATE / 'pg-delivery'), 'RW': False}],
     }
 
 

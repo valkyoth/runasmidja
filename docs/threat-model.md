@@ -45,7 +45,7 @@ self-signed OpenBao certificates and 24-hour AppRole SecretIDs expire. Productio
 profiles must reject these shortcuts and implement separate lifecycle gates.
 The v0.2 fixture obtains service passwords from OpenBao before consumer startup.
 The preserved legacy fixture still uses locally generated credentials; it is not
-silently migrated. Persistent private delivery copies remain until v0.8. Mandatory project
+silently migrated. The v0.8 fixture limits plaintext delivery files to service startup on tmpfs. Mandatory project
 secret scope and custody are defined in [secret lifecycle](SECRETS_POLICY.md).
 The [search design](SEARCH_DESIGN.md) requires negative evidence for stale-index
 hits, snippets, counts and facets, including revoked same-tenant permissions.

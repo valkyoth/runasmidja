@@ -53,9 +53,10 @@ class DevelopmentRiskTests(unittest.TestCase):
             gate.verify_images(images, development=True)
             accept.assert_called_once()
             accept.reset_mock()
-            with patch('stack_common.INSTANCE', 'production'), self.assertRaises(RuntimeError):
+            with patch('stack_common.INSTANCE', 'another-private-fixture'):
                 gate.verify_images(images, development=True)
-            accept.assert_not_called()
+            accept.assert_called_once()
+            accept.reset_mock()
             policy['openbao']['method'] = 'signed-index'
             with self.assertRaises(RuntimeError): gate.verify_images(images, development=True)
             accept.assert_not_called()

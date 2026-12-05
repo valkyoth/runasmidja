@@ -25,7 +25,7 @@ def runtime_info():
             'CpuQuota': 100000, 'ReadonlyRootfs': True, 'Privileged': False,
             'SecurityOpt': ['no-new-privileges']}, 'EffectiveCaps': [], 'BoundingCaps': [],
         'NetworkSettings': {'Ports': {'6379/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '16379'}]}},
-        'Mounts': [{'Destination': '/config/valkey.conf', 'Source': str(qualify.STATE / 'valkey.conf'), 'RW': False}]}
+        'Mounts': [{'Destination': '/config', 'Source': str(qualify.STATE / 'cache-delivery'), 'RW': False}]}
 
 
 class ImageTests(unittest.TestCase):
@@ -70,9 +70,8 @@ class ImageTests(unittest.TestCase):
 class RuntimeTests(unittest.TestCase):
     def test_configuration_denials(self):
         good = runtime_info()
-        config = 'save ""\nappendonly no\nmaxmemory 64mb\nmaxmemory-policy allkeys-lru\nuser default off\n'
         with patch.object(qualify, 'podman', return_value=SimpleNamespace(stdout='a' * 64)), \
-             patch.object(qualify, 'read_private', return_value=config):
+             patch.object(Path, 'iterdir', return_value=iter(())):
             qualify.configuration(good, WOLFI)
             for key, value in (('Image', 'wrong'), ('EffectiveCaps', ['CAP_CHOWN']),
                                ('BoundingCaps', ['CAP_CHOWN']), ('Mounts', []), ('NetworkSettings', {})):
@@ -84,7 +83,7 @@ class RuntimeTests(unittest.TestCase):
             bad = copy.deepcopy(good); bad['Config']['User'] = '0:0'
             with self.assertRaises(RuntimeError): qualify.configuration(bad, WOLFI)
         with patch.object(qualify, 'podman', return_value=SimpleNamespace(stdout='a' * 64)), \
-             patch.object(qualify, 'read_private', return_value=config.replace('64mb', '640mb')):
+             patch.object(Path, 'iterdir', return_value=iter(['retained'])):
             with self.assertRaises(RuntimeError): qualify.configuration(good, WOLFI)
 
     def test_kernel_limits_fail_closed(self):

@@ -5,7 +5,7 @@ import stat
 import uuid
 import fcntl
 from contextlib import contextmanager
-from stack_common import STATE, private, read_private, replace_private, run
+from stack_common import STATE, private, read_private, run
 from custody import sync_parent
 
 CONFIG = '''ui = false
@@ -46,7 +46,15 @@ def fixture_lock():
     selected_image(INSTANCE)
     from openbao_image import profile
     profile()
+    from stack_common import RUNTIME
+    if RUNTIME.resolve(strict=True) != RUNTIME:
+        raise RuntimeError('Invalid login runtime directory')
+    directory(RUNTIME)
+    if run('stat', '-f', '-c', '%T', str(RUNTIME)).stdout.strip() != 'tmpfs':
+        raise RuntimeError('Private fixture requires tmpfs')
     directory(STATE)
+    if STATE.stat().st_dev != RUNTIME.stat().st_dev:
+        raise RuntimeError('Fixture runtime mount mismatch')
     path = STATE / 'bootstrap.lock'
     descriptor = os.open(path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     with os.fdopen(descriptor, 'a') as lock:
@@ -59,12 +67,12 @@ def fixture_lock():
 
 def files():
     directory(STATE)
-    for sub in ('bao-data', 'bao-audit', 'bao-config'):
+    for sub in ('bao-data', 'bao-audit', 'bao-config', 'pg-delivery', 'cache-delivery'):
         directory(STATE / sub)
     if not (STATE / 'owner.json').exists():
         private(STATE / 'owner.json', json.dumps({'instance': str(uuid.uuid4()), 'schema': 2}))
     if not (STATE / 'bao.crt').exists():
-        if (STATE / 'bao.key').exists():
+        if (STATE / 'bao.key').exists() or (STATE / 'recovery.json').exists():
             raise RuntimeError('Incomplete vault TLS custody; refusing key replacement')
         run('openssl', 'req', '-x509', '-newkey', 'rsa:3072', '-sha256', '-nodes',
             '-keyout', str(STATE / 'bao.key'), '-out', str(STATE / 'bao.crt'), '-days', '30',
@@ -90,40 +98,3 @@ def files():
         private(config, CONFIG)
     elif read_private(config) != CONFIG:
         raise RuntimeError('Vault configuration drift')
-
-
-def delivery(values):
-    # Persistent private copies remain an explicitly bounded v0.8 delivery gap.
-    mapping = {'postgres.password': 'postgres_admin_password',
-               'app-db.password': 'database_password', 'valkey.password': 'valkey_password'}
-    for filename, key in mapping.items():
-        path = STATE / filename
-        if not path.exists():
-            private(path, values[key])
-        elif read_private(path) != values[key]:
-            raise RuntimeError('Credential delivery drift; refusing service rekey')
-    previous_acl_config = '''bind 0.0.0.0
-protected-mode yes
-port 6379
-save ""
-appendonly no
-maxmemory 64mb
-maxmemory-policy allkeys-lru
-user default off
-user runasmidja on >''' + values['valkey_password'] + ' ~runasmidja:* +get +set +del +ping\n'
-    config = previous_acl_config.removesuffix('\n') + ' +pttl\n'
-    path = STATE / 'valkey.conf'
-    if not path.exists():
-        private(path, config)
-    else:
-        existing = read_private(path)
-        if existing == config:
-            return
-        if existing != previous_acl_config:
-            raise RuntimeError('Valkey delivery drift')
-        from stack_common import NAMES
-        from stack_resources import owned
-        info = owned('container', NAMES['valkey'], 'valkey')
-        if info is not None and info['State']['Status'] not in ('exited', 'created', 'configured'):
-            raise RuntimeError('Stop the owned cache before upgrading its ACL')
-        replace_private(path, config)

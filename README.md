@@ -23,9 +23,9 @@ The same Rust engine will execute in a browser worker and native hosts.
 Browser processing is the default; saving, sharing, server execution and
 external network operations are distinct explicit actions.
 
-**Current status:** v0.6.0 is signed and tagged. The v0.7.0 candidate
-qualifies Valkey key expiration and prefix isolation in the private Linux fixture.
-The scoped pentest passed. See the [scope](docs/releases/v0.7.0-scope.md) and [assessment](security/pentest/v0.7.0.md).
+**Current status:** v0.7.0 is signed and tagged. The v0.8.0 candidate
+delivers fixture credentials through stdin and short-lived private tmpfs files.
+See the [scope](docs/releases/v0.8.0-scope.md) and [assessment](security/pentest/v0.8.0.md).
 
 GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the
@@ -67,7 +67,7 @@ python3 scripts/stack.py stop
 Dependencies run in rootless Podman: PostgreSQL **19.0**, OpenBao **2.7.3**
 and Valkey **9.2.1**. PostgreSQL uses pinned official source on Wolfi; OpenBao
 uses its verified upstream static binary on Wolfi; Valkey uses its official
-Chainguard Wolfi image. Private custody lives in `.local/stacks/v050-current`;
+Chainguard Wolfi image. Private custody lives on login-session tmpfs under `/run/user/<uid>/runasmidja-v080-delivery`;
 older fixture data is retained separately, without migration.
 OpenBao initializes over TLS with audit, KV v2, scoped AppRole and revoked root.
 Signatures and exact-image scans precede startup. The maintainer-approved
@@ -107,7 +107,7 @@ Every code file has a hard 500-line ceiling.
 [release runbook](docs/RELEASE_RUNBOOK.md),
 [security controls](docs/security-controls.md),
 [dependency policy](docs/supply-chain-security.md),
-[candidate release notes](release-notes/v0.7.0.md),
+[candidate release notes](release-notes/v0.8.0.md),
 [tagged foundation notes](release-notes/v0.1.0.md).
 
 The [original idea](docs/IDEA.md) and [supplied planning bundle](docs/reference/workbench-plan/README.md)

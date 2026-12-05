@@ -3,7 +3,7 @@
 Runasmidja is security-sensitive data-transformation software. Inputs, imported
 recipes, crypto, rendering, secrets, caching, database access, HTTP/TLS, plugins,
 workers and supply-chain changes require threat review and executable tests.
-The foundations through v0.6.0 are signed and tagged. The PostgreSQL 19 GA
+The foundations through v0.7.0 are signed and tagged. The PostgreSQL 19 GA
 fixture qualification passed its [scoped security assessment](security/pentest/v0.6.0.md).
 The v0.7.0 Valkey expiry [assessment](security/pentest/v0.7.0.md) records a scoped PASS.
 The [development image policy](docs/DEVELOPMENT_IMAGE_POLICY.md) accepts only
@@ -35,14 +35,14 @@ no advanced scanning workflow is added. Settings must be enabled externally.
 
 Production runtime processes must never hold bootstrap root tokens or OpenBao
 recovery shares. Secrets do not belong in URLs, logs, arguments, payload caches
-or search indexes. Local .local/stacks custody shortcuts are only test fixtures
+or search indexes. Login-session tmpfs custody shortcuts are only test fixtures
 and have no production support claim.
 
 All project-operated initialization, runtime, build and release secrets must
 come through OpenBao; public Rust setup/build needs none. Vault startup trust
 and independent recovery custody are the minimal explicit bootstrap boundary.
 The released v0.2 fixture issues service passwords in OpenBao before consumer startup;
-persistent private delivery, build/release identity and production custody remain
+v0.8.0 qualifies private tmpfs delivery. Build/release identity and production custody remain
 separate qualification passes. Legacy v0.1 fixture data is preserved unchanged. See [secret lifecycle](docs/SECRETS_POLICY.md).
 Search is optional infrastructure; current database permissions govern hits
 and aggregates in both backends. See [search design](docs/SEARCH_DESIGN.md).

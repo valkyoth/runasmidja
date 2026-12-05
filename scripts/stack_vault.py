@@ -7,8 +7,7 @@ from stack_common import STATE, BaoError, bao, private, read_private, replace_pr
 KEYS = ('postgres_admin_password', 'database_password', 'valkey_password')
 REVOKE = 'path "auth/token/revoke-self" { capabilities = ["update"] }\n'
 POLICIES = {
-    'provision': REVOKE + 'path "runasmidja/data/provisioning" { capabilities = ["read"] }\n'
-                 + 'path "runasmidja/data/runtime" { capabilities = ["read"] }',
+    'provision': REVOKE + 'path "runasmidja/data/provisioning" { capabilities = ["read"] }',
     'runtime': REVOKE + 'path "runasmidja/data/runtime" { capabilities = ["read"] }',
 }
 
@@ -143,11 +142,7 @@ def identity(role):
 
 def provisioning_values():
     with identity('provision') as token:
-        values = read_version('provisioning', token, KEYS)
-        runtime = read_version('runtime', token, KEYS[1:])
-        if runtime != {k: values[k] for k in KEYS[1:]}:
-            raise RuntimeError('Vault runtime projection mismatch')
-        return values
+        return read_version('provisioning', token, KEYS)
 
 
 def runtime_values():

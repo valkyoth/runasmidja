@@ -19,9 +19,9 @@
 | Child/log/audit resource bounds | Implemented; maintainer retest accepted | Concurrent child budgets/kill/reap, 1 MiB log rotation, 16 MiB live audit tmpfs, two bounded no-follow snapshots; real Podman bounds qualification |
 | Local custody durability | Implemented; maintainer retest accepted | File and parent fsync for create/rename/unlink, fault regressions; remote init/local capture remains non-atomic |
 | GitHub CodeQL | External setting required | GitHub Default setup only; no advanced workflow |
-| Local secret isolation | Implemented harness | Ignored .local state, private permissions, limited container mounts |
+| Local secret isolation | Implemented harness | Login-session tmpfs, service-specific read-only delivery mounts, parent-death cleanup |
 | OpenBao test bootstrap | Implemented harness | TLS validation, declarative audit, KV v2, AppRole, root revoke |
-| OpenBao source for all project secrets | Implemented for v0.2 fixture passwords; wider policy pending | Vault-first random/KV issuance and scoped reads; private delivery/build/release qualification pending; see [policy](SECRETS_POLICY.md) |
+| OpenBao source for all project secrets | Implemented for v0.2 fixture passwords; wider policy pending | Vault-first random/KV issuance and scoped reads; v0.8 startup delivery qualified in the disposable fixture, build/release identity pending; see [policy](SECRETS_POLICY.md) |
 | Search optionality and live authorization | Planned | Early SearchService, repository/Meilisearch profiles, metadata allowlist, outbox and current-authority rechecks; see [design](SEARCH_DESIGN.md) |
 | PostgreSQL/Valkey test controls | Implemented harness | Runtime DB role, cache ACL/prefix/TTL/memory, loopback ports |
 | Release metadata readiness | Configured; limited | Report shape/digest/lineage/SBOM-presence only; no assessor/artifact authentication; trusted review required |

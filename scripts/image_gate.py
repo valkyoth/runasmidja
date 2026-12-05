@@ -142,10 +142,6 @@ def _scan(service, image, scanner, archive, candidate_recipe, archive_check, com
 
 
 def verify_images(images, *, development=False):
-    if development:
-        from stack_common import INSTANCE
-        if INSTANCE != "v050-current":
-            raise RuntimeError("Development acceptance requires the v0.5 disposable fixture")
     if platform.system() != 'Linux' or platform.machine() not in ('x86_64', 'amd64'):
         raise RuntimeError('Fixture image qualification is limited to Linux/amd64')
     if set(images) != {'openbao', 'postgres', 'valkey'}:

@@ -17,12 +17,12 @@ def service_args(service):
                 '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=33554432,mode=1777',
                 '-e', 'POSTGRES_PASSWORD_FILE=/run/secrets/postgres.password', '-e', 'POSTGRES_DB=runasmidja',
                 '-e', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256',
-                '-v', f'{STATE}/postgres.password:/run/secrets/postgres.password:ro,Z',
+                '-v', f'{STATE}/pg-delivery:/run/secrets:ro,Z',
                 '-v', NAMES['postgres'] + ':/var/lib/postgresql']
     if service == 'valkey':
         return ['-p', '127.0.0.1:16379:6379',
                 '--userns', 'keep-id', '--user', identity, '--cap-drop', 'ALL', '--read-only',
-                '-v', f'{STATE}/valkey.conf:/config/valkey.conf:ro,Z']
+                '-v', f'{STATE}/cache-delivery:/config:ro,Z']
     raise ValueError('Unknown fixture service')
 
 

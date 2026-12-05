@@ -6,7 +6,7 @@
     "component": {
       "type": "application",
       "name": "runasmidja-workflow-checking-tools",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "description": "Development-only parser inventory; excludes host Python/pip and product runtime."
     }
   },

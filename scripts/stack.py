@@ -4,7 +4,8 @@ import argparse
 import json
 import os
 from stack_common import ROOT, STATE, NAMES, require_rootless, podman, read_private, wait_for
-from stack_files import files, delivery, fixture_lock
+from stack_files import files, fixture_lock
+from secret_delivery import delivery
 from stack_resources import infrastructure, owned, preflight, start_container, stop, upgrade_bounds
 from fixture_profile import service_args
 from stack_vault import bootstrap, provisioning_values, runtime_values, revoke_root
@@ -31,23 +32,26 @@ def up():
     values = provisioning_values()
     if runtime_values() != {k: values[k] for k in ('database_password', 'valkey_password')}:
         raise RuntimeError('Scoped runtime retrieval mismatch')
-    delivery(values)
-    start_container('postgres', images['postgres'], service_args('postgres'))
-    postgres_id = owned('container', NAMES['postgres'], 'postgres')['Id']
-    wait_for(lambda: podman('exec', postgres_id, 'pg_isready', '-U', 'postgres', allowed=(0, 1, 2)).returncode == 0)
+    with delivery('postgres', values['postgres_admin_password']):
+        start_container('postgres', images['postgres'], service_args('postgres'))
+        postgres_id = owned('container', NAMES['postgres'], 'postgres')['Id']
+        wait_for(lambda: podman('exec', postgres_id, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', allowed=(0, 1, 2)).returncode == 0)
     podman('exec', '--user', 'postgres', postgres_id, 'sh', '-c',
         "sed -i '/^[[:space:]]*host/s/[[:space:]]trust[[:space:]]*$/ scram-sha-256/' \"$PGDATA/pg_hba.conf\"")
     podman('exec', postgres_id, 'psql', '-U', 'postgres', '-Atc', 'SELECT pg_reload_conf()')
     password = values['database_password']  # exactly 64 lowercase hex, validated before SQL
-    sql = f"""SELECT 'CREATE ROLE runasmidja LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='runasmidja')\\gexec
-ALTER ROLE runasmidja PASSWORD '{password}';
+    sql = """SELECT 'CREATE ROLE runasmidja LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='runasmidja')\\gexec
 GRANT CONNECT ON DATABASE runasmidja TO runasmidja;
 """
     podman('exec', '-i', postgres_id, 'psql', '-U', 'postgres', '-d', 'runasmidja',
         '-v', 'ON_ERROR_STOP=1', data=sql)
-    start_container('valkey', images['valkey'], service_args('valkey'))
-    from stack_common import valkey
-    wait_for(lambda: valkey('PING') == b'+PONG')
+    # psql derives the verifier on the client; plaintext is never SQL text.
+    podman('exec', '-i', postgres_id, 'psql', '-X', '-U', 'postgres', '-d', 'runasmidja',
+           '-v', 'ON_ERROR_STOP=1', '-c', r'\password runasmidja', data=(password + '\n') * 2)
+    with delivery('valkey', values['valkey_password']):
+        start_container('valkey', images['valkey'], service_args('valkey'))
+        from stack_common import valkey
+        wait_for(lambda: valkey('PING') == b'+PONG')
     revoke_root(root)
     print('OpenBao-first development stack ready; scoped credentials verified; bootstrap root revoked.')
 

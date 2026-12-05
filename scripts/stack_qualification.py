@@ -2,6 +2,7 @@
 """Actual-service qualification for v0.2; preserves all fixture data and reports no secrets."""
 import json
 import ssl
+from pathlib import Path
 import uuid
 import urllib.error
 from unittest.mock import patch
@@ -66,6 +67,31 @@ def cold_start():
     no_consumers_running()
     recovery = json.loads(read_private(STATE / 'recovery.json'))['keys_base64'][0]
     bao('sys/unseal', {'key': recovery})
+    from time import sleep
+    # OpenBao issues a separate short-lived restart credential. Keep the
+    # ordinary scoped identity and its lifetime intact.
+    short = bao('auth/approle/role/runasmidja-provision/secret-id', {'ttl': '1s'}, root)['data']
+    login = json.loads(read_private(STATE / 'provision-role.json'))
+    login['secret_id'] = short['secret_id']
+    sleep(1.2)
+    try:
+        bao('auth/approle/login', login)
+    except BaoError as error:
+        require(error.status in (400, 403), 'Unexpected expired grant response')
+    else:
+        raise RuntimeError('Expired restart grant accepted')
+    cert = STATE / 'bao.crt'
+    cert.rename(STATE / 'missing-ca-test.crt')
+    try:
+        try:
+            provisioning_values()
+        except FileNotFoundError:
+            pass
+        else:
+            raise RuntimeError('Missing TLS trust accepted')
+    finally:
+        (STATE / 'missing-ca-test.crt').rename(cert)
+    no_consumers_running()
     original = read_private(STATE / 'provision-role.json')
     bad = json.loads(original)
     bad['secret_id'] = 'invalid-public-negative-fixture'
@@ -102,8 +128,21 @@ def leakage(values, bootstrap_root=None):
     needles += json.loads(read_private(STATE / 'recovery.json'))['keys_base64']
     needles.append(read_private(STATE / 'bao.key').splitlines()[1])
     for service, name in NAMES.items():
-        require(owned('container', name, service), 'Owned service missing')
-        for args in (('inspect', name), ('logs', '--tail', '2000', name)):
+        info = owned('container', name, service)
+        require(info, 'Owned service missing')
+        container = info['Id']
+        pid = info['State']['Pid']
+        require(type(pid) is int and pid > 0, 'Invalid service PID')
+        with (Path('/proc') / str(pid) / 'environ').open('rb') as stream:
+            environment = stream.read(65537)
+        current = owned('container', name, service)
+        require(current and current['Id'] == container and current['State']['Pid'] == pid,
+                'Service identity changed during environment check')
+        require(0 < len(environment) <= 65536 and environment.endswith(b'\0'),
+                'Service environment incomplete or oversized')
+        require(not any(value.encode() in environment for value in needles),
+                'Secret found in service environment')
+        for args in (('inspect', container), ('logs', '--tail', '2000', container)):
             result = podman(*args, output_limit=1024 * 1024, timeout=30)
             text = result.stdout + result.stderr
             require(not any(value in text for value in needles), 'Secret found in container metadata/logs')
@@ -113,7 +152,7 @@ def leakage(values, bootstrap_root=None):
     require('runasmidja/data/' in audit, 'Required read audit evidence missing')
     if bootstrap_root:
         require('random' in audit, 'Required issuance audit evidence missing')
-    print('Credential/recovery/TLS disclosure scan of container metadata/logs and vault audit: PASS')
+    print('Credential/recovery/TLS disclosure scan of process environments, container metadata/logs and vault audit: PASS')
 
 
 def collisions():

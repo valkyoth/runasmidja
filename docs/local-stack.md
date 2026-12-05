@@ -9,7 +9,7 @@ Container builds, image scans and real service/fault qualification run locally
 before pushing, not in GitHub CI. Keep private evidence in `.local`; copy only
 reviewed public SBOMs into `sbom/images` and record results in the assessment.
 Strict `python3 scripts/image_gate.py` intentionally rejects accepted-risk OpenBao.
-`stack.py` enables the reviewed development policy only for v050-current.
+`stack.py` enables the reviewed development policy for explicitly selected development admission.
 See the [pre-push split](RELEASE_RUNBOOK.md#local-pre-push-and-github-checks).
 Unsupported local build capabilities fail closed; OS/Podman updates remain
 under the maintainer's normal Tumbleweed update policy.
@@ -53,8 +53,8 @@ do not waive CVEs and must be reviewed again on digest changes. Startup always
 scans, with unfixed findings included and no ignore/VEX filter. Completed scans retain local per-image SBOMs even when findings block admission.
 An operational scanner failure cannot produce fresh valid evidence.
 
-The v0.5 fixture uses `.local/stacks/v050-current` and
-`runasmidja-v050-current-*` containers,
+The v0.8 fixture uses the private login-session tmpfs at
+`/run/user/<uid>/runasmidja-v080-delivery` and `runasmidja-v080-delivery-*` containers,
 network and PostgreSQL volume. `RUNASMIDJA_STACK_ID` accepts a bounded lowercase
 identifier for a separate test profile; ports stay fixed, so run only one profile
 at a time. Every mutation verifies project/service/instance ownership labels.
@@ -110,7 +110,7 @@ deleted records. Schema/version/projection changes require a separately reviewed
 rotation/migration; startup rejects them rather than changing service passwords.
 
 Separate AppRoles retrieve and validate those records before either consumer
-starts. Provisioning can read both paths; runtime can read only its path. Neither
+starts. Provisioning reads the provisioning path. Runtime reads the runtime path. Neither
 may write secrets, use random APIs or manage vault configuration. Scoped access
 tokens are revoked when their operation exits. The initial root is revoked and
 its local checkpoint removed only after scoped retrieval and service readiness;
@@ -130,9 +130,12 @@ symlinks, nonregular files and >64 KiB metadata. OpenBao/config/data/audit mount
 exclude root/recovery/AppRole files and service passwords. PostgreSQL receives
 an admin password file, Valkey a private ACL config; runtime role setup uses
 stdin. Service passwords and tokens never appear in argv or container environment
-metadata. Persistent private password/ACL copies still exist as an explicit v0.8
-delivery limitation. Python/process memory, PostgreSQL test-client environment
-and local backup/swap custody are not secure-erasure claims.
+metadata. Each service sees its own read-only delivery directory. The host unlinks the
+file after readiness, startup failure or loss of the startup process. Session
+tmpfs retains vault authentication and TLS custody through service restarts.
+Losing that session requires a fresh disposable instance. Use a distinct
+RUNASMIDJA_STACK_ID after freeing the fixed ports. Existing resources with
+missing ownership records fail closed. Memory and swap erasure are unqualified.
 
 Private/internal network, loopback-only publications, 512 MiB/1 CPU/128 PID service
 limits and a 64 MiB cache apply. PostgreSQL 19.0 uses SCRAM host authentication
@@ -168,7 +171,8 @@ its first empty-state run, then tests sealed/denied/bad-CA paths and retry.
 Every run tests revoked-root restart, actual outage, denied runtime identity,
 vault version reuse, PostgreSQL persistence, role/auth/path/ACL denials and
 real wrong-label fixture/stop denials and in-memory credential/recovery/TLS
-disclosure scans of container metadata/logs and vault audit. Repeated
+disclosure scans of container metadata/logs, PID 1 environments and vault audit.
+The local qualification user needs read access to those owned processes in /proc. Repeated
 runs preserve data and say when initial empty-state evidence was previously
 established. The v0.7.0 smoke checks explicit deletion and observes a second write
 expire using PTTL and GET. Stop a retained v0.6.0 stack before its first
@@ -249,12 +253,12 @@ and private image receipt before admission. See the
 The v0.5 default instance and build caches preserve previous custody unchanged.
 Do not point current binaries at old beta volumes or vault state. Use the
 corresponding historical checkout and its still-valid admission policy to operate
-an older retained fixture; current startup is restricted to v050-current. Historical
+an older retained fixture; current startup defaults to v080-delivery. Historical
 rollback evidence belongs to v0.2.3, not these refreshed images. Current official
 OpenBao rootfs findings block runtime admission, including switching to it.
 The switch helper preflights admission before stopping services. Do not waive
 OS-package findings to obtain a rollback PASS. Its current instance restriction
-is v050-current; failed or interrupted checkpoints must be retried, not deleted.
+includes v050-current and v080-delivery; failed or interrupted checkpoints must be retried, not deleted.
 See the [development-only approval](DEVELOPMENT_IMAGE_POLICY.md).
 
 Full qualification checks actual static executable, Wolfi base, nonroot/capability

@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.7.0 — pentest passed, pending tag
+## 0.8.0 — candidate
+
+The private fixture retrieves credentials from OpenBao on every startup.
+Service-specific tmpfs files are unlinked after consumption. Development
+OpenBao admission follows the reviewed image across private fixture names.
+[Release notes](release-notes/v0.8.0.md).
+
+## 0.7.0 — released
 
 The private Valkey fixture grants prefix-scoped PTTL. The smoke check observes
 a decreasing lifetime, expiration and an absent value against the real service.
