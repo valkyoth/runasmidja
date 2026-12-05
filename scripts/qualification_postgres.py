@@ -87,6 +87,8 @@ def qualify():
     info = owned('container', NAMES['postgres'], 'postgres')
     if not info or not info['State']['Running'] or info['Image'].removeprefix('sha256:') != image.removeprefix('sha256:'):
         raise RuntimeError('PostgreSQL runtime does not match admitted local image')
+    from postgres_smoke import verify_publication
+    verify_publication(info['Id'])
     settings = podman('exec', info['Id'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-Atc',
         "SELECT current_setting('server_encoding'), datcollate, datctype FROM pg_database WHERE datname='runasmidja'").stdout.strip()
     if settings != 'UTF8|C.UTF-8|C.UTF-8':

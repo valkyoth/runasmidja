@@ -13,37 +13,10 @@ def smoke():
         read_private(STATE / name)
     from stack_resources import owned
     postgres_id = owned('container', NAMES['postgres'], 'postgres')['Id']
-    version = podman('exec', postgres_id, 'psql', '-U', 'postgres', '-Atc', 'SHOW server_version').stdout.strip()
-    if version != '19.0':
-        raise RuntimeError('PostgreSQL must be exactly 19.0 for this baseline')
-    podman('exec', '-i', postgres_id, 'psql', '-U', 'postgres', '-d', 'runasmidja', '-v', 'ON_ERROR_STOP=1',
-        data='BEGIN; CREATE TEMP TABLE runasmidja_smoke (id bigint PRIMARY KEY); INSERT INTO runasmidja_smoke VALUES (1); ROLLBACK;')
-    flags = podman('exec', postgres_id, 'psql', '-U', 'postgres', '-Atc',
-        "SELECT rolsuper OR rolcreatedb OR rolcreaterole FROM pg_roles WHERE rolname='runasmidja'").stdout.strip()
-    if flags != 'f':
-        raise RuntimeError('Runtime database role has excessive privileges')
+    from postgres_smoke import qualify as qualify_postgres
     values = provisioning_values()
-    admin = podman('exec', '-i', postgres_id, 'sh', '-c',
-        'IFS= read -r PGPASSWORD; export PGPASSWORD; exec psql -h 127.0.0.1 -U postgres -d runasmidja -Atc "SELECT current_user"',
-        data=values['postgres_admin_password'] + '\n').stdout.strip()
-    if admin != 'postgres':
-        raise RuntimeError('Vault-issued administrator credential did not initialize PostgreSQL')
+    qualify_postgres(postgres_id, values)
     password = values['database_password']
-    login = podman('exec', '-i', postgres_id, 'sh', '-c',
-        'IFS= read -r PGPASSWORD; export PGPASSWORD; exec psql -h 127.0.0.1 -U runasmidja -d runasmidja -Atc "SELECT current_user"',
-        data=password + '\n').stdout.strip()
-    if login != 'runasmidja':
-        raise RuntimeError('Runtime database credential login failed')
-    denied = podman('exec', '-i', postgres_id, 'sh', '-c',
-        'IFS= read -r PGPASSWORD; export PGPASSWORD; exec psql -h 127.0.0.1 -U runasmidja -d runasmidja -v ON_ERROR_STOP=1 -Atc "SELECT rolpassword FROM pg_authid"',
-        data=password + '\n', allowed=(0, 1))
-    if denied.returncode == 0:
-        raise RuntimeError('Runtime database role can read privileged credentials')
-    bad_login = podman('exec', '-i', postgres_id, 'sh', '-c',
-        'IFS= read -r PGPASSWORD; export PGPASSWORD; exec psql -h 127.0.0.1 -U runasmidja -d runasmidja -Atc "SELECT current_user"',
-        data='deliberately-invalid-test-password\n', allowed=(0, 2))
-    if bad_login.returncode == 0:
-        raise RuntimeError('Database accepted an invalid runtime password')
     with identity('runtime') as token:
         data = read_version('runtime', token, KEYS[1:])
         if data['database_password'] != password:

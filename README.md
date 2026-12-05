@@ -23,11 +23,11 @@ The same Rust engine will execute in a browser worker and native hosts.
 Browser processing is the default; saving, sharing, server execution and
 external network operations are distinct explicit actions.
 
-**Current status:** v0.4.0 is signed and tagged. The v0.5.0 candidate checks
-fixture ownership and configuration before reusing or stopping resources.
-The maintainer retest passed at `a256c42` with SAST-001 resolved. The server currently provides a development
-health probe. See the [scope](docs/releases/v0.5.0-scope.md) and
-[assessment](security/pentest/v0.5.0.md).
+**Current status:** v0.5.0 is signed and tagged. The v0.6.0 candidate qualifies
+PostgreSQL 19.0 transactions and access controls using the fixture's restricted
+runtime account. The server provides a development health probe. Maintainer
+pentest is pending. See the [scope](docs/releases/v0.6.0-scope.md) and
+[assessment](security/pentest/v0.6.0.md).
 
 GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the
@@ -109,7 +109,7 @@ Every code file has a hard 500-line ceiling.
 [release runbook](docs/RELEASE_RUNBOOK.md),
 [security controls](docs/security-controls.md),
 [dependency policy](docs/supply-chain-security.md),
-[candidate release notes](release-notes/v0.5.0.md),
+[candidate release notes](release-notes/v0.6.0.md),
 [tagged foundation notes](release-notes/v0.1.0.md).
 
 The [original idea](docs/IDEA.md) and [supplied planning bundle](docs/reference/workbench-plan/README.md)

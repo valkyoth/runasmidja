@@ -91,3 +91,12 @@ The recipe/entrypoint are EUPL-1.2. PostgreSQL remains under its
 Wolfi packages retain their individual SBOM licenses/source notices. Public image
 redistribution needs the complete corresponding notices/source obligations and
 separate publishing authorization. This task publishes no image or tag.
+
+## v0.6.0 qualification
+
+The stack smoke check uses the scoped OpenBao credentials and a separate TCP
+session for each login. Its runtime-role test checks both row counts around a
+rollback in the same session. Its catalog denial requests zero rows and requires
+the server's insufficient-privilege SQLSTATE. The qualification command also
+checks Podman's effective published ports and the existing initialization
+denials. See the [v0.6.0 release notes](../../../release-notes/v0.6.0.md).

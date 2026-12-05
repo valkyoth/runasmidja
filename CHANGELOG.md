@@ -1,10 +1,16 @@
 # Changelog
 
-## 0.5.0 — candidate
+## 0.6.0 — candidate
+
+Exercise PostgreSQL 19 GA rollback as the runtime login. Verify the pinned
+server version, effective loopback publication, role privileges, and specific
+password and catalog access denials. [Release notes](release-notes/v0.6.0.md).
+
+## 0.5.0 — released
 
 Fixed Low SAST-001 in the serial health probe. All header reads share a two-second
 deadline. Partial progress and interrupted reads consume the same budget.
-Maintainer pentest PASS at `a256c42`. Final GitHub checks and tagging are pending.
+Maintainer pentest PASS at `a256c42`. GitHub checks passed and the signed tag is published.
 
 Validate retained Podman fixture ownership, creation arguments, mounts, published ports,
 network membership and resource limits before reuse and stop. Address inspected containers
