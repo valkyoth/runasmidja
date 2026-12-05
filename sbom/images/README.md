@@ -6,7 +6,7 @@ plus their Wolfi build base. They
 supplement the separate Cargo-only inventory. The local PostgreSQL marker and selected Wolfi OpenBao profile
 resolve to immutable image IDs bound by their private build receipts.
 
-Current images scanned on 2026-12-04 using reviewed Trivy 0.77.0, with
+Current images scanned on 2026-12-05 using reviewed Trivy 0.77.0, with
 UNKNOWN/HIGH/CRITICAL severity, unfixed findings included, fresh advisory data
 and no ignore/VEX policy. Each committed current report is an identity-checked
 copy of an immutable local snapshot. Historical rollback files retain their
@@ -28,9 +28,9 @@ is copied to the independently scanned Wolfi image. See
 [development risk approval](../../docs/DEVELOPMENT_IMAGE_POLICY.md).
 
 The local PostgreSQL image ID is
-`sha256:9cfc2e737b1b3476767bbdd812bcc876e05fc0ce7c8f6a009216ac90ef2f81d0`.
+`sha256:c1e69730ac8d8c09f8aa46bfecba82d079cc3d027f0eddcc9b9220433466a771`.
 The local OpenBao image ID is
-`sha256:5f36c0df9e753916349bafb9cb7499906b452ce0c693f72287934853e7aa46ad`.
+`sha256:527ac00f1360b77c6c094c698e1e78054561a42435fdc302010fce079d5c6873`.
 Private receipts bind source recipes and archive hashes. These are trusted-host
 local builds, not bit-for-bit reproducible or publisher-signed distributions.
 

@@ -6,7 +6,7 @@ import json
 import os
 from stack_common import STATE, NAMES, INSTANCE, podman, read_private, replace_private
 from stack_files import fixture_lock
-from stack_resources import owned, preflight, stop
+from stack_resources import owned, preflight, stop, SWITCH_SOURCE
 from stack_vault import runtime_values
 from openbao_image import pins, selected_image, cached_image
 from image_gate import verify_images
@@ -35,11 +35,26 @@ def removable(info, images):
 
 
 def switch(target):
-    if INSTANCE != 'v040-current' or target not in ('official', 'wolfi'):
-        raise RuntimeError('Switch is limited to the v0.4.0 qualification fixture')
+    if INSTANCE != 'v050-current' or target not in ('official', 'wolfi'):
+        raise RuntimeError('Switch is limited to the v0.5.0 qualification fixture')
     os.environ['RUNASMIDJA_OPENBAO_PROFILE'] = target
     selected_image()
     verify_images(fixture_images(), development=True)
+    token = SWITCH_SOURCE.set(True)
+    try:
+        record, pending = prepare_switch(target)
+    finally:
+        SWITCH_SOURCE.reset(token)
+    import stack
+    stack.up()
+    if custody() != record['custody'] or hashlib.sha256(json.dumps(runtime_values(), sort_keys=True).encode()).hexdigest() != record['values']:
+        raise RuntimeError('Vault switch changed custody or credential versions')
+    from custody import durable_unlink
+    durable_unlink(pending)
+    print('Same-version OpenBao switch to ' + target + ': retained custody and scoped credentials PASS')
+
+
+def prepare_switch(target):
     preflight()
     before = custody()
     pending = STATE / 'bao-switch.json'
@@ -63,13 +78,7 @@ def switch(target):
         if current['Id'] != identity or current['State']['Running']:
             raise RuntimeError('Vault switch identity changed')
         podman('rm', identity)
-    import stack
-    stack.up()
-    if custody() != before or hashlib.sha256(json.dumps(runtime_values(), sort_keys=True).encode()).hexdigest() != record['values']:
-        raise RuntimeError('Vault switch changed custody or credential versions')
-    from custody import durable_unlink
-    durable_unlink(pending)
-    print('Same-version OpenBao switch to ' + target + ': retained custody and scoped credentials PASS')
+    return record, pending
 
 
 if __name__ == '__main__':

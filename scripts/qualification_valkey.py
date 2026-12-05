@@ -90,12 +90,12 @@ def qualify():
     require(info and info['State']['Running'], 'Owned Valkey fixture is unavailable')
     configuration(info, image); kernel(info)
     version = json.loads((ROOT / 'docs/upstream-lock.json').read_text())['github_releases']['valkey-io/valkey']
-    output = podman('exec', NAMES['valkey'], 'valkey-server', '--version').stdout
+    output = podman('exec', info['Id'], 'valkey-server', '--version').stdout
     require(re.search(r'\bv=' + re.escape(version) + r'\s', output), 'Valkey version differs from reviewed release')
     if image == rules()['valkey']['image']:
         with tempfile.TemporaryDirectory(dir=STATE) as folder:
             target = Path(folder) / 'os-release'
-            podman('cp', NAMES['valkey'] + ':/etc/os-release', str(target))
+            podman('cp', info['Id'] + ':/etc/os-release', str(target))
             require(target.stat().st_size < 4096 and 'ID=wolfi' in target.read_text().splitlines(),
                     'Valkey base differs from Wolfi')
     memory_and_denials()

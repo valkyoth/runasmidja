@@ -11,9 +11,9 @@
     "identity": "https://github.com/openbao/openbao/.github/workflows/release-images.yml@refs/tags/v2.7.3"
   },
   "base": {
-    "image": "cgr.dev/chainguard/wolfi-base@sha256:808baa7a83b58115758cf37dcc7ccd254fe8488e1eb437fac2c5f91f97a085c3",
+    "image": "cgr.dev/chainguard/wolfi-base@sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd",
     "method": "signed-index",
-    "index": "cgr.dev/chainguard/wolfi-base@sha256:2e22ccbdda930c47e6b315a6a41a7480c595fc0a0ddfadda0fad58b1edb86e54",
+    "index": "cgr.dev/chainguard/wolfi-base@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd",
     "issuer": "https://token.actions.githubusercontent.com",
     "identity": "https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main"
   }

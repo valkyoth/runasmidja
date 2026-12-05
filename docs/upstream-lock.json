@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-04",
+  "checked_at": "2026-12-05",
   "github_releases": {
     "aquasecurity/trivy": "v0.77.0",
     "sigstore/cosign": "v3.1.6",

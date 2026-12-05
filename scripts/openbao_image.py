@@ -12,7 +12,7 @@ from podman_guard import podman, require_rootless
 from process_limits import run_bounded
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE = ROOT / '.local/openbao-wolfi-v040'
+STATE = ROOT / '.local/openbao-wolfi-v050'
 RECIPE = ROOT / 'deploy/podman/openbao'
 MARKER = 'local:openbao-wolfi'
 

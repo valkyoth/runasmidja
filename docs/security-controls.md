@@ -27,7 +27,7 @@
 | Release metadata readiness | Configured; limited | Report shape/digest/lineage/SBOM-presence only; no assessor/artifact authentication; trusted review required |
 | Workflow reference admission | Released v0.3.0; maintainer pentest PASS | Bounded structural YAML for both suffixes, remote commits, container digests and reviewed recursive local references; [policy and limits](WORKFLOW_POLICY.md) |
 | Portable graph enforcement hardening | Implemented v0.4.0 candidate; pentest PASS for the disposable foundation | Reviewed dependency/feature profiles, independent/joint compiler consumers, real negative fixtures; [limits](CARGO_POLICY.md) |
-| Fixture ownership/drift | Minimum ownership implemented; full drift pending v0.5 | Project/service/instance labels before network/volume/container reuse and stop; pinned image ID checked. Full fingerprints and inspect/mutate races unqualified |
+| Fixture ownership/drift | Implemented v0.5 candidate, pentest pending | Project/service/instance labels before network/volume/container reuse and stop; pinned image ID checked. Expected launch settings and effective mounts/limits/ports/network checked; network and volume identities retained privately. Host administration remains trusted |
 | Wolfi Valkey fixture | Implemented; v0.2.2 maintainer accepted | Exact version/base, auth/ACL/key denials, real eviction, kernel restrictions, outage/restart/nonpersistence and preserved-instance-only official rollback; nonzero host/container UID and selected-engine rootless enforcement |
 | Valkey expiry evidence | Required; planned | Current smoke accepts EX then deletes; actual TTL/countdown/expiry qualification remains pending |
 | Product security controls | Planned | Browser, API, recipe, worker, provider and recovery milestones |
@@ -60,4 +60,4 @@ remediation. This is bounded fixture/evidence assurance, not production approval
 see [assessment](../security/pentest/v0.2.3.md). GitHub passed and v0.2.3 is signed/tagged.
 
 The v0.4 candidate adds [reviewed Cargo graphs and compiler consumers](CARGO_POLICY.md).
-Its maintainer pentest passed for the disposable foundation; fixture ownership/drift remains v0.5.0.
+Its maintainer pentest passed for the disposable foundation; fixture ownership/drift is implemented in the v0.5.0 candidate.

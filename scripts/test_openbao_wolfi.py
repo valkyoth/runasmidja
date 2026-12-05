@@ -104,14 +104,14 @@ class SwitchTests(unittest.TestCase):
         with patch.object(switch, 'INSTANCE', 'v022-wolfi-valkey'), patch.object(switch, 'selected_image') as image_call:
             with self.assertRaises(RuntimeError): switch.switch('wolfi')
             image_call.assert_not_called()
-        with patch.object(switch, 'INSTANCE', 'v023-wolfi-bao'), patch.object(switch, 'selected_image') as image_call:
+        with patch.object(switch, 'INSTANCE', 'v050-current'), patch.object(switch, 'selected_image') as image_call:
             with self.assertRaises(RuntimeError): switch.switch('unknown')
             image_call.assert_not_called()
 
     def test_pending_switch_custody_or_target_drift_blocks_mutation(self):
         with patch.dict(os.environ, {'RUNASMIDJA_OPENBAO_PROFILE':'wolfi'}), \
              tempfile.TemporaryDirectory() as folder, patch.object(switch, 'STATE', Path(folder)), \
-             patch.object(switch, 'INSTANCE', 'v023-wolfi-bao'), patch.object(switch, 'selected_image'), \
+             patch.object(switch, 'INSTANCE', 'v050-current'), patch.object(switch, 'selected_image'), \
              patch.object(switch, 'verify_images'), patch.object(switch, 'fixture_images'), \
              patch.object(switch, 'preflight'), patch.object(switch, 'custody', return_value={'hash':'old'}), \
              patch.object(switch, 'stop') as stop:

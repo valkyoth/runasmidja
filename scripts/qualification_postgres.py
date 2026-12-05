@@ -87,11 +87,11 @@ def qualify():
     info = owned('container', NAMES['postgres'], 'postgres')
     if not info or not info['State']['Running'] or info['Image'].removeprefix('sha256:') != image.removeprefix('sha256:'):
         raise RuntimeError('PostgreSQL runtime does not match admitted local image')
-    settings = podman('exec', NAMES['postgres'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-Atc',
+    settings = podman('exec', info['Id'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-Atc',
         "SELECT current_setting('server_encoding'), datcollate, datctype FROM pg_database WHERE datname='runasmidja'").stdout.strip()
     if settings != 'UTF8|C.UTF-8|C.UTF-8':
         raise RuntimeError('Actual PostgreSQL locale/encoding differs from qualified profile')
-    packages = set(podman('exec', NAMES['postgres'], 'apk', 'info').stdout.splitlines())
+    packages = set(podman('exec', info['Id'], 'apk', 'info').stdout.splitlines())
     if packages & {'gcc', 'build-base', 'perl', 'gosu'}:
         raise RuntimeError('Compiler/privilege-switch package present in runtime')
     cases = {'root': 'refuses root', 'missing-password': 'Password file required',

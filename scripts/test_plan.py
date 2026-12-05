@@ -31,7 +31,7 @@ class PlanTests(unittest.TestCase):
         rows = ordered_rows()
         positions = {row['title']: i for i, row in enumerate(rows)}
         self.assertEqual(rows[1]['title'], 'OpenBao-first secret provisioning')
-        for consumer in ('PostgreSQL 19 beta 4 test fixture', 'Valkey test fixture'):
+        for consumer in ('PostgreSQL 19 GA test fixture', 'Valkey test fixture'):
             self.assertLess(positions['OpenBao-first secret provisioning'], positions[consumer])
         self.assertLess(positions['Build and release secret delivery'], positions['Executable seed'])
         self.assertLess(positions['Application secret references'], positions['PostgreSQL adapter'])
@@ -70,7 +70,7 @@ class PlanTests(unittest.TestCase):
         chains = (
             ('Feature and target admission gates', 'Seed value and budget vocabulary',
              'Executable seed', 'Application contracts', 'OpenBao SDK admission'),
-            ('Fixture ownership and drift', 'PostgreSQL 19 beta 4 test fixture'),
+            ('Fixture ownership and drift', 'PostgreSQL 19 GA test fixture'),
             ('Pack manifest and resource contract', 'Minimal lazy browser pack loader',
              'Regex compatibility feasibility', 'Lossless JSON', 'Crypto provider boundary'),
             ('Native artifact storage', 'Browser artifact storage',

@@ -1,15 +1,24 @@
 # Development image updates and accepted risk
 
-The maintainer approved this policy on 2026-12-04 for private, synthetic,
+The maintainer approved this policy on 2026-12-04 and requested the refreshed base review on 2026-12-05 for private, synthetic,
 disposable Runasmidja fixtures. It does not authorize production deployment,
 clean-scan claims, public image distribution or removal of scanner findings.
 
 The current fixture uses PostgreSQL 19.0 source on Wolfi, the upstream OpenBao
 2.7.3 static binary on Wolfi and the signed Chainguard Valkey 9.2.1 image.
-PostgreSQL and OpenBao caches have separate v040 directories. State is under
-`.local/stacks/v040-current`; previous vault/database custody is preserved.
+PostgreSQL and OpenBao caches have separate v050 directories. State is under
+`.local/stacks/v050-current`; previous vault/database custody is preserved.
 PostgreSQL beta/RC ready markers are explicitly rejected without altering data.
 This fresh GA qualification is not a beta-to-GA migration claim.
+
+## December 5 base review
+
+The refreshed signed index selects Linux/amd64 leaf
+`sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd`.
+The extraction source and hash-checked OpenBao 2.7.3 executable are unchanged.
+The final archive scan still reports CVE-2026-116587 in bundled go-jose.
+The renewed policy binds the new base and retains the private development scope.
+The new base and PostgreSQL archive passed strict admission.
 
 ## OpenBao boundary
 
@@ -29,7 +38,7 @@ This is acceptance of risk, not evidence that the binary is unaffected.
 
 Build explicitly with `python3 scripts/build_openbao_image.py --development`.
 The fixture selector uses this profile; runtime admission enables it only for
-v040-current and only the validated local OpenBao image. A strict builder cannot
+v050-current and only the validated local OpenBao image. A strict builder cannot
 reuse a development receipt. Strict `python3 scripts/image_gate.py` still rejects
 this affected image. Changing an upstream/base/binary pin requires renewed policy
 review; new bundled findings for the approved binary remain visible under this

@@ -13,7 +13,7 @@ import stack_files
 
 class AuditTests(unittest.TestCase):
     def test_snapshots_rotate_to_two_bounded_private_regular_files(self):
-        info = {'HostConfig': {'Tmpfs': {'/audit': 'size=16777216'}}}
+        info = {'Id': 'captured', 'HostConfig': {'Tmpfs': {'/audit': 'size=16777216'}}}
         with tempfile.TemporaryDirectory() as folder, patch.object(audit, 'STATE', Path(folder)), \
              patch.object(audit, 'podman', side_effect=[SimpleNamespace(stdout='first'),
                  SimpleNamespace(stdout='second'), SimpleNamespace(stdout='third')]) as call:
@@ -30,7 +30,7 @@ class AuditTests(unittest.TestCase):
             directory = Path(folder) / 'bao-audit'; directory.mkdir(mode=0o700)
             target = directory / 'audit.log'; custody.private(target, 'retained')
             with patch.object(audit, 'podman', side_effect=RuntimeError('output exceeds budget')):
-                with self.assertRaises(RuntimeError): audit.snapshot_audit({'HostConfig': {'Tmpfs': {'/audit': ''}}})
+                with self.assertRaises(RuntimeError): audit.snapshot_audit({'Id': 'captured', 'HostConfig': {'Tmpfs': {'/audit': ''}}})
             self.assertEqual(custody.read_private(target), 'retained')
             target.unlink(); target.symlink_to('/dev/zero')
             with self.assertRaises(OSError): audit.audit_text()
@@ -44,7 +44,7 @@ class AuditTests(unittest.TestCase):
                 self.assertEqual(call.call_count, 1)
 
     def test_upgrade_mount_drift_blocks_all_stop_remove_operations(self):
-        info = {'Image': 'reviewed', 'Mounts': [{'Destination': '/var/lib/postgresql', 'Name': 'wrong-volume'}]}
+        info = {'Id': 'captured', 'Image': 'reviewed', 'Mounts': [{'Destination': '/var/lib/postgresql', 'Name': 'wrong-volume'}]}
         with patch.object(resources, 'preflight'), patch.object(resources, 'owned', return_value=info), \
              patch.object(resources, 'podman', return_value=SimpleNamespace(stdout='reviewed')) as call, \
              patch.object(resources, 'stop') as stop:
@@ -67,9 +67,9 @@ class AuditTests(unittest.TestCase):
 
     def test_upgrade_retains_data_and_removes_only_verified_containers(self):
         infos = {
-            'postgres': {'Image': 'reviewed', 'Mounts': [{'Destination': '/var/lib/postgresql', 'Name': resources.NAMES['postgres']}]},
-            'openbao': {'Image': 'reviewed', 'Mounts': [{'Destination': '/data', 'Source': str(resources.STATE / 'bao-data')}]},
-            'valkey': {'Image': 'reviewed', 'Mounts': []}}
+            'postgres': {'State': {'Running': False}, 'Id': 'postgres-id', 'Image': 'reviewed', 'Mounts': [{'Destination': '/var/lib/postgresql', 'Name': resources.NAMES['postgres']}]},
+            'openbao': {'State': {'Running': False}, 'Id': 'openbao-id', 'Image': 'reviewed', 'Mounts': [{'Destination': '/data', 'Source': str(resources.STATE / 'bao-data')}]},
+            'valkey': {'State': {'Running': False}, 'Id': 'valkey-id', 'Image': 'reviewed', 'Mounts': []}}
         with patch.object(resources, 'preflight'), \
              patch.object(resources, 'owned', side_effect=lambda _kind, _name, service: infos[service]), \
              patch.object(resources, 'podman', return_value=SimpleNamespace(stdout='reviewed')) as call, \
@@ -77,7 +77,7 @@ class AuditTests(unittest.TestCase):
             resources.upgrade_bounds({service: 'image' for service in infos})
             stop.assert_called_once()
             mutations = [args.args for args in call.call_args_list if args.args[0] != 'image']
-            self.assertEqual(mutations, [('rm', resources.NAMES[service]) for service in resources.NAMES])
+            self.assertEqual(mutations, [('rm', service + '-id') for service in resources.NAMES])
 
     def test_new_directories_are_private_and_parent_synced(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'sync_parent') as sync:

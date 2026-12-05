@@ -3,6 +3,6 @@
   "url": "https://ftp.postgresql.org/pub/source/v19.0/postgresql-19.0.tar.bz2",
   "sha256": "a89fd70efbad6a08c7dbed8d4872e3af30170d9e5ca9dc7906523be95b4e692d",
   "checksum_source": "https://ftp.postgresql.org/pub/source/v19.0/postgresql-19.0.tar.bz2.sha256",
-  "base": "cgr.dev/chainguard/wolfi-base@sha256:808baa7a83b58115758cf37dcc7ccd254fe8488e1eb437fac2c5f91f97a085c3",
+  "base": "cgr.dev/chainguard/wolfi-base@sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd",
   "scope": "disposable Linux/amd64 development fixture; fresh profile only"
 }

@@ -1,4 +1,4 @@
-# OpenBao on Wolfi — v0.4.0 development profile
+# OpenBao on Wolfi — v0.5.0 development profile
 
 OpenBao 2.7.3, Linux/amd64, local COPY-only packaging. The
 [official image](https://openbao.org/docs/install/) supplies its reviewed static
@@ -57,7 +57,7 @@ durable audit and production filesystem hardening remain unqualified.
 ## Concurrent cache custody
 
 All direct and automatic builders take one exclusive filesystem lock in
-`.local/openbao-wolfi-v040/artifact.lock` before touching context, candidate, archive
+`.local/openbao-wolfi-v050/artifact.lock` before touching context, candidate, archive
 or receipt files. It is independent of stack ID. Receipt validation/selection
 uses shared access, retained for the complete archive scan. Automatic callers
 release shared access before requesting a build; the exclusive builder rechecks

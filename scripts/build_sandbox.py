@@ -12,7 +12,7 @@ from custody import private, replace_private
 from stream_archive import save_bounded_archive
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE = ROOT / '.local/postgres-wolfi-v040'
+STATE = ROOT / '.local/postgres-wolfi-v050'
 STORAGE = 3 * 1024 ** 3
 MEMORY = 5 * 1024 ** 3
 BUILD_LIMITS = ['--memory', '2g', '--memory-swap', '2g', '--cpu-period', '100000',

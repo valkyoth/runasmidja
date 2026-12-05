@@ -23,12 +23,11 @@ The same Rust engine will execute in a browser worker and native hosts.
 Browser processing is the default; saving, sharing, server execution and
 external network operations are distinct explicit actions.
 
-**Current status:** foundations through `v0.3.0` are signed and tagged with
-accepted pentests and green GitHub checks. The `0.4.0` candidate adds compiler-backed
-portable Cargo admission and refreshes the toolchain and development services.
-Maintainer pentest is **PASS** for the disposable foundation. No workbench, transformations, browser UI or
-production HTTP server is implemented. See the [0.4.0 scope](docs/releases/v0.4.0-scope.md),
-[Cargo policy](docs/CARGO_POLICY.md) and [candidate assessment](security/pentest/v0.4.0.md).
+**Current status:** v0.4.0 is signed and tagged. The v0.5.0 candidate checks
+fixture ownership and configuration before reusing or stopping resources.
+Maintainer pentest is pending. The server currently provides a development
+health probe. See the [scope](docs/releases/v0.5.0-scope.md) and
+[assessment](security/pentest/v0.5.0.md).
 
 GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the
@@ -70,7 +69,7 @@ python3 scripts/stack.py stop
 Dependencies run in rootless Podman: PostgreSQL **19.0**, OpenBao **2.7.3**
 and Valkey **9.2.1**. PostgreSQL uses pinned official source on Wolfi; OpenBao
 uses its verified upstream static binary on Wolfi; Valkey uses its official
-Chainguard Wolfi image. Private custody lives in `.local/stacks/v040-current`;
+Chainguard Wolfi image. Private custody lives in `.local/stacks/v050-current`;
 older fixture data is retained separately, without migration.
 OpenBao initializes over TLS with audit, KV v2, scoped AppRole and revoked root.
 Signatures and exact-image scans precede startup. The maintainer-approved
@@ -110,7 +109,7 @@ Every code file has a hard 500-line ceiling.
 [release runbook](docs/RELEASE_RUNBOOK.md),
 [security controls](docs/security-controls.md),
 [dependency policy](docs/supply-chain-security.md),
-[candidate release notes](release-notes/v0.4.0.md),
+[candidate release notes](release-notes/v0.5.0.md),
 [tagged foundation notes](release-notes/v0.1.0.md).
 
 The [original idea](docs/IDEA.md) and [supplied planning bundle](docs/reference/workbench-plan/README.md)

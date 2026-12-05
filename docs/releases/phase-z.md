@@ -84,19 +84,19 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.5.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
 
-## v0.6.0 — PostgreSQL 19 beta 4 test fixture
+## v0.6.0 — PostgreSQL 19 GA test fixture
 
 **Status:** planned.
 
 **Setup:** baseline 0.5.0; verify current upstream sources and record a bounded scope manifest before coding.
 
-**Goal:** PostgreSQL 19 beta 4 test fixture.
+**Goal:** PostgreSQL 19 GA test fixture.
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Pin PostgreSQL 19 beta 4 by digest; automate rootless Podman, OpenBao-sourced initial admin and runtime credentials, readiness and a separate runtime role. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Requalify the pinned PostgreSQL 19 GA source and image; automate rootless Podman, OpenBao-sourced initial admin and runtime credentials, readiness and a separate runtime role. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
-**Verification:** A real container reports 19beta4, transaction rollback works, runtime role has no superuser or role-management powers, wrong passwords fail, and only loopback ports are published. Exercise real services, startup failure, authorization denials, restart and redacted diagnostics. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
+**Verification:** A real container reports the pinned PostgreSQL 19 GA version, transaction rollback works, runtime role has no superuser or role-management powers, wrong passwords fail, and only loopback ports are published. Exercise real services, startup failure, authorization denials, restart and redacted diagnostics. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
 **Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.6.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
 

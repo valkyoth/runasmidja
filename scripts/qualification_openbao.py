@@ -54,11 +54,11 @@ def qualify():
     require(bao('sys/health')['version'] == pins()['version'], 'Vault version mismatch')
     with tempfile.TemporaryDirectory(dir=STATE) as folder:
         binary = Path(folder) / 'bao'
-        podman('cp', NAMES['openbao'] + ':/usr/bin/bao', str(binary))
+        podman('cp', info['Id'] + ':/usr/bin/bao', str(binary))
         static_binary(binary, pins()['binary_sha256'])
         if image != pins()['upstream']['image']:
             release = Path(folder) / 'os-release'
-            podman('cp', NAMES['openbao'] + ':/etc/os-release', str(release))
+            podman('cp', info['Id'] + ':/etc/os-release', str(release))
             require(release.stat().st_size < 4096 and 'ID=wolfi' in release.read_text().splitlines(), 'Vault base mismatch')
     audit_full()
     print('Actual OpenBao version/static executable/base, scoped auth and audit recovery: PASS')

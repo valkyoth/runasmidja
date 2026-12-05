@@ -6,7 +6,7 @@ from custody import MAX_AUDIT, read_owned_regular_bounded, replace_private
 def snapshot_audit(info):
     target = STATE / 'bao-audit/audit.log'
     if '/audit' in info.get('HostConfig', {}).get('Tmpfs', {}):
-        current = podman('exec', NAMES['openbao'], 'sh', '-c',
+        current = podman('exec', info['Id'], 'sh', '-c',
             '[ -f /audit/audit.log ] && [ ! -L /audit/audit.log ] && exec cat /audit/audit.log',
             output_limit=MAX_AUDIT, timeout=30).stdout
         if target.exists() or target.is_symlink():

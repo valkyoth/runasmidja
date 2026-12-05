@@ -1,7 +1,12 @@
 """Minimum project/service/instance ownership before fixture mutations."""
 import json
-import os
+import re
+from contextvars import ContextVar
+from fixture_profile import container_profile, infrastructure_profile, launch
 from stack_common import STATE, NETWORK, NAMES, podman, private, read_private
+
+
+SWITCH_SOURCE = ContextVar('allow_pinned_openbao_switch_source', default=False)
 
 
 def labels(service):
@@ -10,15 +15,61 @@ def labels(service):
             'io.runasmidja.service': service, 'io.runasmidja.instance': identity}
 
 
-def owned(kind, name, service):
+def owned(kind, name, service, *, created=False):
+    receipt = STATE / f'{kind}-identity.json'
     if podman(kind, 'exists', name, allowed=(0, 1)).returncode:
+        if kind != 'container' and (created or receipt.exists() or receipt.is_symlink()):
+            raise RuntimeError('Previously owned infrastructure is missing')
         return None
     info = json.loads(podman(kind, 'inspect', name).stdout)[0]
     actual = (info.get('Config', {}).get('Labels', {}) if kind == 'container'
               else info.get('labels', {}) if kind == 'network' else info.get('Labels', {}))
     if not isinstance(actual, dict) or any(actual.get(k) != v for k, v in labels(service).items()):
         raise RuntimeError(f'Refusing unowned {kind} fixture')
+    if kind == 'container':
+        if not re.fullmatch(r'[0-9a-f]{64}', info.get('Id', '')):
+            raise RuntimeError('Invalid fixture container ID')
+        image = retained_image(service)
+        if service == 'openbao' and SWITCH_SOURCE.get():
+            from openbao_image import pins, cached_image
+            # Switching may inspect either reviewed launch profile. The target
+            # still needs fresh scanner admission before entering this context.
+            official = pins()['upstream']['image']
+            image = official if official in info['Config']['CreateCommand'] else cached_image()
+        image_id = podman('image', 'inspect', image, '--format', '{{.Id}}').stdout.strip()
+        container_profile(service, image, image_id, info, label_args(service))
+    else:
+        infrastructure_profile(kind, info)
+        identity = infrastructure_identity(kind, info, name)
+        if created:
+            private(receipt, json.dumps(identity))
+        elif json.loads(read_private(receipt)) != identity:
+            raise RuntimeError('Refusing replaced fixture infrastructure')
     return info
+
+
+def infrastructure_identity(kind, info, name):
+    if kind == 'network':
+        if info.get('name') != name or not re.fullmatch(r'[0-9a-f]{64}', info.get('id', '')):
+            raise RuntimeError('Network identity missing')
+        return [name, info['id'], info['subnets'], info['ipam_options']]
+    if info.get('Name') != name or not info.get('CreatedAt') or not info.get('Mountpoint'):
+        raise RuntimeError('Volume identity missing')
+    return [name, info['CreatedAt'], info['Mountpoint']]
+
+
+def retained_image(service):
+    """Read only local identities when checking an existing resource, including stop."""
+    from stack_common import INSTANCE
+    from valkey_image import selected_image
+    from openbao_image import STATE as bao_cache, pins, profile
+    from postgres_image import STATE as pg_cache
+    if service == 'valkey':
+        return selected_image(INSTANCE)
+    if service == 'openbao' and profile() == 'official':
+        return pins()['upstream']['image']
+    cache = bao_cache if service == 'openbao' else pg_cache
+    return json.loads(read_private(cache / 'receipt.json'))['image']
 
 
 def preflight():
@@ -38,8 +89,10 @@ def label_args(service):
 def infrastructure():
     if not owned('network', NETWORK, 'network'):
         podman('network', 'create', '--internal', *label_args('network'), NETWORK)
+        owned('network', NETWORK, 'network', created=True)
     if not owned('volume', NAMES['postgres'], 'postgres'):
         podman('volume', 'create', *label_args('postgres'), NAMES['postgres'])
+        owned('volume', NAMES['postgres'], 'postgres', created=True)
 
 
 def start_container(service, image, args):
@@ -60,15 +113,9 @@ def start_container(service, image, args):
                     {'size=16777216', 'size=16m'} & options):
                 raise RuntimeError('Vault needs bounded audit sink upgrade')
         if not info['State']['Running']:
-            podman('start', name)
+            podman('start', info['Id'])
         return
-    from valkey_image import arguments
-    command = arguments(image) if service == 'valkey' else ['server', '-config=/config/bao.hcl'] if service == 'openbao' else []
-    podman('run', '-d', '--name', name, *label_args(service),
-        '--log-driver', 'k8s-file', '--log-opt', 'max-size=1048576',
-        '--network', NETWORK, '--memory', '512m', '--cpus', '1', '--pids-limit', '128',
-        '--security-opt', 'no-new-privileges', *args, image,
-        *command)
+    podman(*launch(service, image, label_args(service), args))
 
 
 def stop():
@@ -80,13 +127,14 @@ def stop():
             if service == 'openbao':
                 from audit_evidence import snapshot_audit
                 snapshot_audit(info)
-            podman('stop', name)
+            podman('stop', info['Id'])
     print('Owned test containers stopped; data retained.')
 
 
 def upgrade_bounds(images):
     """Explicitly recreate only verified fixture containers; retain all data/custody."""
     preflight()
+    captured = {}
     for service, name in NAMES.items():
         info = owned('container', name, service)
         if not info:
@@ -97,10 +145,13 @@ def upgrade_bounds(images):
         mounts = {m['Destination']: m for m in info.get('Mounts', [])}
         if service == 'postgres' and mounts.get('/var/lib/postgresql', {}).get('Name') != NAMES['postgres']:
             raise RuntimeError('Database volume drift blocks bounds upgrade')
+        captured[service] = info['Id']
         if service == 'openbao' and mounts.get('/data', {}).get('Source') != str(STATE / 'bao-data'):
             raise RuntimeError('Vault data drift blocks bounds upgrade')
     stop()
-    for service, name in NAMES.items():
-        if owned('container', name, service):
-            podman('rm', name)
+    for service, identity in captured.items():
+        current = owned('container', NAMES[service], service)
+        if not current or current['Id'] != identity or current['State']['Running']:
+            raise RuntimeError('Bounds upgrade lost captured container custody')
+        podman('rm', identity)
     print('Verified fixture containers removed for bounds upgrade; all data/custody retained.')

@@ -9,7 +9,7 @@ Container builds, image scans and real service/fault qualification run locally
 before pushing, not in GitHub CI. Keep private evidence in `.local`; copy only
 reviewed public SBOMs into `sbom/images` and record results in the assessment.
 Strict `python3 scripts/image_gate.py` intentionally rejects accepted-risk OpenBao.
-`stack.py` enables the reviewed development policy only for v040-current.
+`stack.py` enables the reviewed development policy only for v050-current.
 See the [pre-push split](RELEASE_RUNBOOK.md#local-pre-push-and-github-checks).
 Unsupported local build capabilities fail closed; OS/Podman updates remain
 under the maintainer's normal Tumbleweed update policy.
@@ -53,8 +53,8 @@ do not waive CVEs and must be reviewed again on digest changes. Startup always
 scans, with unfixed findings included and no ignore/VEX filter. Completed scans retain local per-image SBOMs even when findings block admission.
 An operational scanner failure cannot produce fresh valid evidence.
 
-The v0.4 fixture uses `.local/stacks/v040-current` and
-`runasmidja-v040-current-*` containers,
+The v0.5 fixture uses `.local/stacks/v050-current` and
+`runasmidja-v050-current-*` containers,
 network and PostgreSQL volume. `RUNASMIDJA_STACK_ID` accepts a bounded lowercase
 identifier for a separate test profile; ports stay fixed, so run only one profile
 at a time. Every mutation verifies project/service/instance ownership labels.
@@ -69,12 +69,10 @@ migrate old data or turn previously locally generated passwords into vault-issue
 credentials. Custody-preserving migration/rekey qualification remains v0.8.
 There is no data reset/remove command. Never discard custody to bypass an error.
 
-Existing containers with unbounded logs/audit mounts require an explicit
-`python3 scripts/stack.py upgrade-bounds`. This verifies ownership, current
-image IDs and database/vault data mounts before stopping/removing containers;
-volumes, vault data, credentials and recovery custody remain intact. Run `up`
-after the image gate is clean. Ordinary startup never silently replaces a
-container. Earlier `v02-reviewed`, `v02`, `v02-wolfi-ready` and development `v02-wolfi` profiles are stopped,
+The current `upgrade-bounds` entrypoint can recreate verified containers.
+It preflights the full fixture, stops services and removes only captured IDs
+that still match and are stopped. It retains volumes and private custody.
+Historical bounds migrations use the corresponding release checkout. Earlier `v02-reviewed`, `v02`, `v02-wolfi-ready` and development `v02-wolfi` profiles are stopped,
 preserving all data/custody. The latter contains an incomplete experimental
 initialization; it is not silently resumed or reset. The qualified fresh default
 is independent of these profiles, not a migration. PostgreSQL cannot reuse the
@@ -246,15 +244,15 @@ in images.json remain official; `fixture_images()` resolves the selected profile
 and private image receipt before admission. See the
 [recipe, provenance and limits](../deploy/podman/openbao/README.md).
 
-The v0.4 default instance and build caches preserve previous custody unchanged.
+The v0.5 default instance and build caches preserve previous custody unchanged.
 Do not point current binaries at old beta volumes or vault state. Use the
 corresponding historical checkout and its still-valid admission policy to operate
-an older retained fixture; current startup is restricted to v040-current. Historical
+an older retained fixture; current startup is restricted to v050-current. Historical
 rollback evidence belongs to v0.2.3, not these refreshed images. Current official
 OpenBao rootfs findings block runtime admission, including switching to it.
 The switch helper preflights admission before stopping services. Do not waive
 OS-package findings to obtain a rollback PASS. Its current instance restriction
-is v040-current; failed or interrupted checkpoints must be retried, not deleted.
+is v050-current; failed or interrupted checkpoints must be retried, not deleted.
 See the [development-only approval](DEVELOPMENT_IMAGE_POLICY.md).
 
 Full qualification checks actual static executable, Wolfi base, nonroot/capability
@@ -280,3 +278,19 @@ snapshots. Use the [exact-snapshot export procedure](IMAGE_EVIDENCE.md);
 old fixed-name local reports are historical and are not updated or accepted
 for current export. Probe annotations and qualification records use the same
 publication contract.
+
+## v0.5 fixture checks
+
+The fixture stores the network ID and subnet settings and the volume creation
+time and mountpoint in private owner-only receipts. Existing containers must
+match their selected image and expected creation arguments. Effective Podman
+mounts, network membership, port bindings, CPU, PID and memory limits are
+checked before reuse. Stop checks all three services before the first stop and
+addresses inspected containers by immutable ID. Database and vault data remain
+in place when a check fails. The fixture lock covers cooperating callers.
+
+Preserve state for inspection if creation was interrupted before receipt
+publication. A same-name network or volume with a different identity requires
+explicit recovery. Earlier fixtures retain their own release checkout and state.
+Use the [candidate qualification commands](../release-notes/v0.5.0.md) for the
+real quota drift test and service checks.

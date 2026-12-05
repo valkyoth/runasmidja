@@ -166,7 +166,7 @@ def qualify():
     bad_ca()
     values = provisioning_values()
     require(runtime_values() == {k: values[k] for k in ('database_password', 'valkey_password')}, 'Runtime projection mismatch')
-    podman('exec', '-i', NAMES['postgres'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-v', 'ON_ERROR_STOP=1',
+    podman('exec', '-i', owned('container', NAMES['postgres'], 'postgres')['Id'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-v', 'ON_ERROR_STOP=1',
         data='CREATE TABLE IF NOT EXISTS fixture_v02 (id integer PRIMARY KEY); INSERT INTO fixture_v02 VALUES (2) ON CONFLICT DO NOTHING;')
     stop()
     # An actual stopped vault must not resolve credentials from private delivery copies.
@@ -195,7 +195,7 @@ def qualify():
         replace_private(identity_path, original)
     stack.up()
     require(provisioning_values() == values, 'Restart changed vault credential versions')
-    present = podman('exec', NAMES['postgres'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-Atc',
+    present = podman('exec', owned('container', NAMES['postgres'], 'postgres')['Id'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-Atc',
                      'SELECT count(*) FROM fixture_v02 WHERE id=2').stdout.strip()
     require(present == '1', 'Restart lost database data')
     smoke()

@@ -37,7 +37,7 @@ class DevelopmentRiskTests(unittest.TestCase):
             yield image, Path('/fixture/archive')
         with tempfile.TemporaryDirectory() as folder, ExitStack() as stack:
             stack.enter_context(patch.object(gate, 'EVIDENCE', Path(folder)))
-            stack.enter_context(patch('stack_common.INSTANCE', 'v040-current'))
+            stack.enter_context(patch('stack_common.INSTANCE', 'v050-current'))
             stack.enter_context(patch('valkey_image.admission_policy', return_value=policy))
             stack.enter_context(patch('openbao_image.admission_policy', return_value=policy))
             stack.enter_context(patch('openbao_image.artifact', artifact))

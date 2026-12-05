@@ -15,7 +15,7 @@ from postgres_image import fingerprint, candidate_receipt, commit_candidate, bou
 from build_sandbox import sandbox
 from custody import sync_parent
 
-STATE = ROOT / '.local/postgres-wolfi-v040'
+STATE = ROOT / '.local/postgres-wolfi-v050'
 PINS = json.loads((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
 SOURCE_URL, SOURCE_SHA = PINS['url'], PINS['sha256']
 
