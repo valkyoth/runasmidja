@@ -25,7 +25,7 @@ external network operations are distinct explicit actions.
 
 **Current status:** v0.4.0 is signed and tagged. The v0.5.0 candidate checks
 fixture ownership and configuration before reusing or stopping resources.
-Maintainer retest is required for SAST-001. The server currently provides a development
+The maintainer retest passed at `a256c42` with SAST-001 resolved. The server currently provides a development
 health probe. See the [scope](docs/releases/v0.5.0-scope.md) and
 [assessment](security/pentest/v0.5.0.md).
 

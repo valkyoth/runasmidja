@@ -4,7 +4,7 @@ Runasmidja is security-sensitive data-transformation software. Inputs, imported
 recipes, crypto, rendering, secrets, caching, database access, HTTP/TLS, plugins,
 workers and supply-chain changes require threat review and executable tests.
 The foundations through v0.4.0 are signed and tagged. The v0.5.0 fixture
-ownership and drift candidate awaits its [maintainer retest](security/pentest/v0.5.0.md).
+ownership and drift candidate passed its [maintainer retest](security/pentest/v0.5.0.md).
 The [development image policy](docs/DEVELOPMENT_IMAGE_POLICY.md) accepts only
 upstream bundled-Go-library findings for the private synthetic OpenBao fixture;
 it retains affected findings and does not change production release requirements.

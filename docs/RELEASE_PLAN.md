@@ -1,6 +1,6 @@
 # Runasmidja Release Plan To 1.0.0
 
-Status: roadmap contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 fixture ownership and drift candidate, SAST-001 retest required.
+Status: roadmap contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 fixture ownership and drift candidate, maintainer pentest PASS for the development fixture.
 The authorized Wolfi/PostgreSQL fixture passes scans and real qualification; see the
 [assessment](../security/pentest/v0.2.0.md).
 
