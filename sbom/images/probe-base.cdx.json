@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:81473821-9112-4c4d-a1bb-2e1ef5df96ca",
+  "serialNumber": "urn:uuid:905654e0-53fe-4405-9f58-4b2f9bcef7a8",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T07:09:20+00:00",
+    "timestamp": "2026-12-05T07:35:33+00:00",
     "tools": {
       "components": [
         {
@@ -82,7 +82,7 @@
   },
   "components": [
     {
-      "bom-ref": "985f0579-38f1-4137-90ca-6ecca20dd11c",
+      "bom-ref": "d60dec75-c61e-4776-845f-8b85f05d5b54",
       "type": "operating-system",
       "name": "wolfi",
       "version": "20230201",
@@ -264,7 +264,7 @@
   ],
   "dependencies": [
     {
-      "ref": "985f0579-38f1-4137-90ca-6ecca20dd11c",
+      "ref": "d60dec75-c61e-4776-845f-8b85f05d5b54",
       "dependsOn": [
         "pkg:apk/wolfi/tzdata@2026f-r1?arch=x86_64&distro=20230201"
       ]
@@ -288,7 +288,7 @@
     {
       "ref": "pkg:oci/static@sha256:1aaa661860aedb82424919ed9b83fe651bad21555af018c56d09cda75d849091?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fstatic",
       "dependsOn": [
-        "985f0579-38f1-4137-90ca-6ecca20dd11c"
+        "d60dec75-c61e-4776-845f-8b85f05d5b54"
       ]
     }
   ],

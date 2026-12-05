@@ -1,6 +1,6 @@
 # Runasmidja Implementation Plan
 
-Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 fixture ownership and drift candidate, pentest pending.
+Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 fixture ownership and drift candidate, SAST-001 retest required.
 The authorized Wolfi/PostgreSQL fixture passes scans and real qualification; see the
 [assessment](../security/pentest/v0.2.0.md).
 

@@ -1,10 +1,11 @@
 //! Loopback-only development health probe. Not a product HTTP server.
 #![forbid(unsafe_code)]
+mod deadline;
 mod probe;
 
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, TcpListener};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 fn main() -> std::io::Result<()> {
     let port = match std::env::args().nth(1) {
@@ -28,20 +29,22 @@ fn main() -> std::io::Result<()> {
     std::io::stdout().flush()?;
     for connection in listener.incoming() {
         let Ok(mut stream) = connection else { continue };
-        stream.set_read_timeout(Some(Duration::from_secs(2)))?;
-        stream.set_write_timeout(Some(Duration::from_secs(2)))?;
+        let end = Instant::now() + Duration::from_secs(2);
         let mut buffer = [0_u8; 4096];
-        let mut used = 0;
-        while used < buffer.len() {
-            match stream.read(&mut buffer[used..]) {
-                Ok(0) | Err(_) => break,
-                Ok(count) => used += count,
-            }
-            if buffer[..used].windows(4).any(|part| part == b"\r\n\r\n") {
-                break;
+        let result = deadline::read_request(
+            &mut buffer,
+            || end.saturating_duration_since(Instant::now()),
+            |out, remaining| {
+                stream.set_read_timeout(Some(remaining))?;
+                stream.read(out)
+            },
+        );
+        if let Ok(used) = result {
+            let remaining = end.saturating_duration_since(Instant::now());
+            if !remaining.is_zero() && stream.set_write_timeout(Some(remaining)).is_ok() {
+                let _ = stream.write_all(probe::response(&buffer[..used]));
             }
         }
-        let _ = stream.write_all(probe::response(&buffer[..used]));
     }
     Ok(())
 }

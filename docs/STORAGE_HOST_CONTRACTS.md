@@ -87,8 +87,8 @@ Early API rows are schema/loopback/private integration, never permission to expo
 untrusted jobs. Public endpoints remain disabled until identity/object authority,
 isolated workers, admission/quota, publication fencing, egress/TLS and recovery
 pass together at the server security gate. The development health probe is
-disposable: inactivity timeouts are not aggregate request deadlines and a serial
-slow client can monopolize it. Production HTTP needs independent framing/body/
+serial and enforces a two-second total header deadline from acceptance.
+Repeated connections can still delay health checks. Production HTTP needs independent framing/body/
 aggregate deadline/disconnect tests; do not extend the probe into that claim.
 
 Use a worker security context separate from the control plane. Verify delegated

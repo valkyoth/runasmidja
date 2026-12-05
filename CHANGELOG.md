@@ -2,6 +2,10 @@
 
 ## 0.5.0 — candidate
 
+Fixed Low SAST-001 in the serial health probe. All header reads share a two-second
+deadline. Partial progress and interrupted reads consume the same budget.
+Maintainer retest is required.
+
 Validate retained Podman fixture ownership, creation arguments, mounts, published ports,
 network membership and resource limits before reuse and stop. Address inspected containers
 by ID for start, stop, database provisioning and removal. See [release notes](release-notes/v0.5.0.md).
