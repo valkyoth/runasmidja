@@ -137,7 +137,8 @@ and local backup/swap custody are not secure-erasure claims.
 Private/internal network, loopback-only publications, 512 MiB/1 CPU/128 PID service
 limits and a 64 MiB cache apply. PostgreSQL 19.0 uses SCRAM host authentication
 including localhost; its runtime role is nonadministrative. Valkey's default
-user is off; app ACL grants only get/set/del/ping on `runasmidja:*` keys.
+user is off. The application ACL uses the key pattern `runasmidja:*`.
+Valkey application commands: `GET`, `SET`, `DEL`, `PING`, `PTTL`.
 New containers use 1 MiB k8s-file log rotation; qualification reads only the
 latest 2,000 records with a 1 MiB aggregate capture cap. Child stdin is capped at
 64 KiB, stdout/stderr are drained concurrently, and limit/deadline failures

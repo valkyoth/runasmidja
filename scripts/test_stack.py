@@ -259,6 +259,22 @@ class CustodyTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 common.read_private(path)
 
+    def test_documented_valkey_commands_match_delivered_acl(self):
+        manual = (common.ROOT / 'docs/local-stack.md').read_text().splitlines()
+        label = 'Valkey application commands: '
+        inventory, = [line.removeprefix(label) for line in manual if line.startswith(label)]
+        documented = inventory.removesuffix('.').split(', ')
+        with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'STATE', Path(folder)):
+            stack_files.delivery(VALUES)
+            lines = common.read_private(Path(folder) / 'valkey.conf').splitlines()
+        rule, = [line.split() for line in lines if line.startswith('user runasmidja ')]
+        self.assertEqual(rule[:5], ['user', 'runasmidja', 'on', '>' + VALUES['valkey_password'],
+                                   '~runasmidja:*'])
+        commands = rule[5:]
+        for token in commands:
+            self.assertRegex(token, r'^\+[a-z]+$')
+        self.assertCountEqual(documented, [f'`{token[1:].upper()}`' for token in commands])
+
     def test_delivery_drift_refuses_rekey(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'STATE', Path(folder)):
             stack_files.delivery(VALUES)
