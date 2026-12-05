@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.6.0 — candidate
+## 0.6.0 — retest required
+
+Fixed Low SAST-001 by removing the PostgreSQL login shell and its password
+environment variable. Both fixture accounts use the direct psql password prompt.
 
 Exercise PostgreSQL 19 GA rollback as the runtime login. Verify the pinned
 server version, effective loopback publication, role privileges, and specific

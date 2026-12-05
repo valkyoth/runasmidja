@@ -12,23 +12,39 @@ def result(code, stdout='', stderr=''):
 class PostgresSmokeTests(unittest.TestCase):
     def responses(self):
         return [result(0, 'postgres\n'), result(0, 'runasmidja|runasmidja|19.0\nt\n1\n0\n'),
-                result(1, stderr='ERROR:  42501\n'),
+                result(1, stderr='Password: \nERROR:  42501\n'),
                 result(2, stderr='FATAL:  password authentication failed for user "runasmidja"')]
 
     def run_checks(self, replies):
         with patch.object(pg, 'podman', side_effect=replies) as command:
-            pg.qualify('container-id', {'database_password': 'runtime-fixture',
-                                       'postgres_admin_password': 'admin-fixture'})
+            pg.qualify('container-id', {'database_password': 'b' * 64,
+                                       'postgres_admin_password': 'a' * 64})
             return command.call_args_list
 
     def test_authenticated_transaction_and_password_delivery(self):
         calls = self.run_checks(self.responses())
         args, kwargs = calls[1]
         self.assertIn('container-id', args)
-        self.assertNotIn('runtime-fixture', args)
-        self.assertEqual(kwargs['data'], 'runtime-fixture\n')
-        self.assertEqual([args[i + 1] for i, arg in enumerate(args) if arg == '-c'][1:],
+        self.assertNotIn('b' * 64, args)
+        self.assertEqual(kwargs['data'], 'b' * 64 + '\n')
+        self.assertEqual([args[i + 1] for i, arg in enumerate(args) if arg == '-c'],
                          list(pg.TRANSACTION))
+
+    def test_all_logins_use_direct_psql_without_secret_environment(self):
+        for args, kwargs in self.run_checks(self.responses()):
+            self.assertEqual(args[:9], ('exec', '-i', '--env', 'LC_ALL=C', 'container-id',
+                                        'psql', '-X', '-W', '-qAt'))
+            self.assertEqual(set(kwargs), {'data', 'allowed', 'timeout'})
+            self.assertNotIn(kwargs['data'].strip(), ' '.join(args))
+            self.assertNotIn('PGPASSWORD', ' '.join(args))
+
+    def test_invalid_login_rejected_before_execution(self):
+        with patch.object(pg, 'podman') as command:
+            for role, password in [('other', 'a' * 64), ('postgres', 'a' * 65),
+                                   ('runasmidja', 'a' * 63 + '\n')]:
+                with self.assertRaisesRegex(ValueError, '^Invalid fixture login$'):
+                    pg.session('container-id', role, password, ('SELECT current_user',))
+            command.assert_not_called()
 
     def test_version_role_privileges_and_row_witnesses_are_mandatory(self):
         for change in [('19.0', '19beta4'), ('runasmidja|', 'postgres|'),
