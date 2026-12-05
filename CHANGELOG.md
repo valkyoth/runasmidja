@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 — retest required
+## 0.6.0 — pentest passed, pending tag
 
 Fixed Low SAST-001 by removing the PostgreSQL login shell and its password
 environment variable. Both fixture accounts use the direct psql password prompt.

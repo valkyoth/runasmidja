@@ -25,8 +25,7 @@ external network operations are distinct explicit actions.
 
 **Current status:** v0.5.0 is signed and tagged. The v0.6.0 candidate qualifies
 PostgreSQL 19.0 transactions and access controls using the fixture's restricted
-runtime account. The server provides a development health probe. Maintainer
-retest of SAST-001 is pending. See the [scope](docs/releases/v0.6.0-scope.md) and
+runtime account. The server provides a development health probe. The maintainer source retest and live PostgreSQL retest passed. See the [scope](docs/releases/v0.6.0-scope.md) and
 [assessment](security/pentest/v0.6.0.md).
 
 GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
