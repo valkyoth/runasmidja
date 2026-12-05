@@ -1,6 +1,5 @@
 """Real service tests, including unauthorized paths and cache key isolation."""
-import json
-from stack_common import STATE, NAMES, bao, podman, valkey, read_private
+from stack_common import STATE, NAMES, bao, read_private
 from stack_vault import identity, provisioning_values, read_version, KEYS
 
 
@@ -35,18 +34,8 @@ def smoke():
                 raise
         else:
             raise RuntimeError('AppRole read escaped runtime secret path')
-    if not valkey('PING', authenticated=False).startswith(b'-NOAUTH'):
-        raise RuntimeError('Unauthenticated cache request accepted')
-    if valkey('PING') != b'+PONG':
-        raise RuntimeError('Cache unavailable')
-    if valkey('SET', 'other:smoke', 'bad').startswith(b'+'):
-        raise RuntimeError('Cache ACL permits foreign prefix')
-    if valkey('SET', 'runasmidja:smoke', 'ok', 'EX', '10') != b'+OK':
-        raise RuntimeError('Cache write failed')
-    if valkey('GET', 'runasmidja:smoke') != b'ok':
-        raise RuntimeError('Cache read failed')
-    if valkey('DEL', 'runasmidja:smoke') != b':1' or valkey('GET', 'runasmidja:smoke') is not None:
-        raise RuntimeError('Cache deletion did not remove the value')
+    from valkey_smoke import qualify as qualify_valkey
+    qualify_valkey(data['valkey_password'])
     with identity('provision') as token:
         for path, payload in (('sys/mounts', None), ('sys/tools/random', {'bytes': 32, 'format': 'hex'}),
                               ('runasmidja/data/provisioning', {'data': {}})):
@@ -57,4 +46,4 @@ def smoke():
                     raise
             else:
                 raise RuntimeError('Provisioning identity exceeded read-only scope')
-    print('PostgreSQL transaction/role, OpenBao scoped reads/denials, Valkey auth/ACL: PASS (expiry not qualified)')
+    print('PostgreSQL transaction/role, OpenBao scoped reads/denials, Valkey auth/ACL/countdown/expiration: PASS')

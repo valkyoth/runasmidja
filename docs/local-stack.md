@@ -169,8 +169,9 @@ vault version reuse, PostgreSQL persistence, role/auth/path/ACL denials and
 real wrong-label fixture/stop denials and in-memory credential/recovery/TLS
 disclosure scans of container metadata/logs and vault audit. Repeated
 runs preserve data and say when initial empty-state evidence was previously
-established. Valkey expiry acceptance remains v0.7: EX is accepted but the smoke
-entry is deleted immediately, so countdown/expiration is not attested.
+established. The v0.7.0 smoke checks explicit deletion and observes a second write
+expire using PTTL and GET. Stop a retained v0.6.0 stack before its first
+v0.7.0 startup so the cache can read the upgraded ACL on restart.
 
 Remote images stay digest-pinned in deploy/podman/images.json; its local PostgreSQL
 marker resolves only to the receipt-bound immutable image ID. Product Rust/crates,

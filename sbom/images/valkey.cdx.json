@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:d4ff2e4c-9731-4554-9c3c-4115bd9137f7",
+  "serialNumber": "urn:uuid:b9d7f52e-489d-4647-ab51-3b2a3900d9f6",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T07:10:19+00:00",
+    "timestamp": "2026-12-05T09:00:43+00:00",
     "tools": {
       "components": [
         {
@@ -122,7 +122,7 @@
   },
   "components": [
     {
-      "bom-ref": "a8e85a41-f287-4aa9-a2bc-7d86fb18d92d",
+      "bom-ref": "64227ac3-3b51-40fd-917d-1e1b744e38f3",
       "type": "operating-system",
       "name": "wolfi",
       "version": "20230201",
@@ -1150,7 +1150,7 @@
   ],
   "dependencies": [
     {
-      "ref": "a8e85a41-f287-4aa9-a2bc-7d86fb18d92d",
+      "ref": "64227ac3-3b51-40fd-917d-1e1b744e38f3",
       "dependsOn": [
         "pkg:apk/wolfi/valkey-9.2-cli@9.2.1-r0?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/valkey-9.2@9.2.1-r0?arch=x86_64&distro=20230201"
@@ -1299,7 +1299,7 @@
     {
       "ref": "pkg:oci/valkey@sha256:7c23721b6f437b41e1294d744bcb4673cd146e95b2ad4532d959ab24a70e99b1?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fvalkey",
       "dependsOn": [
-        "a8e85a41-f287-4aa9-a2bc-7d86fb18d92d"
+        "64227ac3-3b51-40fd-917d-1e1b744e38f3"
       ]
     }
   ],

@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.6.0 — pentest passed, pending tag
+## 0.7.0 — candidate
+
+The private Valkey fixture grants prefix-scoped PTTL. The smoke check observes
+a decreasing lifetime, expiration and an absent value against the real service.
+[Release notes](release-notes/v0.7.0.md).
+
+## 0.6.0 — released
 
 Fixed Low SAST-001 by removing the PostgreSQL login shell and its password
 environment variable. Both fixture accounts use the direct psql password prompt.

@@ -267,6 +267,24 @@ class CustodyTests(unittest.TestCase):
                 stack_files.delivery({**VALUES, 'postgres_admin_password': 'f' * 64})
             self.assertEqual(common.read_private(Path(folder) / 'postgres.password'), VALUES['postgres_admin_password'])
 
+    def test_valkey_acl_upgrade_requires_exact_old_config_and_stopped_cache(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'STATE', Path(folder)):
+            stack_files.delivery(VALUES)
+            path = Path(folder) / 'valkey.conf'
+            current = common.read_private(path)
+            self.assertTrue(current.endswith(' +pttl\n'))
+            previous = current.removesuffix(' +pttl\n') + '\n'
+            for existing, state in ((previous + '# drift', 'exited'), (previous, 'running')):
+                common.replace_private(path, existing)
+                with patch('stack_resources.owned', return_value={'State': {'Status': state}}):
+                    with self.assertRaises(RuntimeError):
+                        stack_files.delivery(VALUES)
+                self.assertEqual(common.read_private(path), existing)
+            with patch('stack_resources.owned', return_value={'State': {'Status': 'exited'}}):
+                stack_files.delivery(VALUES)
+                stack_files.delivery(VALUES)
+            self.assertEqual(common.read_private(path), current)
+
     def test_no_service_credentials_before_vault(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(stack_files, 'STATE', Path(folder)):
             for name in ('bao.key', 'bao.crt'):

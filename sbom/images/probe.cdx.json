@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:f2411cc0-0ee1-4df1-b595-cb50d3b115ef",
+  "serialNumber": "urn:uuid:5fa356a8-8229-45db-be11-164b831291b5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T08:08:45+00:00",
+    "timestamp": "2026-12-05T09:00:28+00:00",
     "tools": {
       "components": [
         {
@@ -20,9 +20,9 @@
       ]
     },
     "component": {
-      "bom-ref": "e0c039cf-5ab9-4c3a-b31a-11526128ad6c",
+      "bom-ref": "944c34d0-9f37-4047-a1b2-0425b60aefaa",
       "type": "container",
-      "name": "runasmidja/probe@sha256:c7396b2f7c985fc2dcc1c1f4426cab2aa594dcf9b7528e965bbb2e114d6f196f",
+      "name": "runasmidja/probe@sha256:783cb0ebe58118a9136e7d09c5f79ad39d67c54a68b2de5d4592fb08ea2a5f64",
       "properties": [
         {
           "name": "aquasecurity:trivy:DiffID",
@@ -30,11 +30,11 @@
         },
         {
           "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:982ff47a1267fbab0a805e82a910c89887b15057480f8fdb7585e0e451ed6b87"
+          "value": "sha256:9198e5090987c1d5cceb341a65380850967ef3de9289e25796f95865cf73e672"
         },
         {
           "name": "aquasecurity:trivy:ImageID",
-          "value": "sha256:c7396b2f7c985fc2dcc1c1f4426cab2aa594dcf9b7528e965bbb2e114d6f196f"
+          "value": "sha256:783cb0ebe58118a9136e7d09c5f79ad39d67c54a68b2de5d4592fb08ea2a5f64"
         },
         {
           "name": "aquasecurity:trivy:Labels:io.buildah.version",
@@ -53,7 +53,7 @@
   },
   "components": [
     {
-      "bom-ref": "339c3cb0-64e1-46f9-95bd-f5489d7164d9",
+      "bom-ref": "55ccc0e7-e215-44e8-8eb6-f80639406a4a",
       "type": "operating-system",
       "name": "wolfi",
       "version": "20230201",
@@ -235,12 +235,12 @@
     {
       "type": "application",
       "name": "runasmidja-server",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "bom-ref": "runasmidja-static-probe",
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "9cf9b47901445b4f4f4410a56ea83fa699d8ef3cf9d91413b575ec48b993b4e3"
+          "content": "dcb5571ca7700c4a118a8db78156839a5bd8242295aa7605b3f0d722c8fba357"
         }
       ],
       "licenses": [
@@ -260,15 +260,15 @@
   ],
   "dependencies": [
     {
-      "ref": "339c3cb0-64e1-46f9-95bd-f5489d7164d9",
+      "ref": "55ccc0e7-e215-44e8-8eb6-f80639406a4a",
       "dependsOn": [
         "pkg:apk/wolfi/tzdata@2026f-r1?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "e0c039cf-5ab9-4c3a-b31a-11526128ad6c",
+      "ref": "944c34d0-9f37-4047-a1b2-0425b60aefaa",
       "dependsOn": [
-        "339c3cb0-64e1-46f9-95bd-f5489d7164d9"
+        "55ccc0e7-e215-44e8-8eb6-f80639406a4a"
       ]
     },
     {

@@ -1,6 +1,6 @@
 # Runasmidja Implementation Plan
 
-Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 tagged; v0.6.0 PostgreSQL GA candidate, scoped pentest PASS, awaiting tag.
+Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 tagged; v0.6.0 tagged; v0.7.0 Valkey fixture candidate, pentest pending.
 The authorized Wolfi/PostgreSQL fixture passes scans and real qualification; see the
 [assessment](../security/pentest/v0.2.0.md).
 
@@ -87,7 +87,7 @@ provider footprint or review size justify separation. `lib.rs` exports;
 ## Implementation order
 
 Repository and container fixtures come first so every later hosted feature can
-test itself. The current bounded pass is [PostgreSQL GA qualification](releases/v0.6.0-scope.md). Released [OpenBao-first provisioning](releases/v0.2.0-scope.md) ensures vault
+test itself. The current bounded pass is [Valkey fixture qualification](releases/v0.7.0-scope.md). Released [OpenBao-first provisioning](releases/v0.2.0-scope.md) ensures vault
 initialization precedes PostgreSQL/Valkey credentials and startup. Qualify private
 temporary delivery and build/release identity separately. Then prove one
 transformation on native and actual browser hosts using the preceding checked

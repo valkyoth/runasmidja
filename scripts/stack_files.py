@@ -102,7 +102,7 @@ def delivery(values):
             private(path, values[key])
         elif read_private(path) != values[key]:
             raise RuntimeError('Credential delivery drift; refusing service rekey')
-    config = '''bind 0.0.0.0
+    previous_acl_config = '''bind 0.0.0.0
 protected-mode yes
 port 6379
 save ""
@@ -111,8 +111,19 @@ maxmemory 64mb
 maxmemory-policy allkeys-lru
 user default off
 user runasmidja on >''' + values['valkey_password'] + ' ~runasmidja:* +get +set +del +ping\n'
+    config = previous_acl_config.removesuffix('\n') + ' +pttl\n'
     path = STATE / 'valkey.conf'
     if not path.exists():
         private(path, config)
-    elif read_private(path) != config:
-        raise RuntimeError('Valkey delivery drift')
+    else:
+        existing = read_private(path)
+        if existing == config:
+            return
+        if existing != previous_acl_config:
+            raise RuntimeError('Valkey delivery drift')
+        from stack_common import NAMES
+        from stack_resources import owned
+        info = owned('container', NAMES['valkey'], 'valkey')
+        if info is not None and info['State']['Status'] not in ('exited', 'created', 'configured'):
+            raise RuntimeError('Stop the owned cache before upgrading its ACL')
+        replace_private(path, config)
