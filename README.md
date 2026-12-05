@@ -25,7 +25,7 @@ external network operations are distinct explicit actions.
 
 **Current status:** v0.6.0 is signed and tagged. The v0.7.0 candidate
 qualifies Valkey key expiration and prefix isolation in the private Linux fixture.
-See the [scope](docs/releases/v0.7.0-scope.md) and [assessment](security/pentest/v0.7.0.md).
+The scoped pentest passed. See the [scope](docs/releases/v0.7.0-scope.md) and [assessment](security/pentest/v0.7.0.md).
 
 GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the

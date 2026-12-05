@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 — candidate
+## 0.7.0 — pentest passed, pending tag
 
 The private Valkey fixture grants prefix-scoped PTTL. The smoke check observes
 a decreasing lifetime, expiration and an absent value against the real service.
