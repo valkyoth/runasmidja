@@ -1,0 +1,191 @@
+[
+  {
+    "id": "operation-search",
+    "description": "Operation search, categories, favourites and aliases",
+    "source": "src/web/waiters/OperationsWaiter.mjs",
+    "owner": "0.28.0",
+    "parity": "gap"
+  },
+  {
+    "id": "catalogue",
+    "description": "Catalogue parameters, help, types and manual effects",
+    "source": "src/web/HTMLOperation.mjs",
+    "owner": "0.23.0",
+    "parity": "gap"
+  },
+  {
+    "id": "arguments",
+    "description": "Argument editing, defaults, format changes and disabled selections",
+    "source": "src/web/HTMLIngredient.mjs",
+    "owner": "0.90.0",
+    "parity": "gap"
+  },
+  {
+    "id": "input",
+    "description": "Text entry, clipboard boundaries and file input",
+    "source": "src/web/waiters/InputWaiter.mjs",
+    "owner": "0.88.0",
+    "parity": "gap"
+  },
+  {
+    "id": "dragdrop",
+    "description": "File drop and explicit imports with keyboard equivalents",
+    "source": "tests/browser/04_dragdrop.js",
+    "owner": "0.98.0",
+    "parity": "gap"
+  },
+  {
+    "id": "tabs",
+    "description": "Tab isolation, input switching and batch ownership",
+    "source": "src/web/waiters/TabWaiter.mjs",
+    "owner": "0.98.0",
+    "parity": "gap"
+  },
+  {
+    "id": "details",
+    "description": "File metadata and byte counts",
+    "source": "src/web/utils/fileDetails.mjs",
+    "owner": "0.88.0",
+    "parity": "gap"
+  },
+  {
+    "id": "recipe",
+    "description": "Step reordering, disable, clear, undo and redo",
+    "source": "src/web/waiters/RecipeWaiter.mjs",
+    "owner": "0.89.0",
+    "parity": "gap"
+  },
+  {
+    "id": "bake",
+    "description": "Deliberate run and safe automatic previews",
+    "source": "src/web/waiters/ControlsWaiter.mjs",
+    "owner": "0.91.0",
+    "parity": "gap"
+  },
+  {
+    "id": "worker",
+    "description": "Worker execution, progress and cancellation",
+    "source": "src/web/waiters/WorkerWaiter.mjs",
+    "owner": "0.26.0",
+    "parity": "gap"
+  },
+  {
+    "id": "background",
+    "description": "Background input and result custody",
+    "source": "src/web/waiters/BackgroundWorkerWaiter.mjs",
+    "owner": "0.27.0",
+    "parity": "gap"
+  },
+  {
+    "id": "batch-download",
+    "description": "Deliberate export of multiple results",
+    "source": "src/web/workers/ZipWorker.mjs",
+    "owner": "0.98.0",
+    "parity": "gap"
+  },
+  {
+    "id": "display",
+    "description": "Output text, raw bytes and copy",
+    "source": "src/web/waiters/OutputWaiter.mjs",
+    "owner": "0.92.0",
+    "parity": "gap"
+  },
+  {
+    "id": "preview",
+    "description": "Inert structured, media and HTML presentation",
+    "source": "src/web/utils/htmlWidget.mjs",
+    "owner": "0.320.0",
+    "parity": "gap"
+  },
+  {
+    "id": "highlight",
+    "description": "Offset correspondence and selection",
+    "source": "src/web/waiters/HighlighterWaiter.mjs",
+    "owner": "0.97.0",
+    "parity": "gap"
+  },
+  {
+    "id": "timing",
+    "description": "Runtime feedback and safe timing display",
+    "source": "src/web/waiters/TimingWaiter.mjs",
+    "owner": "0.96.0",
+    "parity": "gap"
+  },
+  {
+    "id": "debug",
+    "description": "Step, pause and inspect intermediates",
+    "source": "src/core/Recipe.mjs",
+    "owner": "0.96.0",
+    "parity": "gap"
+  },
+  {
+    "id": "history",
+    "description": "Local save, load and history consent",
+    "source": "src/web/waiters/ControlsWaiter.mjs",
+    "owner": "0.99.0",
+    "parity": "gap"
+  },
+  {
+    "id": "links",
+    "description": "Sharing, import and URL handling",
+    "source": "tests/browser/03_recipe_load.js",
+    "owner": "0.100.0",
+    "parity": "gap"
+  },
+  {
+    "id": "settings",
+    "description": "Preferences and options",
+    "source": "src/web/waiters/OptionsWaiter.mjs",
+    "owner": "0.88.0",
+    "parity": "gap"
+  },
+  {
+    "id": "keyboard",
+    "description": "Keyboard operation and focus",
+    "source": "src/web/waiters/BindingsWaiter.mjs",
+    "owner": "0.102.0",
+    "parity": "gap"
+  },
+  {
+    "id": "workspace",
+    "description": "Layout, resize and window management",
+    "source": "src/web/waiters/WindowWaiter.mjs",
+    "owner": "0.88.0",
+    "parity": "gap"
+  },
+  {
+    "id": "seasonal",
+    "description": "Optional seasonal presentation and reduced motion",
+    "source": "src/web/waiters/SeasonalWaiter.mjs",
+    "owner": "0.102.0",
+    "parity": "gap"
+  },
+  {
+    "id": "guide",
+    "description": "Local detection and user-confirmed suggestions",
+    "source": "src/core/lib/Magic.mjs",
+    "owner": "0.332.0",
+    "parity": "gap"
+  },
+  {
+    "id": "recipe-import",
+    "description": "Recipe conversion and argument arity",
+    "source": "src/core/Operation.mjs",
+    "owner": "0.329.0",
+    "parity": "gap"
+  },
+  {
+    "id": "programmatic",
+    "description": "Non-visual API and client examples",
+    "source": "src/node/api.mjs",
+    "owner": "0.29.0",
+    "parity": "gap"
+  },
+  {
+    "id": "diagnostics",
+    "description": "Readable, inert status and errors",
+    "source": "src/web/utils/statusBar.mjs",
+    "owner": "0.28.0",
+    "parity": "gap"
+  }
+]

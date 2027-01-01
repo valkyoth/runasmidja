@@ -174,6 +174,8 @@ EARLY = {
     96: ('Debugging controls',
          'Identify the first differing step with aligned local views, exact offsets when available and a '
          'safe recovery action. Redact sensitive details by default.'),
+    98: ('Multiple inputs and batches',
+         'Test mixed drag items with missing file entries and keyboard import. Ignore non-file entries without following links.'),
     99: ('Local recipe library',
          'Give recipes optional, explicitly saved synthetic examples with expected results. Provide local '
          'export preview and deletion with no cloud or account dependency.'),
@@ -203,12 +205,28 @@ EARLY = {
     208: ('Modern crypto qualification',
           'Require independent vectors and interoperability for each admitted modern provider. Reject '
           'unavailable algorithms without fallback. Migration-specific deployment evidence remains separate.'),
+    266: ('Certificate-bundle parsing delta',
+          'Use the v0.15.0 v11.7.0 record and its ten bundle recipe references. Test ordered bounded display, '
+          'per-certificate failures and the absence of implicit trust decisions.'),
     286: ('Public-key qualification',
           'Distinguish inspection, signature validity, chain trust and policy acceptance for each key type. '
           'Preserve historical parsing without enabling obsolete operational signers.'),
+    293: ('Packet and protocol extraction',
+          'Reproduce bounded Protobuf malformed-input offsets from the selected reference delta. '
+          'Do not propagate raw provider diagnostics.'),
+    322: ('Media qualification',
+          'Compare invalid image outcomes by stable category independently of provider text.'),
+    329: ('Compatibility recipe importer',
+          'Include the v11.7.0 excess argument rejection. Test absent, false, textual false and empty defaults independently.'),
     332: ('Magic one-step suggestions',
           'Keep deterministic input analysis local and distinct from optional AI guidance. Never relay '
           'detected inputs, suggested arguments or match details to an assistant.'),
+    336: ('End-to-end reference recipes',
+          'Reconcile the 2,257 captured recipe declarations, including 485 multi-step cases, and cover operations '
+          'without a static recipe fixture using independently licensed examples.'),
+    337: ('Feature-complete parity candidate',
+          'Reconcile the five v0.15.0 coverage matrices, including 506 distinct operations and 1,294 argument '
+          'declarations. Account for all differences and separately reviewed additions.'),
     341: ('Provider replacement tests',
           'Test changing providers without changing wire identity. Unsupported required suites must fail '
           'closed before output or private material leaves the owning adapter.'),

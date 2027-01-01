@@ -51,21 +51,27 @@ def target_test_wheel(lock, data):
 
 
 def browser_driver(root):
-    folder = root / 'tests/browser-driver'
+    return node_tool(root, 'browser-driver', 'playwright-core')
+
+
+def node_tool(root, location, name):
+    if (location, name) not in [('browser-driver', 'playwright-core'), ('reference-driver', 'acorn')]:
+        raise ValueError('Unreviewed Node tool')
+    folder = root / 'tests' / location
     project = parse_json((folder / 'package.json').read_text())
     lock = parse_json((folder / 'package-lock.json').read_text())
-    release = parse_json(fetch('https://registry.npmjs.org/playwright-core/latest'))
+    release = parse_json(fetch(f'https://registry.npmjs.org/{name}/latest'))
     version = release['version']
-    driver = lock['packages']['node_modules/playwright-core']
-    expected = {'playwright-core': version}
+    driver = lock['packages']['node_modules/' + name]
+    expected = {name: version}
     return bool(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version)
                 and not release.get('deprecated') and not release.get('dependencies')
                 and project.get('private') is True and lock['lockfileVersion'] == 3
-                and set(lock['packages']) == {'', 'node_modules/playwright-core'}
+                and set(lock['packages']) == {'', 'node_modules/' + name}
                 and project['dependencies'] == lock['packages']['']['dependencies'] == expected
                 and driver['version'] == version
                 and driver['resolved'] == release['dist']['tarball']
-                == f'https://registry.npmjs.org/playwright-core/-/playwright-core-{version}.tgz'
+                == f'https://registry.npmjs.org/{name}/-/{name}-{version}.tgz'
                 and re.fullmatch(r'sha512-[a-zA-Z0-9+/]{86}==', driver['integrity'])
                 and driver['integrity'] == release['dist']['integrity'])
 
@@ -155,6 +161,7 @@ def main(argv=None):
         data = parse_json(fetch('https://pypi.org/pypi/PyYAML/json'))
         return python_release(data), check_wheels(lock, data)
     compare('PyYAML workflow parser and wheel set', (python_pin, True), latest_python)
+    compare('Optional reference parser', True, lambda: node_tool(ROOT, 'reference-driver', 'acorn'))
     compare('Optional browser test driver', True, lambda: browser_driver(ROOT))
     compare('Optional Unicorn emulator wheel', True, lambda: target_test_wheel(
         (ROOT / 'scripts/target-test.lock').read_text(),

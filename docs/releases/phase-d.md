@@ -174,7 +174,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Add named inputs, file sets, deterministic batch ordering and per-item error policy. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Add named inputs, file sets, deterministic batch ordering and per-item error policy. Test mixed drag items with missing file entries and keyboard import. Ignore non-file entries without following links. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** A failed batch item cannot silently discard other results; files are not duplicated into UI state. Bound concurrent inputs, batch queues, aggregate bytes and outputs; one failed/cancelled item follows declared isolation/ordering policy. Run real Chromium/Firefox/WebKit workflows with keyboard use, hostile output, quota failure and no optional browser APIs. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

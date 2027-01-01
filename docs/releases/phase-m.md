@@ -110,7 +110,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Import supported JSON and URL recipe encodings into the canonical model with a diagnostic report. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Import supported JSON and URL recipe encodings into the canonical model with a diagnostic report. Include the v11.7.0 excess argument rejection. Test absent, false, textual false and empty defaults independently. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Unknown operations/arguments are preserved for review or rejected, never silently dropped. Versioned imports preserve exact names/arguments/control flow/revisions; unknown or malicious operations fail visibly and never autorun. Run whole-recipe differentials, backwards jumps, nested control, defaults, lossless interchange and work exhaustion. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
@@ -222,7 +222,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Run a broad versioned corpus combining formats, crypto, loops, archives, media and forensic operations. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Run a broad versioned corpus combining formats, crypto, loops, archives, media and forensic operations. Reconcile the 2,257 captured recipe declarations, including 485 multi-step cases, and cover operations without a static recipe fixture using independently licensed examples. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Equality criteria cover bytes, structure, diagnostics and allowed nondeterminism; every mismatch has a tracked disposition. Complete frozen reference recipes pass all arguments/control flow and target profiles; failures report exact unsupported semantics rather than count operations. Run whole-recipe differentials, backwards jumps, nested control, defaults, lossless interchange and work exhaustion. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
@@ -238,7 +238,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Reconcile operation, argument, recipe, UI and browser/native matrices against the frozen reference. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Reconcile operation, argument, recipe, UI and browser/native matrices against the frozen reference. Reconcile the five v0.15.0 coverage matrices, including 506 distinct operations and 1,294 argument declarations. Account for all differences and separately reviewed additions. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** No required capability is missing; any open gap creates additional 0.x releases before qualification. Five matrices for operations, arguments/semantics, recipes, UI and targets have zero mandatory gaps; a feature-complete candidate still needs final qualification. Run whole-recipe differentials, backwards jumps, nested control, defaults, lossless interchange and work exhaustion. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

@@ -1,0 +1,16 @@
+schema = 1
+version = "0.15.0"
+baseline = "v0.10.0"
+baseline_commit = "dcbc6a11c318385639835a306b64e53532b8fe39"
+assessor = "eldryoth"
+reviewer = "eldryoth"
+artifacts = ["sbom/runasmidja.cdx.json", "sbom/workflow-tooling.cdx.json"]
+
+[targets]
+linux = "scripts/checks.sh"
+portable = "scripts/check_no_std.sh (native, thumbv7em-none-eabihf, wasm32-unknown-unknown)"
+optimized = "PYTHONOPTIMIZE=2 .local/check-tools/bin/python3 -m unittest discover -s scripts"
+supply = "cargo deny check && cargo audit --deny warnings"
+inventory = "python3 scripts/check_reference.py"
+capture = "python3 scripts/capture_reference.py --check && node tests/web/reference.proof.mjs"
+browser = "python3 scripts/check_browser.py"

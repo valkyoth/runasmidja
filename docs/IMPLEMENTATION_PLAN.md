@@ -103,8 +103,8 @@ service lifecycle and official Fluxheim image. Record every TLS termination
 even for the first health test. v0.12.0 adds a cryptographic inventory and
 review triggers. v0.13.0 defines the seed's byte and work limits. v0.14.0
 demonstrates the first transformation with an editable public example on native
-and actual browser hosts. Then pin the CyberChef inventory, reconcile v11.5.0
-against monitored v11.7.0 and establish stable descriptors and contracts.
+and actual browser hosts. The [v0.15.0 inventory](reference/catalogue/README.md)
+reconciles v11.5.0 against v11.7.0. v0.16.0 establishes the shared application contract.
 Immediately after application contracts, qualify OpenBao SDK/SecretRef/rotation
 and define SearchService, independent of browser, database or provider types.
 Investigate regex dialects, query languages, YARA, crypto, compression,
@@ -178,9 +178,9 @@ assistance claims against the actual artifacts.
 
 ## Acceptance inventories
 
-Resolve CyberChef v11.5.0 and deliberately adopted current-source deltas to
-immutable commits in the early inventory pass. Record every operation, alias,
-argument/default, input/output conversion, error and target. Include the supplied
+The [reference captures](reference/catalogue/captures.json) bind immutable
+commits. Keep operation IDs, aliases, argument defaults and target gaps
+separate from tested conversion and error semantics. Include the supplied
 certificate-bundle delta after verifying its source. Later upstream drift has a
 separate reviewed backlog and never silently changes frozen 1.0 scope.
 

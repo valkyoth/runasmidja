@@ -334,7 +334,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Close format/argument gaps, compare outputs using declared tolerances and test malicious media corpora. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Close format/argument gaps, compare outputs using declared tolerances and test malicious media corpora. Compare invalid image outcomes by stable category independently of provider text. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Baseline use works without WebGPU; optional acceleration produces equivalent results within documented tolerances. All media/argument/target/model rows qualify with actual memory/startup/cancellation and inert-preview evidence; missing browser providers remain blockers. Run codec/model provenance, malformed dimension/frame/decompression cases, inert previews and browser/native result comparisons. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

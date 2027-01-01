@@ -29,9 +29,9 @@ The local client works without an API connection. Hosted decoding,
 saving, recipes and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.14.0 development checkpoint](release-notes/v0.14.0.md) is untagged.
+The [v0.15.0 development checkpoint](release-notes/v0.15.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.14.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.15.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -50,7 +50,8 @@ image scans and real service tests run locally before pushing. See the
   foundation has no qualified post-quantum protection.
 - **Ship in small steps.** The [roadmap](docs/RELEASE_PLAN.md) covers 400
   minor passes through `0.400.0`, preserving all 240 original workstreams.
-  v0.11.0 covers service lifecycle and the official Fluxheim Wolfi proxy.
+  The [reference inventory](docs/reference/catalogue/README.md) tracks
+  operation, argument, recipe, workbench and target gaps independently.
   v1.0.0 is the first production website/API release. Desktop and mobile
   clients follow later.
 

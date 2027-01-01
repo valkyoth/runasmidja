@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 — development checkpoint
+
+Freeze the two CyberChef source revisions, record the selected catalogue and assign compatibility differences to explicit owners. [Notes](release-notes/v0.15.0.md).
+
 ## 0.14.0 — development checkpoint
 
 Run the same strict Rust operation from a native command or a browser worker. Document the shared Web API path for hosted clients. [Notes](release-notes/v0.14.0.md).

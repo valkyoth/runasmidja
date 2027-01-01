@@ -110,7 +110,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Add required packet/protocol field parsers, protobuf/varint helpers and payload extraction. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Add required packet/protocol field parsers, protobuf/varint helpers and payload extraction. Reproduce bounded Protobuf malformed-input offsets from the selected reference delta. Do not propagate raw provider diagnostics. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Truncation, nested lengths and reassembly limits are tested; unsupported protocol revisions are reported. Packet/protocol parsers reject malformed lengths/fragmentation/reassembly excess; passive offline input remains local and ordered outputs are reproducible. Run passive-data fixtures and explicit network capability denials, SSRF/rebinding/redirect cases and hostile analysis cost limits. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
