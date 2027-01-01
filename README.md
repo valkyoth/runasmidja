@@ -24,13 +24,13 @@ browser worker without an account. Saving, sharing, server execution and
 external network access each need a separate decision.
 
 **Today the only HTTP endpoint is a development health probe.** The workspace
-also provides portable Rust scaffolding, disposable Linux services and local
+also provides [portable execution limits](docs/releases/v0.13.0-scope.md), disposable Linux services and local
 security checks. The browser workbench and transformation engine are planned.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.12.0 development checkpoint](release-notes/v0.12.0.md) is untagged.
+The [v0.13.0 development checkpoint](release-notes/v0.13.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.12.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.13.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -163,7 +163,7 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | Crate | Boundary | Current behavior |
 | --- | --- | --- |
 | `runasmidja` | Public no_std facade | Re-exports portable boundaries |
-| `runasmidja-core` | Allocation-free portable domain | Reserved foundation |
+| `runasmidja-core` | Allocation-free portable domain | Checked identities, budgets and stream progress |
 | `runasmidja-ports` | Application-owned integration contracts | Reserved foundation |
 | `runasmidja-html` | HTML/formatting extraction to future Vef | Reserved foundation |
 | `runasmidja-crypto` | Crypto/TLS extraction to future Brynja | Reserved foundation |

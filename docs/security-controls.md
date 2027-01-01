@@ -8,6 +8,7 @@ records automated and live checks. v0.10.1 still needs a maintainer pentest.
 | Portable default graph | Implemented | Five always-no_std crates, bare-metal/Wasm checks, no external runtime crates |
 | First-party unsafe prohibition | Implemented | Workspace forbid lint plus crate attributes |
 | Code size | Implemented | scripts/check_repository.py, rejection tests, hard 500-line limit |
+| Seed accounting | Implemented | [v0.13.0](releases/v0.13.0-scope.md) shared work, live reservations, explicit EOF, checked progress, native and emulated vectors |
 | Integer overflow | Implemented | Release overflow-checks, abort policy |
 | Dependency/source/license policy | Configured | deny.toml, Cargo.lock, audit gate |
 | CI action provenance | Live SHA enforcement enabled; maintainer accepted v0.3.0 | Platform `sha_pinning_required=true` verified 2027-01-01; read-only live policy checker; full commit pins and weekly Actions Dependabot; reusable workflow coverage remains repository checks/review |

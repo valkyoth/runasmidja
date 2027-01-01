@@ -42,6 +42,14 @@ def python_release(data):
     return version
 
 
+def target_test_wheel(lock, data):
+    pin = re.fullmatch(r'unicorn==(\d+\.\d+\.\d+) --hash=sha256:([a-f0-9]{64})\n?', lock)
+    if pin is None or pin[1] != python_release(data):
+        return False
+    return any(file['packagetype'] == 'bdist_wheel' and file['yanked'] is False
+               and file['digests']['sha256'] == pin[2] for file in data['urls'])
+
+
 def postgres_version(document):
     versions = set(re.findall(r'\bv(19(?:\.\d+|beta\d+|rc\d+)?)/', document))
     if not versions:
@@ -127,6 +135,9 @@ def main(argv=None):
         data = parse_json(fetch('https://pypi.org/pypi/PyYAML/json'))
         return python_release(data), check_wheels(lock, data)
     compare('PyYAML workflow parser and wheel set', (python_pin, True), latest_python)
+    compare('Optional Unicorn emulator wheel', True, lambda: target_test_wheel(
+        (ROOT / 'scripts/target-test.lock').read_text(),
+        parse_json(fetch('https://pypi.org/pypi/unicorn/json'))))
     for repo, commit in metadata['github_commits'].items():
         compare(repo + ' tagged commit', commit, lambda repo=repo: tag_commit(fetch, repo, metadata['github_releases'][repo]))
     for repo, version in metadata['github_releases'].items():

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 — development checkpoint
+
+Add checked identities, offsets, live byte reservations and a shared work budget for a single stream. [Notes](release-notes/v0.13.0.md).
+
 ## 0.12.0 — development checkpoint
 
 Add a registry-free freshness check, explicit stable release validation and Fluxheim monitoring. [Notes](release-notes/v0.12.0.md).

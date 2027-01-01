@@ -1,6 +1,6 @@
 //! Portable facade for Runasmidja.
 //!
-//! Initial scaffold; product behavior is planned and has not shipped.
+//! The core exposes checked identities and single-stream accounting.
 #![no_std]
 #![forbid(unsafe_code)]
 

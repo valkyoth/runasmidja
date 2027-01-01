@@ -1,6 +1,7 @@
 # Execution and Sensitivity Contracts
 
-Status: required design, not implemented engine behavior. Owners and exact
+The [v0.13.0 contracts](releases/v0.13.0-scope.md) implement seed accounting.
+Wider engine behavior remains planned unless qualified below. Owners and exact
 versions are listed in [gap reconciliation](gap-reconciliation-2026-10-03.md)
 and the generated [release handoffs](RELEASE_PLAN.md).
 
@@ -9,7 +10,9 @@ and the generated [release handoffs](RELEASE_PLAN.md).
 The one-operation hex seed uses an earlier tested no_std/no-alloc vocabulary:
 checked IDs/offsets/value kinds/errors and byte/work reservations. Its admission
 manifest fixes 32 KiB input, 64 KiB output, 4 KiB windows and 256 KiB tracked
-engine state, plus positive finite fuel and measured supervisor deadlines.
+engine state, 131,072 work units and a two-second host deadline. Admission
+costs one unit per window. The operation must also charge each source and
+result byte before doing the work. Zero output capacity consumes no input.
 Host/JS/Wasm overhead is measured separately, not hidden in that tracked bound.
 Minimal version/run/generation/length messages, EOF, error and supervisor kill
 are concrete seed prerequisites. General recipe compilation, multi-port credit
