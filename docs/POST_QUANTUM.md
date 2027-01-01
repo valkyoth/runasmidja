@@ -12,6 +12,9 @@ stored private projects, exports, keys and backups before introducing a
 service that can retain them. Later key rotation cannot retrieve copies that
 someone already collected. Track long-lived signature roots separately.
 
+See the [maintainer inventory](TRUST_INVENTORY.md) for v0.12.0 trust
+anchors, lifetimes and review triggers.
+
 ## Starting inventory for v0.10.1
 
 This snapshot records observable mechanisms in the development scope. Each

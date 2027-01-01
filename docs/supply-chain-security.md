@@ -5,6 +5,11 @@ Latest upstream does not imply silently executing or admitting an update.
 Review release/advisory notes and test the affected matrices before changing
 pins; update rust-version/toolchain/CI/docs together. No older MSRV is promised.
 
+The [trust inventory](TRUST_INVENTORY.md) identifies current anchors and
+review triggers. Run `python3 scripts/check_freshness.py --code-only` to
+compare upstream source and tool versions without image registry calls.
+Run `python3 scripts/check_freshness.py` for the full maintainer check.
+
 Weekly and pre-update checks use the Rust distribution channel, non-yanked
 crates.io releases, action and service releases, tagged commits, PyPI wheels
 and advisory metadata, PostgreSQL 19 source checksums and image index digests.

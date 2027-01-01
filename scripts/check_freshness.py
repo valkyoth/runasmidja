@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Fail on upstream drift or unavailable metadata; never auto-admit new code."""
+import argparse
 from strict_json import parse_json
 import re
 import tomllib
@@ -20,7 +21,13 @@ def fetch(url):
 
 def crate_version(data):
     # Explicit stable-only selection, independent of registry ordering.
-    versions = [item['num'] for item in data['versions'] if not item.get('yanked') and '-' not in item['num']]
+    versions = []
+    for item in data['versions']:
+        value = item['num']
+        if type(item.get('yanked')) is not bool or not isinstance(value, str):
+            raise ValueError('Missing registry version or withdrawal status')
+        if not item['yanked'] and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', value):
+            versions.append(value)
     if not versions:
         raise ValueError('no non-yanked stable release')
     return max(versions, key=lambda value: tuple(int(part) for part in value.split('.')))
@@ -68,7 +75,30 @@ def github_identity_current():
             and set(claims).issubset(provider['claims_supported']))
 
 
-def main():
+def release_tag(repository):
+    record = parse_json(fetch(f'https://api.github.com/repos/{repository}/releases/latest'))
+    tag = record['tag_name']
+    if (record.get('draft') is not False or record.get('prerelease') is not False
+            or not isinstance(tag, str) or not re.fullmatch(r'v?[0-9]+\.[0-9]+\.[0-9]+', tag)):
+        raise ValueError('Expected a published stable release')
+    return tag
+
+
+def references(tags, compare, *, code_only):
+    if code_only:
+        print('Image registry metadata skipped by --code-only')
+        return
+    for name, (tag, expected) in tags.items():
+        compare(name + ' image digest', expected, lambda tag=tag: run_bounded(
+            'skopeo', 'inspect', '--no-tags', '--format', '{{.Digest}}', 'docker://' + tag,
+            timeout=30, output_limit=65536).stdout.strip())
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--code-only', action='store_true',
+                        help='check public releases and code pins without querying image registries')
+    options = parser.parse_args(argv)
     check_openbao_packaging(ROOT)
     issues = []
     def compare(label, expected, read):
@@ -100,16 +130,14 @@ def main():
     for repo, commit in metadata['github_commits'].items():
         compare(repo + ' tagged commit', commit, lambda repo=repo: tag_commit(fetch, repo, metadata['github_releases'][repo]))
     for repo, version in metadata['github_releases'].items():
-        compare(repo, version, lambda repo=repo: parse_json(fetch(f'https://api.github.com/repos/{repo}/releases/latest'))['tag_name'])
+        compare(repo, version, lambda repo=repo: release_tag(repo))
     compare('OpenBao SDK (planned adapter)', metadata['openbao_sdk'], lambda: crate_version(parse_json(fetch('https://crates.io/api/v1/crates/openbao-sdk'))))
     compare('PostgreSQL 19 release', metadata['postgres'], lambda: postgres_version(fetch('https://www.postgresql.org/ftp/source/').decode()))
     source = parse_json((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
     compare('PostgreSQL source checksum', source['sha256'], lambda: fetch(source['checksum_source']).decode().split()[0])
-    for name, (tag, expected) in tags.items():
-        compare(name + ' image index', expected, lambda tag=tag: run_bounded(
-            'skopeo', 'inspect', '--no-tags', '--format', '{{.Digest}}', 'docker://' + tag).stdout.strip())
+    references(tags, compare, code_only=options.code_only)
     for repo, version in metadata.get('optional_github_releases', {}).items():
-        compare(repo + ' (optional, not admitted)', version, lambda repo=repo: parse_json(fetch(f'https://api.github.com/repos/{repo}/releases/latest'))['tag_name'])
+        compare(repo + ' (optional, not admitted)', version, lambda repo=repo: release_tag(repo))
     workspace = parse_json(run_bounded('cargo', 'metadata', '--locked', '--offline', '--all-features', '--format-version', '1',
                                        '--manifest-path', str(ROOT / 'Cargo.toml'), output_limit=4 * 1024 * 1024).stdout)
     for package in workspace['packages']:

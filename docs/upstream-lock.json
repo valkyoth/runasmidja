@@ -7,7 +7,8 @@
     "actions/upload-artifact": "v7.0.2",
     "openbao/openbao": "v2.7.4",
     "valkey-io/valkey": "9.2.2",
-    "gchq/CyberChef": "v11.7.0"
+    "gchq/CyberChef": "v11.7.0",
+    "valkyoth/fluxheim": "v1.8.3"
   },
   "openbao_sdk": "2.3.1",
   "postgres": "19.0",
@@ -19,6 +20,7 @@
   "github_commits": {
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-    "gchq/CyberChef": "2380912b8dc8bff57db7bee5826f03ce1ea9cbba"
+    "gchq/CyberChef": "2380912b8dc8bff57db7bee5826f03ce1ea9cbba",
+    "valkyoth/fluxheim": "14d7b6cfc9b16c39a8dc0d4770f59290c8feea48"
   }
 }

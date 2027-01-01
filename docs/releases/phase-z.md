@@ -182,7 +182,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 ## v0.12.0 — Freshness and supply-chain controls
 
-**Status:** planned.
+**Status:** development checkpoint. [Checks and limits](../../release-notes/v0.12.0.md).
 
 **Setup:** baseline 0.11.0; verify current upstream sources and record a bounded scope manifest before coding.
 

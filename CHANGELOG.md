@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0 — development checkpoint
+
+Add a registry-free freshness check, explicit stable release validation and Fluxheim monitoring. [Notes](release-notes/v0.12.0.md).
+
 ## 0.11.0 — development checkpoint
 
 Check repeated startup, deadlines, service recovery and real private Fluxheim routing. Record one tested commit per development version. [Notes](release-notes/v0.11.0.md).

@@ -3,45 +3,7 @@
   "components": [
     {
       "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-crypto-0.11.0",
-      "description": "Cryptography boundary reserved for future Brynja extraction",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja-crypto",
-      "type": "library",
-      "version": "0.11.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-html-0.11.0",
-      "description": "HTML boundary reserved for future Vef extraction",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja-html",
-      "type": "library",
-      "version": "0.11.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-core-0.11.0",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-core-0.12.0",
       "description": "Bounded portable domain foundations",
       "externalReferences": [
         {
@@ -56,11 +18,30 @@
       ],
       "name": "runasmidja-core",
       "type": "library",
-      "version": "0.11.0"
+      "version": "0.12.0"
     },
     {
       "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-ports-0.11.0",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-crypto-0.12.0",
+      "description": "Cryptography boundary reserved for future Brynja extraction",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja-crypto",
+      "type": "library",
+      "version": "0.12.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-ports-0.12.0",
       "description": "Portable boundaries for hosted adapters",
       "externalReferences": [
         {
@@ -75,18 +56,37 @@
       ],
       "name": "runasmidja-ports",
       "type": "library",
-      "version": "0.11.0"
+      "version": "0.12.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-html-0.12.0",
+      "description": "HTML boundary reserved for future Vef extraction",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja-html",
+      "type": "library",
+      "version": "0.12.0"
     }
   ],
   "dependencies": [
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-ports-0.11.0",
-        "CycloneDxRef-Component-runasmidja-crypto-0.11.0",
-        "CycloneDxRef-Component-runasmidja-core-0.11.0",
-        "CycloneDxRef-Component-runasmidja-html-0.11.0"
+        "CycloneDxRef-Component-runasmidja-crypto-0.12.0",
+        "CycloneDxRef-Component-runasmidja-core-0.12.0",
+        "CycloneDxRef-Component-runasmidja-ports-0.12.0",
+        "CycloneDxRef-Component-runasmidja-html-0.12.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-0.11.0"
+      "ref": "CycloneDxRef-Component-runasmidja-0.12.0"
     }
   ],
   "metadata": {
@@ -99,7 +99,7 @@
       "components": [
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-0.11.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-0.12.0",
           "description": "Portable facade for Runasmidja",
           "externalReferences": [
             {
@@ -114,11 +114,11 @@
           ],
           "name": "runasmidja",
           "type": "library",
-          "version": "0.11.0"
+          "version": "0.12.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-core-0.11.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-core-0.12.0",
           "description": "Bounded portable domain foundations",
           "externalReferences": [
             {
@@ -133,11 +133,11 @@
           ],
           "name": "runasmidja-core",
           "type": "library",
-          "version": "0.11.0"
+          "version": "0.12.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-crypto-0.11.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-crypto-0.12.0",
           "description": "Cryptography boundary reserved for future Brynja extraction",
           "externalReferences": [
             {
@@ -152,11 +152,11 @@
           ],
           "name": "runasmidja-crypto",
           "type": "library",
-          "version": "0.11.0"
+          "version": "0.12.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-html-0.11.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-html-0.12.0",
           "description": "HTML boundary reserved for future Vef extraction",
           "externalReferences": [
             {
@@ -171,11 +171,11 @@
           ],
           "name": "runasmidja-html",
           "type": "library",
-          "version": "0.11.0"
+          "version": "0.12.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-ports-0.11.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-ports-0.12.0",
           "description": "Portable boundaries for hosted adapters",
           "externalReferences": [
             {
@@ -190,11 +190,11 @@
           ],
           "name": "runasmidja-ports",
           "type": "library",
-          "version": "0.11.0"
+          "version": "0.12.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-server-0.11.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-server-0.12.0",
           "description": "Linux health probe scaffold for Runasmidja",
           "externalReferences": [
             {
@@ -209,13 +209,13 @@
           ],
           "name": "runasmidja-server",
           "type": "application",
-          "version": "0.11.0"
+          "version": "0.12.0"
         }
       ],
       "name": "runasmidja",
       "type": "application"
     },
-    "timestamp": "2027-01-01T13:14:20.743Z",
+    "timestamp": "2027-01-01T13:24:48.522Z",
     "tools": [
       {
         "name": "cargo-sbom",
@@ -223,7 +223,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:b83ea2d6-f336-4f7c-bbb9-1d75b0f79f5b",
+  "serialNumber": "urn:uuid:c2387ddf-204e-4296-82e9-85038ee23461",
   "specVersion": "1.5",
   "version": 1
 }

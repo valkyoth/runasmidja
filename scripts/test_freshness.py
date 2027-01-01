@@ -4,11 +4,12 @@ from check_freshness import crate_version, postgres_version
 
 class FreshnessTests(unittest.TestCase):
     def test_highest_stable_non_yanked(self):
-        data = {'versions': [{'num': '2.0.0'}, {'num': '9.0.0-beta.1'}, {'num': '3.0.0', 'yanked': True}, {'num': '2.10.0'}, {'num': '2.9.0'}]}
+        data = {'versions': [{'num': n, 'yanked': n == '3.0.0'} for n in
+                             ('2.0.0', '9.0.0-beta.1', '3.0.0', '2.10.0', '2.9.0')]}
         self.assertEqual(crate_version(data), '2.10.0')
     def test_unavailable_stable_fails(self):
         with self.assertRaises(ValueError):
-            crate_version({'versions': [{'num': '1.0.0-rc.1'}]})
+            crate_version({'versions': [{'num': '1.0.0-rc.1', 'yanked': False}]})
 
     def test_postgres_beta_rc_ga_and_patch_order(self):
         self.assertEqual(postgres_version('/ftp/source/v19beta4/ /ftp/source/v19beta3/'), '19beta4')
@@ -103,10 +104,13 @@ class ArtifactFreshnessTests(unittest.TestCase):
         import json
         metadata = json.loads((ROOT / 'docs/upstream-lock.json').read_bytes())
         tags = local_bindings(ROOT, metadata)
-        self.assertEqual(set(tags), {'openbao', 'valkey', 'wolfi-base', 'probe-base'})
+        self.assertEqual(set(tags), {'openbao', 'valkey', 'wolfi-base', 'probe-base', 'fluxheim'})
         original = Path.read_bytes
         for path, key in [('deploy/podman/images.json', 'valkey'), ('deploy/podman/image-tags.json', 'probe-base'),
                           ('deploy/podman/postgres/source.lock.json', 'checksum_source'),
+                          ('deploy/podman/image-tags.json', 'fluxheim'),
+                          *(('deploy/podman/fluxheim/image.lock.json', key)
+                            for key in ('version', 'variant', 'revision', 'image')),
                           ('scripts/image-tools.lock.json', 'cosign')]:
             def drift(current):
                 raw = original(current)

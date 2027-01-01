@@ -28,9 +28,9 @@ also provides portable Rust scaffolding, disposable Linux services and local
 security checks. The browser workbench and transformation engine are planned.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.11.0 development checkpoint](release-notes/v0.11.0.md) is untagged.
+The [v0.12.0 development checkpoint](release-notes/v0.12.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.11.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.12.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -66,6 +66,10 @@ Rust **1.101.0**, edition 2024, EUPL-1.2. Weekly automation checks stable Rust,
 crates, security tools, the pinned tooling-only PyYAML parser, GitHub Actions and
 service upstream releases. Python checks use the private `.local/check-tools`
 environment. All six Rust packages use only first-party dependencies. See [workflow policy](docs/WORKFLOW_POLICY.md).
+
+`python3 scripts/check_freshness.py --code-only` compares public release
+metadata without a container toolchain. The full weekly check also queries
+registry digests. Both are optional for ordinary use.
 
 ```sh
 rustup target add --toolchain 1.101.0 thumbv7em-none-eabihf wasm32-unknown-unknown

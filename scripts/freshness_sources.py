@@ -89,7 +89,8 @@ def local_bindings(root, metadata):
         raise ValueError('Workspace and Rust toolchain pins differ')
     versions = metadata['github_releases']
     if (set(versions) != {'actions/checkout', 'actions/upload-artifact', 'gchq/CyberChef',
-                           'aquasecurity/trivy', 'sigstore/cosign', 'openbao/openbao', 'valkey-io/valkey'}
+                           'aquasecurity/trivy', 'sigstore/cosign', 'openbao/openbao', 'valkey-io/valkey',
+                           'valkyoth/fluxheim'}
             or metadata.get('openbao_sdk_crate') != 'openbao-sdk'
             or set(metadata.get('optional_github_releases', {})) != {'meilisearch/meilisearch'}):
         raise ValueError('Monitored release inventory drift')
@@ -100,7 +101,8 @@ def local_bindings(root, metadata):
         if (versions[repo] != 'v' + pin['version'] or not pin['url'].startswith(
                 f'https://github.com/{repo}/releases/download/{versions[repo]}/')):
             raise ValueError('Installed tool differs from monitored publisher/version')
-    if set(metadata['github_commits']) != {'actions/checkout', 'actions/upload-artifact', 'gchq/CyberChef'}:
+    if set(metadata['github_commits']) != {'actions/checkout', 'actions/upload-artifact', 'gchq/CyberChef',
+                                            'valkyoth/fluxheim'}:
         raise ValueError('Monitored commit inventory drift')
     frozen = read('deploy/podman/images.json')
     policy = read('deploy/podman/image-policy.json')
@@ -113,11 +115,22 @@ def local_bindings(root, metadata):
         raise ValueError('PostgreSQL source recipe drift')
     tags = read('deploy/podman/image-tags.json')
     policy['probe-base'] = read('deploy/podman/probe/image.lock.json')['probe-base']
-    if set(tags) != {'openbao', 'valkey', 'wolfi-base', 'probe-base'}:
+    proxy = read('deploy/podman/fluxheim/image.lock.json')
+    if set(tags) != {'openbao', 'valkey', 'wolfi-base', 'probe-base', 'fluxheim'}:
         raise ValueError('Discovery inventory drift')
+    version = versions['valkyoth/fluxheim']
+    if (proxy['version'] != version or proxy['variant'] != 'proxy-wolfi'
+            or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', version)
+            or proxy['revision'] != metadata['github_commits']['valkyoth/fluxheim']
+            or not re.fullmatch(r'[0-9a-f]{40}', proxy['revision'])
+            or tags['fluxheim'] != 'ghcr.io/valkyoth/fluxheim:' + version + '-proxy-wolfi'
+            or not re.fullmatch(r'ghcr\.io/valkyoth/fluxheim@sha256:' + SHA256, proxy['image'])):
+        raise ValueError('Proxy reference differs from discovery metadata')
+    result = {'fluxheim': (tags.pop('fluxheim'), proxy['image'].split('@')[1])}
     for name, tag in tags.items():
-        repository = policy[name]['index'].split('@')[0]
+        repository, digest = policy[name]['index'].split('@')
         suffix = versions['openbao/openbao'].removeprefix('v') if name == 'openbao' else 'latest'
         if tag != repository + ':' + suffix:
             raise ValueError('Image tag differs from monitored repository or version')
-    return {name: (tag, policy[name]['index'].split('@')[1]) for name, tag in tags.items()}
+        result[name] = (tag, digest)
+    return result

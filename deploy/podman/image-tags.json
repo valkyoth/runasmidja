@@ -2,5 +2,6 @@
   "openbao": "ghcr.io/openbao/openbao:2.7.4",
   "valkey": "cgr.dev/chainguard/valkey:latest",
   "wolfi-base": "cgr.dev/chainguard/wolfi-base:latest",
-  "probe-base": "cgr.dev/chainguard/static:latest"
+  "probe-base": "cgr.dev/chainguard/static:latest",
+  "fluxheim": "ghcr.io/valkyoth/fluxheim:v1.8.3-proxy-wolfi"
 }
