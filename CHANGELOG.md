@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0 — development checkpoint
+
+Introduce the portable API model and shared local client. Exercise a separate consumer and lossless wire examples. [Notes](release-notes/v0.16.0.md).
+
 ## 0.15.0 — development checkpoint
 
 Freeze the two CyberChef source revisions, record the selected catalogue and assign compatibility differences to explicit owners. [Notes](release-notes/v0.15.0.md).

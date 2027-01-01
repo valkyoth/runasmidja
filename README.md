@@ -29,9 +29,9 @@ The local client works without an API connection. Hosted decoding,
 saving, recipes and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.15.0 development checkpoint](release-notes/v0.15.0.md) is untagged.
+The [v0.16.0 development checkpoint](release-notes/v0.16.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.15.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.16.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -82,6 +82,14 @@ For the separate development health probe, run `cargo run --locked -p runasmidja
 From another terminal try `curl --fail http://127.0.0.1:18080/healthz`.
 This private development listener responds with `ok`. Stop it with Ctrl+C.
 It needs no containers, account, database, vault or scanner.
+
+## Build a client
+
+See the [application contract](docs/api/README.md) and
+[JSON examples](docs/api/examples-v1.json). The browser and native tool
+use the same Rust client. Run `python3 scripts/check_client.py` to test
+an independent consumer. The Web API is planned. The health endpoint
+does not run transformations.
 
 ## Contributor checks
 
@@ -187,6 +195,8 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | --- | --- | --- |
 | `runasmidja` | Public no_std facade | Re-exports portable boundaries |
 | `runasmidja-core` | Allocation-free portable domain | Checked identities, budgets and stream progress |
+| `runasmidja-api-model` | Versioned portable messages | Recipes, references and structured problems |
+| `runasmidja-application` | Shared local client | Capabilities, validation, explanation and approved runs |
 | `runasmidja-kernel` | Allocation-free byte processing | Strict hexadecimal windows |
 | `runasmidja-engine` | Execution and publication | One atomic operation |
 | `runasmidja-browser` | Browser adapter | Dedicated Worker and Wasm |

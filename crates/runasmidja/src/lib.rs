@@ -4,6 +4,10 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+/// Typed versioned request and artifact metadata.
+pub use runasmidja_api_model as api;
+/// Application commands and local execution.
+pub use runasmidja_application as application;
 /// Portable domain foundations.
 pub use runasmidja_core as core;
 /// Replaceable cryptographic boundary.

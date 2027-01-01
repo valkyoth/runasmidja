@@ -20,6 +20,15 @@ The first two paths run `hex.decode` revision 1 in the
 planned. The health probe and the static demo server accept no transform
 requests. The browser worker envelope is private to the client.
 
+## Try the shared client
+
+At v0.16.0 the [Rust interface](../crates/runasmidja-application/src/lib.rs)
+is used in both the CLI and the worker. See [v1 messages](api/README.md)
+and [complete fixture values](api/examples-v1.json). Run
+`python3 scripts/check_client.py` to compile an independent consumer and
+compare its behavior with the JSON examples. This command makes no HTTP
+requests. The first HTTP transport and OpenAPI document remain v0.29.0 work.
+
 ## Design rules
 
 1. **Start with a use case.** Define the command, typed inputs, required

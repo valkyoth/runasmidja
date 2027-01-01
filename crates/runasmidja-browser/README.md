@@ -10,7 +10,7 @@ The adapter uses the Rust standard library for thread-local state. The
 kernel and engine remain allocation-free.
 
 Create one instance per submission. `seed_push(index, byte)` admits one byte
-in order. `seed_finish(length)` checks length once. Zero through 16,384
+in order. `seed_finish(length, run, generation)` checks length and host identifiers once. Zero through 16,384
 means success. The high word 1 or 2 denotes invalid digit or missing partner
 and the low word gives its zero-based position. `seed_read(index)` exposes
 only complete results. All functions use `u32::MAX` as the rejection sentinel.

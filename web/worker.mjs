@@ -22,7 +22,7 @@ function execute(module, m) {
     for (let i = 0; i < bytes.length; i++) {
         if (push(i, bytes[i]) !== 0) throw new Error("Input");
     }
-    const result = finish(bytes.length);
+    const result = finish(bytes.length, m.run, m.generation);
     const ids = {v: 1, run: m.run, generation: m.generation};
     if (result >= 0x10000) {
         const offset = result & 0xffff;

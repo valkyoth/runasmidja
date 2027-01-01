@@ -4,8 +4,10 @@
 //! No shared memory, raw pointers, allocator callbacks or imported functions.
 #![forbid(unsafe_code)]
 
+use runasmidja::api::{Code, Problem};
+use runasmidja::application::{EngineClient, LocalApproval, LocalEngine, hex_request};
 use runasmidja::core::seed;
-use runasmidja::engine::{DecodeError, HEX_CAPACITY, decode_hex};
+use runasmidja::engine::HEX_CAPACITY;
 use std::cell::RefCell;
 
 #[cfg(test)]
@@ -48,7 +50,7 @@ impl Message {
         Some(0)
     }
 
-    fn finish(&mut self, length: u32) -> Option<u32> {
+    fn finish(&mut self, length: u32, run: u32, generation: u32) -> Option<u32> {
         if self.closed {
             return None;
         }
@@ -56,18 +58,22 @@ impl Message {
         if self.filled != usize::try_from(length).ok()? {
             return None;
         }
-        match decode_hex(self.input.get(..self.filled)?, &mut self.output) {
-            Ok(counts) => {
-                let size = u32::try_from(counts.produced).ok()?;
-                self.produced = Some(counts.produced);
+        let request = hex_request(run, generation).ok()?;
+        let grant = LocalApproval::approve(request, self.input.get(..self.filled)?);
+        match LocalEngine.run(request, Some(grant), &mut self.output) {
+            Ok(receipt) => {
+                let size = u32::try_from(receipt.counts.produced).ok()?;
+                self.produced = Some(receipt.counts.produced);
                 Some(size)
             }
-            Err(DecodeError::InvalidDigit(offset)) => {
-                INVALID.checked_add(u32::try_from(offset.get()).ok()?)
-            }
-            Err(DecodeError::MissingDigit(offset)) => {
-                MISSING.checked_add(u32::try_from(offset.get()).ok()?)
-            }
+            Err(Problem {
+                code: Code::InvalidDigit,
+                offset: Some(at),
+            }) => INVALID.checked_add(u32::try_from(at.get()).ok()?),
+            Err(Problem {
+                code: Code::MissingDigit,
+                offset: Some(at),
+            }) => MISSING.checked_add(u32::try_from(at.get()).ok()?),
             Err(_) => None,
         }
     }
@@ -93,9 +99,9 @@ pub extern "C" fn seed_push(index: u32, byte: u32) -> u32 {
 }
 
 /// Close input once. Return byte length, a classified error and offset, or u32::MAX.
-pub extern "C" fn seed_finish(length: u32) -> u32 {
+pub extern "C" fn seed_finish(length: u32, run: u32, generation: u32) -> u32 {
     MESSAGE
-        .with(|state| state.try_borrow_mut().ok()?.finish(length))
+        .with(|state| state.try_borrow_mut().ok()?.finish(length, run, generation))
         .unwrap_or(REJECTED)
 }
 

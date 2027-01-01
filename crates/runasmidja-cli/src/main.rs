@@ -1,8 +1,10 @@
 //! Decode strict hexadecimal stdin, writing only a complete result to stdout.
 #![forbid(unsafe_code)]
 
+use runasmidja::api::{Code, Problem};
+use runasmidja::application::{EngineClient, LocalApproval, LocalEngine, hex_request};
 use runasmidja::core::seed;
-use runasmidja::engine::{DecodeError, HEX_CAPACITY, decode_hex};
+use runasmidja::engine::HEX_CAPACITY;
 use std::io::{self, Read, Write};
 use std::process::ExitCode;
 use std::sync::mpsc;
@@ -17,7 +19,7 @@ struct Bytes {
 enum Failure {
     Size,
     Input,
-    Decode(DecodeError),
+    Decode(Problem),
 }
 
 fn decode(mut source: impl Read) -> Result<Bytes, Failure> {
@@ -35,11 +37,15 @@ fn decode(mut source: impl Read) -> Result<Bytes, Failure> {
         }
     }
     let mut data = [0u8; HEX_CAPACITY];
-    let counts =
-        decode_hex(input.get(..used).ok_or(Failure::Size)?, &mut data).map_err(Failure::Decode)?;
+    // Each explicit CLI invocation owns one local session and one request.
+    let request = hex_request(1, 1).map_err(Failure::Decode)?;
+    let approval = LocalApproval::approve(request, input.get(..used).ok_or(Failure::Size)?);
+    let receipt = LocalEngine
+        .run(request, Some(approval), &mut data)
+        .map_err(Failure::Decode)?;
     Ok(Bytes {
         data,
-        used: counts.produced,
+        used: receipt.counts.produced,
     })
 }
 
@@ -63,12 +69,14 @@ fn run() -> Result<(), (&'static str, Option<u64>)> {
     }
     let bytes = result.map_err(|error| match error {
         Failure::Size => ("Input exceeds 32768 bytes.", None),
-        Failure::Decode(DecodeError::InvalidDigit(offset)) => {
-            ("Expected a hexadecimal digit", Some(offset.get()))
-        }
-        Failure::Decode(DecodeError::MissingDigit(offset)) => {
-            ("Unpaired final digit", Some(offset.get()))
-        }
+        Failure::Decode(Problem {
+            code: Code::InvalidDigit,
+            offset: Some(offset),
+        }) => ("Expected a hexadecimal digit", Some(offset.get())),
+        Failure::Decode(Problem {
+            code: Code::MissingDigit,
+            offset: Some(offset),
+        }) => ("Unpaired final digit", Some(offset.get())),
         _ => ("Could not decode input.", None),
     })?;
     let output = bytes

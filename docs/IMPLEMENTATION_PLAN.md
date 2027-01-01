@@ -64,8 +64,9 @@ compromise protection; no high-assurance browser support is claimed now.
 
 ## Crate setup and extraction plan
 
-The initial workspace has six small crates; reserved leaves make the requested
-HTML and crypto extraction explicit without inventing unavailable sibling APIs.
+The [workspace](../README.md#workspace) includes a portable message model,
+application commands, the kernel and seed hosts. Reserved HTML and crypto
+leaves keep the extraction boundaries explicit.
 Extract the following only when real behavior needs ownership:
 
 | Crate family | Responsibility | Profile |

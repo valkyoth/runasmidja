@@ -6,12 +6,12 @@ fn no_data_before_finish_and_no_second_finish() {
     assert_eq!(seed_push(0, b'F'.into()), 0);
     assert_eq!(seed_push(1, b'f'.into()), 0);
     assert_eq!(seed_read(0), REJECTED);
-    assert_eq!(seed_finish(2), 1);
+    assert_eq!(seed_finish(2, 1, 1), 1);
     assert_eq!(seed_read(0), 255);
     assert_eq!(seed_read(1), REJECTED);
     assert_eq!(seed_read(u32::MAX), REJECTED);
     assert_eq!(seed_push(2, 0), REJECTED);
-    assert_eq!(seed_finish(2), REJECTED);
+    assert_eq!(seed_finish(2, 1, 1), REJECTED);
 }
 
 #[test]
@@ -20,16 +20,16 @@ fn malformed_messages_close_without_output() {
         let mut job = Message::new();
         assert_eq!(job.push(index, byte), None);
         assert_eq!(job.push(0, 0), None);
-        assert_eq!(job.finish(0), None);
+        assert_eq!(job.finish(0, 1, 1), None);
         assert_eq!(job.read(0), None);
     }
     let mut job = Message::new();
     assert_eq!(job.push(0, 48), Some(0));
     assert_eq!(job.push(0, 48), None);
-    assert_eq!(job.finish(1), None);
+    assert_eq!(job.finish(1, 1, 1), None);
     let mut job = Message::new();
-    assert_eq!(job.finish(1), None);
-    assert_eq!(job.finish(0), None);
+    assert_eq!(job.finish(1, 1, 1), None);
+    assert_eq!(job.finish(0, 1, 1), None);
 }
 
 #[test]
@@ -44,7 +44,7 @@ fn exact_bounds_and_mapped_errors() {
         for (index, b) in input.bytes().enumerate() {
             assert_eq!(job.push(index as u32, b.into()), Some(0));
         }
-        assert_eq!(job.finish(input.len() as u32), Some(expected));
+        assert_eq!(job.finish(input.len() as u32, 1, 1), Some(expected));
         assert_eq!(job.read(0), None);
     }
     let mut job = Message::new();
@@ -52,5 +52,15 @@ fn exact_bounds_and_mapped_errors() {
         assert_eq!(job.push(index, 48), Some(0));
     }
     assert_eq!(job.push(seed::INPUT as u32, 48), None);
-    assert_eq!(job.finish(seed::INPUT as u32), None);
+    assert_eq!(job.finish(seed::INPUT as u32, 1, 1), None);
+}
+
+#[test]
+fn rejects_zero_request_identifiers_before_executing() {
+    for (run, generation) in [(0, 1), (1, 0), (0, 0)] {
+        let mut job = Message::new();
+        assert_eq!(job.finish(0, run, generation), None);
+        assert_eq!(job.finish(0, 1, 1), None);
+        assert_eq!(job.read(0), None);
+    }
 }

@@ -15,6 +15,21 @@ assigns future owners. No post-quantum profile is qualified.
 | Signing test | Local RS256 test issuer, Ed25519 Transit signer and in-vault fixture keys for the isolated instance. No project release authority | Recheck roles, purpose, expiry, revocation and reacquisition through the [local exercise](../README.md#reproduce-the-build-and-release-credential-tests) |
 | Plaintext test traffic | Disposable PostgreSQL, Valkey and HTTP probes. No transport guarantees, use only synthetic fixtures | Keep loopback-only. v0.130.0 must qualify every production connection and trust root before deployment |
 
+## Application identities at v0.16.0
+
+| Principal | Present state | Trust decision still required |
+| --- | --- | --- |
+| Local visitor | No login. The UI controls a single-use local approval and immutable request input | A run ID, generation, recipe or artifact name never proves who the user is. No authority crosses to a remote service |
+| Hosted account and API client | Absent | Authenticate issuer, audience, session or token lifetime and scope independently of operation or key versions. Recheck resource ownership on each call |
+| Service and worker | Development AppRoles for fixture duties only | Verify workload identity, CA, service name and optional client certificate at each hop. Production client issuance, revocation and trust updates remain open |
+| Build and release workload | Synthetic local issuer and short-lived grant tests | Rehearse a real GitHub assertion at the first connected publisher. A local demo approval cannot request a vault grant |
+| Operator and recovery | Disposable bootstrap and recovery custody | Independent production recovery, key rotation and rollback policy are unqualified |
+
+The model reserves distinct identifiers for suite, parameter, purpose, key
+and policy revisions. It interprets none as credentials, provider capability,
+cryptographic strength or permission to roll back. The
+[transition plan](POST_QUANTUM.md) owns provider and identity qualification.
+
 ## Recurring review
 
 The weekly [workflow](../.github/workflows/freshness.yml) checks published

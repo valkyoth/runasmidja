@@ -1,0 +1,88 @@
+{
+  "recipe": {
+    "schema": 1,
+    "operation": "hex.decode",
+    "revision": 1
+  },
+  "plan": {
+    "schema": 1,
+    "operation": "hex.decode",
+    "revision": 1,
+    "upload": false,
+    "persist": false,
+    "inputLimit": "32768",
+    "outputLimit": "16384",
+    "deadlineMs": 2000
+  },
+  "artifacts": [
+    {
+      "schema": 1,
+      "artifact": "sample-a",
+      "generation": 2,
+      "offset": "0",
+      "length": "0"
+    },
+    {
+      "schema": 1,
+      "artifact": "sample-a",
+      "generation": 2,
+      "offset": "4294967295",
+      "length": "1"
+    },
+    {
+      "schema": 1,
+      "artifact": "sample-a",
+      "generation": 2,
+      "offset": "4294967296",
+      "length": "2"
+    },
+    {
+      "schema": 1,
+      "artifact": "sample-a",
+      "generation": 2,
+      "offset": "9007199254740991",
+      "length": "2"
+    },
+    {
+      "schema": 1,
+      "artifact": "sample-a",
+      "generation": 2,
+      "offset": "9007199254740992",
+      "length": "1"
+    },
+    {
+      "schema": 1,
+      "artifact": "sample-a",
+      "generation": 2,
+      "offset": "9007199254740993",
+      "length": "3"
+    },
+    {
+      "schema": 1,
+      "artifact": "sample-a",
+      "generation": 2,
+      "offset": "18446744073709551614",
+      "length": "1"
+    },
+    {
+      "schema": 1,
+      "artifact": "sample-a",
+      "generation": 2,
+      "offset": "18446744073709551615",
+      "length": "0"
+    }
+  ],
+  "errors": [
+    {
+      "code": "approval_required"
+    },
+    {
+      "code": "invalid_digit",
+      "offset": "2"
+    },
+    {
+      "code": "missing_digit",
+      "offset": "8"
+    }
+  ]
+}

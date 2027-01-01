@@ -4,8 +4,10 @@ version = 4
 
 [[package]]
 name = "runasmidja"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
+ "runasmidja-api-model",
+ "runasmidja-application",
  "runasmidja-core",
  "runasmidja-crypto",
  "runasmidja-engine",
@@ -15,30 +17,47 @@ dependencies = [
 ]
 
 [[package]]
+name = "runasmidja-api-model"
+version = "0.16.0"
+dependencies = [
+ "runasmidja-core",
+]
+
+[[package]]
+name = "runasmidja-application"
+version = "0.16.0"
+dependencies = [
+ "runasmidja-api-model",
+ "runasmidja-core",
+ "runasmidja-engine",
+ "runasmidja-kernel",
+]
+
+[[package]]
 name = "runasmidja-browser"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "runasmidja",
 ]
 
 [[package]]
 name = "runasmidja-cli"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "runasmidja",
 ]
 
 [[package]]
 name = "runasmidja-core"
-version = "0.15.0"
+version = "0.16.0"
 
 [[package]]
 name = "runasmidja-crypto"
-version = "0.15.0"
+version = "0.16.0"
 
 [[package]]
 name = "runasmidja-engine"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "runasmidja-core",
  "runasmidja-kernel",
@@ -46,19 +65,19 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-html"
-version = "0.15.0"
+version = "0.16.0"
 
 [[package]]
 name = "runasmidja-kernel"
-version = "0.15.0"
+version = "0.16.0"
 dependencies = [
  "runasmidja-core",
 ]
 
 [[package]]
 name = "runasmidja-ports"
-version = "0.15.0"
+version = "0.16.0"
 
 [[package]]
 name = "runasmidja-server"
-version = "0.15.0"
+version = "0.16.0"

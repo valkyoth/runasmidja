@@ -1,0 +1,46 @@
+//! Native fixture driver. Stdin contains only public synthetic decimal pairs.
+#![forbid(unsafe_code)]
+
+use independent_client::{local, range};
+use runasmidja::api::{Code, Problem, Scalar::Text};
+use std::io::{self, Read};
+
+fn main() -> Result<(), Problem> {
+    let plan = local()?;
+    let caps = plan.capabilities;
+    println!(
+        "{} {} {} {} {} {} {} {}",
+        caps.schema,
+        caps.operation.operation.as_str(),
+        caps.operation.revision.get(),
+        plan.upload,
+        plan.persist,
+        caps.input_limit,
+        caps.output_limit,
+        caps.deadline_ms
+    );
+    let mut control = String::new();
+    io::stdin()
+        .take(2049)
+        .read_to_string(&mut control)
+        .map_err(|_| Code::Malformed)?;
+    if control.len() > 2048 {
+        return Err(Code::Limit.into());
+    }
+    for line in control.lines() {
+        let (start, length) = line.split_once(' ').ok_or(Code::Malformed)?;
+        let span = range(start, length)?;
+        let [_, _, _, (_, Text(first)), (_, Text(n))] = span.fields() else {
+            return Err(Code::Malformed.into());
+        };
+        println!(
+            "{} {} {} {} {}",
+            span.id().as_str(),
+            span.generation().get(),
+            first,
+            n,
+            span.end().get()
+        );
+    }
+    Ok(())
+}

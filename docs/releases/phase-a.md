@@ -38,7 +38,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 ## v0.16.0 — Application contracts
 
-**Status:** planned.
+**Status:** development checkpoint. [Checks and limits](../../release-notes/v0.16.0.md).
 
 **Setup:** baseline 0.15.0; verify current upstream sources and record a bounded scope manifest before coding.
 
