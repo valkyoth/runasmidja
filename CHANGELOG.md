@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 — development checkpoint
+
+Added single-use project secret delivery with a portable port and an isolated, versioned OpenBao resolver. [Notes](release-notes/v0.18.0.md).
+
 ## 0.17.0 — development checkpoint
 
 Qualified a separately built OpenBao TLS adapter with a real scoped grant and complete hosted lock inventory. [Notes](release-notes/v0.17.0.md).

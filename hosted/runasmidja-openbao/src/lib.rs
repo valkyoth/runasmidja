@@ -1,7 +1,7 @@
 //! Private TLS-only loopback adapter. No transport types are part of the application API.
 //!
 //! The trusted parent owns endpoint selection, the scoped grant, delivery and the
-//! outer deadline. This probe cannot request a new credential or access operator APIs.
+//! outer deadline. This adapter cannot mint credentials or access operator APIs.
 #![forbid(unsafe_code)]
 
 use openbao_sdk::{
@@ -12,6 +12,9 @@ use std::num::NonZeroU16;
 use std::time::Duration;
 
 mod handoff;
+mod references;
+
+pub use references::FixtureStore;
 
 const SERVER: OpenBaoVersion = OpenBaoVersion::new(2, 7, 4);
 const MAX_TOKEN: usize = 4096;

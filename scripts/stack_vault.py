@@ -1,6 +1,7 @@
 """OpenBao-first credential issuance with immutable fixture versions and scoped reads."""
 import json
 import re
+import time
 from contextlib import contextmanager
 from stack_common import STATE, BaoError, bao, checked_json, private, read_private, replace_private, wait_for, durable_unlink
 
@@ -176,15 +177,26 @@ def scoped_grant(api, auth, policies, lifetime):
 
 
 @contextmanager
-def identity(role):
+def timed_identity(role):
+    """Use a conservative monotonic origin before login for bounded handoffs."""
     if role not in APPROLES:
         raise ValueError('Unknown fixture role')
     credentials = checked_json(read_private(STATE / (role + '-role.json')))
     if (not isinstance(credentials, dict) or set(credentials) != {'role_id', 'secret_id'}
             or not all(isinstance(v, str) and ROLE_ID.fullmatch(v) for v in credentials.values())):
         raise RuntimeError('Invalid fixture role credentials')
+    started = time.monotonic_ns()
     auth = bao('auth/approle/login', credentials)['auth']
     with scoped_grant(bao, auth, *APPROLES[role]) as token:
+        deadline = started + auth['lease_duration'] * 1_000_000_000
+        if time.monotonic_ns() >= deadline:
+            raise RuntimeError('Grant expired before delivery')
+        yield token, deadline
+
+
+@contextmanager
+def identity(role):
+    with timed_identity(role) as (token, _):
         yield token
 
 

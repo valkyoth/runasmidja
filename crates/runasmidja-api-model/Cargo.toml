@@ -12,4 +12,4 @@ publish = false
 workspace = true
 
 [dependencies]
-runasmidja-core = { path = "../runasmidja-core", version = "=0.17.0", default-features = false }
+runasmidja-core = { path = "../runasmidja-core", version = "=0.18.0", default-features = false }

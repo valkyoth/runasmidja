@@ -29,9 +29,9 @@ The local client works without an API connection. Hosted decoding,
 saving, recipes and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.17.0 development checkpoint](release-notes/v0.17.0.md) is untagged.
+The [v0.18.0 development checkpoint](release-notes/v0.18.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.17.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.18.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -114,6 +114,8 @@ scripts/checks.sh
 
 The [OpenBao SDK exercise](hosted/runasmidja-openbao/README.md) checks
 a real TLS connection, exact server compatibility and grant revocation.
+The [reference exercise](docs/SECRET_REFERENCES.md) tests scope, version,
+delivery and expiry for disposable service and build credentials.
 Build the optional host code separately with `cargo fetch --locked
 --manifest-path hosted/Cargo.toml` followed by `scripts/check_hosted.sh`.
 
@@ -208,11 +210,11 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | `runasmidja-engine` | Execution and publication | One atomic operation |
 | `runasmidja-browser` | Browser adapter | Dedicated Worker and Wasm |
 | `runasmidja-cli` | Native adapter | Stdin and stdout |
-| `runasmidja-ports` | Application-owned integration contracts | Reserved foundation |
+| `runasmidja-ports` | Application-owned integration contracts | Single-use secret delivery |
 | `runasmidja-html` | HTML/formatting extraction to future Vef | Reserved foundation |
 | `runasmidja-crypto` | Crypto/TLS extraction to future Brynja | Reserved foundation |
 | `runasmidja-server` | Linux process/I/O adapter | Loopback health probe |
-| `runasmidja-openbao` | Separate hosted workspace | Private TLS and grant qualification |
+| `runasmidja-openbao` | Separate hosted workspace | Private TLS and versioned KV reads |
 
 Portable crates are always `no_std`, forbid unsafe code and have no external
 runtime dependencies. Hosted adapters may use reviewed dependencies. The

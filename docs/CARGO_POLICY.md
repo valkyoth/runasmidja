@@ -46,10 +46,11 @@ replacing the public file.
 
 From v0.17.0 the [host workspace](../hosted/Cargo.toml) has its own lock
 and [policy](../hosted/deny.toml). The first adapter admits the exact
-[SDK](https://docs.rs/openbao-sdk/2.3.1/openbao_sdk/) with `token` and
+[SDK](https://docs.rs/openbao-sdk/2.3.1/openbao_sdk/) with `kv2`, `token` and
 `rustls-tls` plus Tokio for its single-thread runtime. SDK HTTP, TLS and
 secret-storage providers are confined to the adapter. No dependency edge
-from the local workspace leads here. Run the
+from the local workspace leads here. The hosted adapter imports the portable
+ports crate by exact local path and version. Run the
 [hosted checks](../hosted/runasmidja-openbao/README.md) for all changes
 to its graph.
 

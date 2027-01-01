@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = 'hosted.cdx.json'
 REGISTRY = 'registry+https://github.com/rust-lang/crates.io-index'
 ADAPTER = 'runasmidja-openbao'
-SDK_FEATURES = ['rustls-tls', 'token']
+SDK_FEATURES = ['kv2', 'rustls-tls', 'token']
+PORTS = 'runasmidja-ports'
 
 
 def toml(path):
@@ -48,7 +49,9 @@ def direct(root):
         'openbao-sdk': {'default-features': False, 'version': '=' + version, 'features': SDK_FEATURES},
         'tokio': {'default-features': False, 'version': '=1.55.1', 'features': ['rt', 'net', 'time']},
     }
-    require(project['dependencies'] == expected)
+    ports = {'path': '../../crates/' + PORTS, 'default-features': False,
+             'version': '=' + config['package']['version']}
+    require(project['dependencies'] == {**expected, PORTS: ports})
     return {name: dep['version'][1:] for name, dep in expected.items()}
 
 
@@ -72,12 +75,14 @@ def graph(root):
     version = toml(root / 'Cargo.toml')['workspace']['package']['version']
     member = ADAPTER + '@' + version
     require(member in locked and set(locked[member]) == {'name', 'version', 'dependencies'})
-    require(sorted(locked[member]['dependencies']) == sorted(pins))
+    ports = PORTS + '@' + version
+    require(ports in locked and set(locked[ports]) == {'name', 'version'})
+    require(sorted(locked[member]['dependencies']) == sorted([*pins, PORTS]))
     for name, pin in pins.items():
         require(name + '@' + pin in locked)
     aliases = {}
     for key, package in locked.items():
-        if key != member:
+        if key not in (member, ports):
             require(package['source'] == REGISTRY and re.fullmatch('[a-f0-9]{64}', package['checksum']))
         name = package['name']
         aliases[name] = key if name not in aliases else None
@@ -114,6 +119,9 @@ def report(root, data):
         if key == member:
             require(targets == {'lib', 'bin'} and package['publish'] == [] and not node['features']
                     and Path(package['manifest_path']).resolve() == root / f'hosted/{ADAPTER}/Cargo.toml')
+        if package['name'] == PORTS:
+            require(targets == {'lib'} and package['publish'] == [] and not node['features']
+                    and Path(package['manifest_path']).resolve() == root / f'crates/{PORTS}/Cargo.toml')
         if package['name'] == 'openbao-sdk':
             require(sorted(node['features']) == SDK_FEATURES)
         if package['name'] == 'reqwest':
@@ -122,7 +130,7 @@ def report(root, data):
                      'type': 'application' if key == member else 'library',
                      'licenses': [{'expression': package['license']}],
                      'properties': properties(node['features'], targets)}
-        if key != member:
+        if 'source' in locked[key]:
             component['purl'] = ref(key)
             component['hashes'] = [{'alg': 'SHA-256', 'content': locked[key]['checksum']}]
         components.append(component)
@@ -147,7 +155,8 @@ def verify(document, root=ROOT):
     require(list(components) == sorted(locked))
     for key, row in components.items():
         require(row['bom-ref'] == ref(key))
-        if key == member:
+        if 'source' not in locked[key]:
+            require('hashes' not in row and 'purl' not in row)
             require(row['licenses'] == [{'expression': 'EUPL-1.2'}])
         else:
             require(row['purl'] == ref(key) and row['hashes'] ==

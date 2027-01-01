@@ -12,5 +12,6 @@ publish = false
 workspace = true
 
 [dependencies]
-openbao-sdk = { version = "=2.3.1", default-features = false, features = ["rustls-tls", "token"] }
+openbao-sdk = { version = "=2.3.1", default-features = false, features = ["kv2", "rustls-tls", "token"] }
+runasmidja-ports = { path = "../../crates/runasmidja-ports", version = "=0.18.0", default-features = false }
 tokio = { version = "=1.55.1", default-features = false, features = ["rt", "net", "time"] }

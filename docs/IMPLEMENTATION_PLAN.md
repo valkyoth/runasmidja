@@ -106,8 +106,8 @@ review triggers. v0.13.0 defines the seed's byte and work limits. v0.14.0
 demonstrates the first transformation with an editable public example on native
 and actual browser hosts. The [v0.15.0 inventory](reference/catalogue/README.md)
 reconciles v11.5.0 against v11.7.0. v0.16.0 establishes the shared application contract.
-Immediately after application contracts, qualify OpenBao SDK/SecretRef/rotation
-and define SearchService, independent of browser, database or provider types.
+v0.17.0 isolates the hosted SDK. v0.18.0 defines [project secret references](SECRET_REFERENCES.md).
+Follow with rotation and SearchService, independent of browser, database or provider types.
 Investigate regex dialects, query languages, YARA, crypto, compression,
 disassembly and OCR in separate feasibility passes before assuming providers.
 Before SDK/provider admission, harden workflow/feature/target gates; before

@@ -88,7 +88,7 @@ Leptos/Axum/Tokio/Rustls/tokio-postgres choices are outer adapters; their exact
 versions are selected live when implemented, not invented today.
 
 The [hosted adapter](../hosted/runasmidja-openbao/README.md) uses openbao-sdk
-for the bounded compatibility probe and grant revocation. Bootstrap remains
+for compatibility checks, grant revocation and versioned private KV reads. Bootstrap remains
 separate. SDK-owned HTTP/TLS is a replacement risk. Review the [host graph](CARGO_POLICY.md)
 with each compatible dependency, feature or direct version update. First-party ownership does not
 substitute for provider review. Keep EUPL-1.2 SPDX metadata consistent and include

@@ -37,6 +37,7 @@ class HostedTests(unittest.TestCase):
             ('hosted/Cargo.toml', 'overflow-checks = true', 'overflow-checks = false'),
             ('hosted/Cargo.lock', 'registry+', 'git+'),
             ('hosted/Cargo.lock', 'checksum = "', 'checksum = "0'),
+            ('hosted/runasmidja-openbao/Cargo.toml', '../../crates/', '../../external/'),
             ('hosted/runasmidja-openbao/Cargo.toml', 'publish = false', 'publish = true'),
             ('hosted/runasmidja-openbao/Cargo.toml', 'workspace = true', 'workspace = false'),
             ('hosted/runasmidja-openbao/Cargo.toml', 'default-features = false', 'default-features = true'),

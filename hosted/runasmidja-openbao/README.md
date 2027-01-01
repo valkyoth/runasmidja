@@ -4,6 +4,9 @@ This Linux host crate lives in a separate Cargo workspace. Running the local
 CLI, serving the browser client and compiling a portable consumer require no
 vault and no registry downloads. This crate has no public HTTP route.
 
+For purpose-bound reads and their test commands, see the
+[secret reference contract](../../docs/SECRET_REFERENCES.md).
+
 ## Contract at v0.17.0
 
 A trusted supervisor selects the loopback port and supplies the expected

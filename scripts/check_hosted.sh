@@ -9,7 +9,7 @@ cargo fmt --manifest-path "$manifest" --all -- --check
 flags=(--manifest-path "$manifest" --workspace --locked --all-features)
 cargo clippy "${flags[@]}" --all-targets -- -D warnings
 cargo test "${flags[@]}"
-cargo build "${flags[@]}"
+cargo build "${flags[@]}" --bins --examples
 if [[ "${1-}" != "--ci" ]]; then
     cargo test "${flags[@]}" --release
     RUSTDOCFLAGS="-D warnings" cargo doc "${flags[@]}" --no-deps

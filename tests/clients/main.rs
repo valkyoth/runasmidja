@@ -6,6 +6,11 @@ use runasmidja::api::{Code, Problem, Scalar::Text};
 use std::io::{self, Read};
 
 fn main() -> Result<(), Problem> {
+    use runasmidja::ports::secrets::{Purpose, SecretRef};
+    let hidden = SecretRef::new(102_939, Purpose::RegistryRead, 97).map_err(|_| Code::Failed)?;
+    if format!("{hidden:?}") != "SecretRef(..)" {
+        return Err(Code::Failed.into());
+    }
     let plan = local()?;
     let caps = plan.capabilities;
     println!(
