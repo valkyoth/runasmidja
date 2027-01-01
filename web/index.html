@@ -97,10 +97,23 @@
   </main>
   <dialog id="guide" aria-labelledby="help-title">
     <div class="row"><h2 id="help-title">Using the decoder</h2><button id="close" type="button" autofocus>Close</button></div>
-    <p>Each pair of hexadecimal digits represents one byte. For example, <code>48</code> becomes the letter <code>H</code>. Uppercase and lowercase both work.</p>
-    <p>Choose <strong>Run</strong> or press <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd>. Check the exact bytes below the text preview. Controls and formatting characters appear as escapes. Some bytes have no UTF-8 text equivalent.</p>
+    <div class="catalogue">
+      <label for="term">Find an installed operation</label>
+      <div class="row">
+        <input id="term" type="text" maxlength="129" placeholder="Try base16"
+          aria-describedby="match" autocomplete="off" spellcheck="false"
+          autocapitalize="off" autocorrect="off" enterkeyhint="search">
+        <button id="find" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+          Find
+        </button>
+      </div>
+      <p role="status" id="match">Search runs locally and leaves your input alone.</p>
+    </div>
+    <p>Each pair of hex digits gives one byte. For example, <code>48</code> becomes <code>H</code>. Either letter case works.</p>
+    <p>Choose <strong>Run</strong> or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (⌘ on Mac). The preview escapes controls and formatting characters. Check the exact bytes below it, even for invalid UTF-8.</p>
     <p><strong>Reset</strong> clears both panes. <strong>Use example</strong> restores the greeting. Neither runs the decoder.</p>
-    <p>This development build runs in a local browser worker. It never needs an account. Use sample data and a trusted browser. Clearing the panes cannot guarantee erasure from memory.</p>
+    <p>Use sample data in a trusted browser. The worker runs locally. Clearing the panes cannot guarantee erasure from memory.</p>
   </dialog>
 </body>
 </html>

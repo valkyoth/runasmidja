@@ -29,7 +29,7 @@ records automated and live checks. v0.10.1 still needs a maintainer pentest.
 | Hosted OpenBao SDK | Development exercise | [Separate adapter](../hosted/runasmidja-openbao/README.md), exact profile before token use, private root, real self-revocation and replay denial |
 | OpenBao test bootstrap | Implemented harness | TLS validation, declarative audit, KV v2, AppRole, root revoke |
 | OpenBao source for all project secrets | Implemented for v0.2 fixture passwords; wider policy pending | Vault-first random/KV issuance and scoped reads; v0.8 startup delivery qualified in the disposable fixture, v0.9 qualifies local build/release identity; see [policy](SECRETS_POLICY.md) |
-| Search optionality and live authorization | Planned | Early SearchService, repository/Meilisearch profiles, metadata allowlist, outbox and current-authority rechecks; see [design](SEARCH_DESIGN.md) |
+| Search optionality and authorization | v0.20.0 development | Offline CLI and worker. Both [hosted contract fixtures](SEARCH_DESIGN.md) check current metadata, membership, cursor binding and revocation. Live storage, index, outbox and deployment evidence remain v0.113.0–v0.118.0 work |
 | PostgreSQL/Valkey test controls | Implemented harness | Runtime DB role, cache ACL/prefix/TTL/memory, loopback ports |
 | Release metadata readiness | Released v0.10.0 | Scoped identities, target observations, single-parent lineage, Git tree binding and per-inventory SHA-256; maintainer review required. [Contract](RELEASE_EVIDENCE.md) |
 | Workflow reference admission | Released v0.3.0; maintainer pentest PASS | Bounded structural YAML for both suffixes, remote commits, container digests and reviewed recursive local references; [policy and limits](WORKFLOW_POLICY.md) |

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0 — development checkpoint
+
+Look up installed operations in Help or with `--find`. Both hosted search profiles now share bounded metadata and access checks in contract tests. [Notes](release-notes/v0.20.0.md).
+
 ## 0.19.0 — development checkpoint
 
 Qualified one credential promotion with scoped renewal, verified recovery, conditional writes and restart checks. Fixed the CodeQL finding in release-report validation. [Notes](release-notes/v0.19.0.md).

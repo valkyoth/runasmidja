@@ -12,6 +12,7 @@ from process_limits import run_bounded
 from strict_json import parse_json
 
 EXAMPLES = ROOT / 'docs/api/examples-v1.json'
+SEARCH = ROOT / 'docs/api/search-v1.json'
 MAX = 2**64 - 1
 
 
@@ -55,8 +56,39 @@ def expected(data):
     return '\n'.join(commands), rows
 
 
+def search_rows(data):
+    """Match the closed public search examples, including exact JSON types."""
+    if set(data) != {'first', 'more', 'page', 'profiles', 'local'}:
+        raise ValueError('Bad search fixtures')
+    first, more, page, local = (data[key] for key in ('first', 'more', 'page', 'local'))
+    if (set(first) != {'schema', 'query', 'limit'} or set(more) != set(first) | {'cursor'}
+            or set(page) != {'schema', 'hits', 'next'}
+            or set(local) != {'operation', 'revision', 'query'}
+            or type(local['revision']) is not int or local['revision'] != 1
+            or not all(isinstance(s, str) for s in (first['query'], more['query'], more['cursor'],
+                                                    page['next'], local['operation'], local['query']))
+            or not isinstance(data['profiles'], list) or len(data['profiles']) != 2
+            or any(type(r['schema']) is not int or r['schema'] != 1 for r in (first, more, page))
+            or any(type(r['limit']) is not int or r['limit'] != 1 for r in (first, more))
+            or first['query'] != more['query'] or more['cursor'] != page['next']
+            or not re.fullmatch('[a-zA-Z0-9_-]{32}', page['next'])
+            or page['hits'] != [{'id': str(2**53 + 1), 'kind': 'recipe',
+                                 'revision': str(MAX), 'title': 'Demo title'}]):
+        raise ValueError('Unexpected search inventory')
+    rows = [f"{local['query']} {local['operation']} {local['revision']} "
+            f"{more['query']} {more['limit']} {more['cursor']}"]
+    for profile in data['profiles']:
+        if (set(profile) != {'ranking', 'freshness', 'syntax', 'typoTolerance'}
+                or profile['typoTolerance'] is not False
+                or not all(isinstance(profile[k], str) for k in ('ranking', 'freshness', 'syntax'))):
+            raise ValueError('Unexpected search capabilities')
+        rows.append(f"{profile['ranking']} {profile['freshness']} {profile['syntax']} false")
+    return rows
+
+
 def exercise():
     payload, rows = expected(parse_json(EXAMPLES.read_bytes()))
+    rows[1:1] = search_rows(parse_json(SEARCH.read_bytes()))
     env = compiler_environment()
     for name in ('RUSTFLAGS', 'CARGO_ENCODED_RUSTFLAGS', 'RUSTC_WRAPPER', 'RUSTC_WORKSPACE_WRAPPER'):
         env.pop(name, None)

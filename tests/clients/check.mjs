@@ -25,4 +25,14 @@ for (const value of [0, 9007199254740993n, 123.5, true, null, "", "-1", "00", "1
 }
 assert.ok(examples.artifacts.some(x => decimal(x.offset) === 9007199254740993n));
 assert.ok(examples.artifacts.some(x => decimal(x.offset) === 0xffffffffffffffffn));
-console.log("JavaScript preserved all v1 byte ranges without Number conversion");
+const search = JSON.parse(readFileSync("docs/api/search-v1.json", "utf8"));
+assert.deepEqual(search.local, {query: "base16", operation: "hex.decode", revision: 1});
+assert.deepEqual(search.first, {schema: 1, query: "demo", limit: 1});
+assert.deepEqual(search.more, {...search.first, cursor: search.page.next});
+assert.match(search.more.cursor, /^[A-Za-z0-9_-]{32}$/);
+assert.equal(search.page.hits.length, search.first.limit);
+const hit = search.page.hits[0];
+assert.deepEqual(Object.keys(hit).sort(), ["id", "kind", "revision", "title"]);
+assert.equal(decimal(hit.id), 9007199254740993n);
+assert.equal(decimal(hit.revision), 0xffffffffffffffffn);
+console.log("JavaScript preserved v1 byte ranges, search IDs and revisions without Number conversion");

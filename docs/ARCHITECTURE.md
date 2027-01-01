@@ -122,11 +122,13 @@ Cache identity includes semantic/provider/data revisions and canonical framing;
 it is partition-independent and workspace scoped. Permission checks use
 current authority. Cold cache/outage/eviction cannot lose authoritative data.
 
-Operation and browser-local recipe search stay local. Early SearchService
-contracts own saved-server-metadata queries; implement both repository and
-optional Meilisearch adapters with hosted persistence/authorization. A std-only
-feature and runtime selector preserve the same UI/API/domain schema with the
-service enabled or disabled. Measurements guide deployment and limits.
+The local worker and CLI search installed operation descriptors without
+network access. Browser-local recipe search must also stay local. At
+v0.20.0 the portable SearchService defines saved-metadata requests and
+pages. The std-only selector checks the configured profile against the
+authority snapshot. Repository and optional Meilisearch fixtures exercise
+the same contract. Both live adapters will follow hosted persistence and
+authorization. Measurements guide deployment and limits.
 
 Project only approved nonsensitive metadata; inputs, outputs, operation arguments
 and secrets never enter an index. Transactional revisioned outbox/replay makes

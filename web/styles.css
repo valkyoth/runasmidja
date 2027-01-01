@@ -122,6 +122,22 @@ dialog { width: min(480px, 92%); border: 1px solid #455367; background: #122234;
 dialog::backdrop { background: #060c16d4; }
 dialog p { color: #c4d2e3; margin-top: 18px; line-height: 1.65; }
 dialog h2, #close { color: var(--gold); }
+.catalogue { margin-top: 16px; padding: 18px 0; border-block: 1px solid #35485d; }
+.catalogue label { font-weight: 600; font-size: .95rem; }
+.catalogue .row { gap: 10px; margin: 8px 0; }
+#term { min-width: 0; flex: 1; background: #0a1421; color: var(--text); font: inherit; border: 1px solid #455b75; border-radius: 7px; padding: 8px 11px; }
+#term::placeholder { color: var(--muted); }
+#term[aria-invalid] { border-color: #ef998c; }
+#find { background: #2a4057; color: var(--text); min-height: 42px; }
+#find:hover { background: #395773; }
+#match { margin: 0; font-size: .86rem; line-height: 1.5; color: var(--muted); }
+#match.hit { color: var(--mint); }
+#match.invalid { color: #ffb6a7; }
+@media (max-width: 400px) {
+  dialog { padding: 16px; }
+  dialog p { line-height: 1.5; margin-top: 14px; }
+  #find svg { display: none; }
+}
 @media (max-width: 960px) {
   .wrap { width: 93%; }
   .bench { gap: 15px; }

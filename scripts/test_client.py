@@ -1,11 +1,32 @@
 """Independent clients and semantic version-one fixture validation."""
 import unittest
-from check_client import EXAMPLES, expected, decimal, exercise, parse_json
+from check_client import EXAMPLES, SEARCH, expected, decimal, exercise, parse_json, search_rows
 
 
 class ClientTests(unittest.TestCase):
     def test_external_client_has_only_the_facade(self):
         exercise()
+
+    def test_search_examples_exclude_raw_and_unauthorized_fields(self):
+        for change in ('schema', 'limit', 'cursor', 'handle', 'payload', 'count',
+                       'authority', 'provider', 'typo', 'unsafe_id', 'null', 'types', 'missing'):
+            data = parse_json(SEARCH.read_bytes())
+            match change:
+                case 'schema': data['page']['schema'] = True
+                case 'limit': data['more']['limit'] = 1.0
+                case 'cursor': data['more']['cursor'] = 'Z' * 32
+                case 'handle': data['page']['next'] = data['more']['cursor'] = '/' * 32
+                case 'payload': data['page']['hits'][0]['snippet'] = 'hidden'
+                case 'count': data['page']['total'] = 99
+                case 'authority': data['first']['principal'] = 'forged'
+                case 'provider': data['profiles'][0]['url'] = 'private'
+                case 'typo': data['profiles'][1]['typoTolerance'] = 0
+                case 'unsafe_id': data['page']['hits'][0]['id'] = 2**53 + 1
+                case 'null': data['page']['next'] = data['more']['cursor'] = None
+                case 'types': data['profiles'][0]['syntax'] = True
+                case 'missing': data['profiles'].pop()
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                search_rows(data)
 
     def test_controls_preserve_types_and_duplicate_rejection(self):
         for value in (True, 1, 0, None, 2.3, '1.0', '00', '1\n', ' 1', '1e3',

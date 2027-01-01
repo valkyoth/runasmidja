@@ -4,7 +4,12 @@ use std::io::{self, Write};
 use std::process::{Command, Output, Stdio};
 
 fn invoke(data: &[u8]) -> io::Result<Output> {
+    command(data, &[])
+}
+
+fn command(data: &[u8], args: &[&str]) -> io::Result<Output> {
     let mut child = Command::new(env!("CARGO_BIN_EXE_runasmidja-cli"))
+        .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -60,6 +65,48 @@ fn malformed_or_unbounded_never_echoes_input() -> io::Result<()> {
         .output()?;
     assert!(!actual.status.success());
     assert!(actual.stdout.is_empty());
-    assert_eq!(actual.stderr, b"Use stdin only, without arguments.\n");
+    assert_eq!(
+        actual.stderr,
+        b"Only --find is supported. Supply data on stdin.\n"
+    );
+    Ok(())
+}
+
+#[test]
+fn offline_lookup_cannot_execute_input_or_expose_a_rejected_query() -> io::Result<()> {
+    for term in ["HEX", "base16", "Bytes", "hex.de"] {
+        let actual = command(term.as_bytes(), &["--find"])?;
+        assert!(actual.status.success());
+        assert_eq!(actual.stdout, b"hex.decode\t1\n");
+        assert!(actual.stderr.is_empty());
+    }
+    for term in ["48656c6c6f", "base64", ".*", &"ø".repeat(64)] {
+        let actual = command(term.as_bytes(), &["--find"])?;
+        assert!(actual.status.success());
+        assert!(actual.stdout.is_empty() && actual.stderr.is_empty());
+    }
+    for term in [
+        b"".as_slice(),
+        b" ",
+        b"\xff",
+        b"secret\n",
+        &[b'x'; 129],
+        "ø".repeat(65).as_bytes(),
+    ] {
+        let actual = command(term, &["--find"])?;
+        assert!(!actual.status.success());
+        assert!(actual.stdout.is_empty());
+        assert_eq!(
+            actual.stderr,
+            b"Use a nonblank search term of up to 128 UTF-8 bytes without controls.\n"
+        );
+    }
+    let rejected = command(b"", &["--find", "secret"])?;
+    assert!(!rejected.status.success());
+    assert!(rejected.stdout.is_empty());
+    assert_eq!(
+        rejected.stderr,
+        b"Only --find is supported. Supply data on stdin.\n"
+    );
     Ok(())
 }

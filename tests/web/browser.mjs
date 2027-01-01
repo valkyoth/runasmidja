@@ -9,8 +9,8 @@ const errors = [];
 const traffic = [];
 const headers = new Map();
 
-function native(value) {
-    const child = spawnSync(binary, [], {input: value, timeout: 5000, maxBuffer: 65536});
+function native(value, args = []) {
+    const child = spawnSync(binary, args, {input: value, timeout: 5000, maxBuffer: 65536});
     assert.ifError(child.error);
     return child;
 }
@@ -133,6 +133,9 @@ try {
     context.on("request", r => traffic.push([r.method(), r.url()]));
     console.log("Sandboxed browser", browser.version());
     await ordinary(context);
+    await catalogue(context);
+    await catalogueWhileStarting(context);
+    await catalogueFaults(context);
     await faults(context);
     await rejectedRequests(context);
     assert.deepEqual(errors, []);
@@ -144,6 +147,181 @@ try {
     }
 } finally {
     await browser.close();
+}
+
+async function catalogue(context) {
+    const page = await opened(context);
+    const baseline = traffic.length;
+    const history = await page.evaluate(() => window.history.length);
+    await context.setOffline(true);
+    await page.locator("#run").click();
+    await page.locator("#result").waitFor();
+    await page.locator("#help").click();
+    const term = page.getByLabel("Find an installed operation");
+    const find = page.locator("#find");
+    const match = page.locator("#match");
+    for (const value of ["base16", "HeX.DECODE", "bytes", "hex de", "48656c6c6f", "base64",
+        ".*", "<img src='/sample-check'>", "ø".repeat(64), "a".repeat(128), "a".repeat(129),
+        "ø".repeat(65), "\u202ehex", " ", ""]) {
+        const expected = native(value, ["--find"]);
+        await term.fill(value);
+        if (value === "base16") await term.press("Enter");
+        else await find.click();
+        if (expected.status === 0 && expected.stdout.length) {
+            assert.equal(expected.stdout.toString(), "hex.decode\t1\n");
+            await page.locator("#match.hit").waitFor();
+            assert.equal(await match.textContent(), "Hex decoder · hex.decode · revision 1");
+        } else if (expected.status === 0) {
+            await match.getByText("No installed operation matches.", {exact: true}).waitFor();
+        } else {
+            assert.equal(expected.status, 1);
+            await page.locator("#match.invalid").waitFor();
+            assert.equal(await term.getAttribute("aria-invalid"), "true");
+            assert.match(await match.textContent(), /128 UTF-8 bytes/);
+        }
+        assert.equal(await page.locator("#match *").count(), 0);
+        assert.equal(await page.locator("#plain").textContent(), "Hello");
+        assert.equal(await page.locator("#input").inputValue(), "48656c6c6f");
+    }
+    for (const raw of ["base16\n", "a".repeat(129)]) {
+        await term.fill("");
+        const blocked = await term.evaluate((el, text) => {
+            const clipboardData = new DataTransfer();
+            clipboardData.setData("text/plain", text);
+            return !el.dispatchEvent(new ClipboardEvent("paste", {cancelable: true, clipboardData}));
+        }, raw);
+        assert.ok(blocked);
+        assert.equal(await term.inputValue(), "");
+        await page.locator("#match.invalid").waitFor();
+    }
+    await term.evaluate(el => { el.value = "hex\ud800"; });
+    await find.click();
+    await page.locator("#match.invalid").waitFor();
+    for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({width, height: 800});
+        assert.ok(await page.locator("#guide").evaluate(el => el.scrollWidth <= el.clientWidth));
+    }
+    await term.fill("base16");
+    await term.press("Control+Enter");
+    await page.locator("#match.hit").waitFor();
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.getElementById("term").value === "");
+    assert.equal(await page.locator("#plain").textContent(), "Hello");
+    assert.equal(await page.evaluate(() => window.history.length), history);
+    assert.ok(await page.evaluate(async () => !localStorage.length && !sessionStorage.length &&
+        !document.cookie && !(await indexedDB.databases()).length && !(await caches.keys()).length));
+    assert.deepEqual(traffic.slice(baseline), []);
+    assert.equal(page.url(), origin);
+    await context.setOffline(false);
+    await page.close();
+    console.log("Offline catalogue, CLI/Wasm parity, keyboard, bounds, no execution, storage or requests passed");
+}
+
+async function catalogueWhileStarting(context) {
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    page.on("pageerror", e => errors.push(e.name));
+    let resume;
+    const pending = new Promise(resolve => { resume = resolve; });
+    await page.route("**/worker.mjs", async route => {
+        await pending;
+        await route.continue();
+    });
+    try {
+        await page.goto(origin, {waitUntil: "domcontentloaded"});
+        await page.locator("#help").click();
+        assert.ok(await page.locator("#find").isDisabled());
+        assert.doesNotMatch(await page.locator("#match").textContent(), /restart/);
+        resume();
+        await page.locator("#find:enabled").waitFor();
+        await page.locator("#term").fill("hex");
+        await page.locator("#find").click();
+        await page.locator("#match.hit").waitFor();
+        assert.ok(await page.locator("#result").isHidden());
+    } finally {
+        resume();
+        await page.close();
+    }
+}
+
+async function catalogueFaults(context) {
+    const page = await opened(context);
+    const worker = page.workers()[0];
+    const find = page.locator("#find");
+    const term = page.locator("#term");
+    const match = page.locator("#match");
+    for (const action of ["edit", "close"]) {
+        await page.locator("#help").click();
+        const hint = await match.textContent();
+        await term.fill("base16");
+        await worker.evaluate(() => {
+            const handle = self.onmessage;
+            self.onmessage = event => {
+                self.onmessage = handle;
+                self.releaseLookup = () => handle(event);
+            };
+        });
+        await find.click();
+        assert.ok(await find.isDisabled());
+        if (action === "edit") await term.fill("base64");
+        else await page.locator("#close").click();
+        await worker.evaluate(async () => {
+            for (let i = 0; i < 50 && !self.releaseLookup; i++) {
+                await new Promise(resolve => setTimeout(resolve, 5));
+            }
+            self.releaseLookup();
+            delete self.releaseLookup;
+        });
+        await page.waitForFunction(() => !document.getElementById("find").disabled);
+        assert.equal(await match.textContent(), hint);
+        if (action === "edit") await page.locator("#close").click();
+        assert.ok(await page.locator("#result").isHidden());
+    }
+    await page.close();
+
+    for (const fault of ["generation", "decode", "oversize", "replay", "invalid-bytes"]) {
+        const active = await opened(context);
+        await active.locator("#help").click();
+        await active.locator("#term").fill("hex");
+        if (fault === "generation" || fault === "decode") {
+            await active.workers()[0].evaluate(which => {
+                self.onmessage = ({data}) => {
+                    const {v, run, generation} = data;
+                    if (which === "decode") self.postMessage({v, run, generation, type: "problem",
+                        reason: "invalid", length: 3, offset: 0});
+                    else self.postMessage({v, run, generation: generation - 1, type: "catalogue",
+                        operation: "hex.decode", revision: 1});
+                };
+            }, fault);
+        } else {
+            if (fault === "replay") {
+                await active.locator("#find").click();
+                await active.locator("#match.hit").waitFor();
+            }
+            await active.evaluate(which => {
+                const send = Worker.prototype.postMessage;
+                Worker.prototype.postMessage = function(frame, transfer) {
+                    if (which === "replay") frame.run = 1;
+                    else {
+                        frame.length = which === "oversize" ? 129 : 3;
+                        frame.bytes = new Uint8Array(frame.length).fill(255).buffer;
+                        transfer = [frame.bytes];
+                    }
+                    return send.call(this, frame, transfer);
+                };
+            }, fault);
+        }
+        await active.locator("#find").click();
+        if (fault === "invalid-bytes") {
+            await active.locator("#match.invalid").waitFor();
+        } else {
+            await active.locator("#match").getByText(/restart the decoder/).waitFor();
+        }
+        assert.ok(await active.locator("#result").isHidden());
+        assert.equal(await active.locator("#hex").textContent(), "");
+        await active.close();
+    }
+    console.log("Catalogue edits, closing, stale and cross-command results, replay and corrupt queries passed");
 }
 
 async function faults(context) {

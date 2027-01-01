@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prove the local worker and native decoder with a real sandboxed browser."""
+"""Prove offline lookup and decoding in the native tool and a sandboxed browser."""
 import argparse
 import os
 import shutil
@@ -21,9 +21,10 @@ def install():
                     'ci', '--ignore-scripts', '--no-audit', '--no-fund'], check=True, timeout=120)
 
 
-def check_stalled_pipe(binary):
+def check_stalled_pipe(binary, *args):
+    diagnostic = b'Lookup' if args else b'Decoder'
     started = time.monotonic()
-    with subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    with subprocess.Popen([binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE) as child:
         try:
             status = child.wait(timeout=6)
@@ -32,7 +33,7 @@ def check_stalled_pipe(binary):
                 child.kill()
                 child.wait()
         if (status != 1 or time.monotonic() - started < 1.9 or child.stdout.read() or
-                child.stderr.read() != b'Decoder stopped or exceeded two seconds.\n'):
+                child.stderr.read() != diagnostic + b' stopped or exceeded two seconds.\n'):
             raise RuntimeError('Invalid native supervision')
 
 
@@ -55,6 +56,7 @@ def main():
                     '-p', 'runasmidja-cli'], check=True, timeout=120)
     binary = ROOT / 'target/release/runasmidja-cli'
     check_stalled_pipe(binary)
+    check_stalled_pipe(binary, '--find')
     resources = assets()
     print('Local assets (bytes)', {key: len(value[1]) for key, value in resources.items()}, flush=True)
     with LocalServer(resources) as server:

@@ -1,5 +1,5 @@
-// Local application client for hex.decode revision 1. No DOM or HTTP fallback.
-import {DEADLINE, LIMIT, next, ready, terminal} from "./protocol.mjs";
+// Local application client for search and hex.decode. No DOM or HTTP fallback.
+import {DEADLINE, LIMIT, QUERY_LIMIT, next, ready, terminal} from "./protocol.mjs";
 
 const workerPath = "/worker.mjs";
 let policy;
@@ -30,6 +30,7 @@ export class LocalEngineClient {
     get active() { return !!this.#worker; }
     get available() { return this.#ready; }
     get running() { return !!this.#job; }
+    get searching() { return this.#job?.type === "find"; }
 
     start() {
         if (this.active) return;
@@ -58,6 +59,15 @@ export class LocalEngineClient {
 
     // Ownership of the exact source buffer moves to the worker on success.
     decodeHex(bytes, generation) {
+        return this.#submit("decode", bytes, generation);
+    }
+
+    findOperation(bytes, generation) {
+        if (!(bytes instanceof ArrayBuffer) || !bytes.byteLength || bytes.byteLength > QUERY_LIMIT) return false;
+        return this.#submit("find", bytes, generation);
+    }
+
+    #submit(type, bytes, generation) {
         if (!this.#ready || this.#job || !Number.isSafeInteger(generation) ||
             generation < 1 || generation > 0xffffffff || generation < this.#lastGeneration ||
             !(bytes instanceof ArrayBuffer) || bytes.detached || bytes.resizable || bytes.byteLength > LIMIT) {
@@ -72,13 +82,13 @@ export class LocalEngineClient {
         this.#lastGeneration = generation;
         const run = this.#runId;
         const length = bytes.byteLength;
-        const current = {run, generation, length, deadline: performance.now() + DEADLINE};
+        const current = {type, run, generation, length, deadline: performance.now() + DEADLINE};
         this.#job = current;
         this.#timer = setTimeout(() => {
             if (current === this.#job) this.#fail("timeout");
         }, DEADLINE);
         try {
-            this.#worker.postMessage({v: 1, type: "decode", run, generation, length, bytes}, [bytes]);
+            this.#worker.postMessage({v: 1, type, run, generation, length, bytes}, [bytes]);
             return true;
         } catch {
             this.#fail("stopped");

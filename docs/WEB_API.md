@@ -29,6 +29,12 @@ and [complete fixture values](api/examples-v1.json). Run
 compare its behavior with the JSON examples. This command makes no HTTP
 requests. The first HTTP transport and OpenAPI document remain v0.29.0 work.
 
+At v0.20.0 both clients can search installed operations offline. The
+[saved-metadata contract](api/README.md#search) has [independent examples](api/search-v1.json).
+It accepts the same bounded query for either deployment. Authority comes
+from a verified session and current object permissions. The hosted
+transport and provider adapters remain planned.
+
 ## Design rules
 
 1. **Start with a use case.** Define the command, typed inputs, required
@@ -71,6 +77,7 @@ requests. The first HTTP transport and OpenAPI document remain v0.29.0 work.
 | Owner | Required evidence |
 | --- | --- |
 | v0.16.0 | Portable commands, versioned envelopes, positive and negative serialized fixtures, independent client |
+| v0.20.0 | Offline lookup, portable metadata requests, authority checks and both backend contract fixtures |
 | v0.23.0–v0.28.0 | One operation catalogue, validation and local worker client. Page has no provider dependencies |
 | v0.29.0 | First loopback OpenAPI subset and an executable HTTP example. Local/HTTP parity. No public remote route |
 | v0.41.0 | Fresh clone rehearses the API guide and website on synthetic data without a database |

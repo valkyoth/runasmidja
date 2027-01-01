@@ -5,9 +5,11 @@
 #![forbid(unsafe_code)]
 
 use runasmidja::api::{Code, Problem};
+use runasmidja::application::search::find_local;
 use runasmidja::application::{EngineClient, LocalApproval, LocalEngine, hex_request};
 use runasmidja::core::seed;
 use runasmidja::engine::HEX_CAPACITY;
+use runasmidja::ports::search::{Query, TEXT_BYTES};
 use std::cell::RefCell;
 
 #[cfg(test)]
@@ -16,6 +18,7 @@ mod tests;
 const REJECTED: u32 = u32::MAX;
 const INVALID: u32 = 0x10000;
 const MISSING: u32 = 0x20000;
+const INVALID_QUERY: u32 = 0x30000;
 
 struct Message {
     input: [u8; seed::INPUT],
@@ -50,7 +53,7 @@ impl Message {
         Some(0)
     }
 
-    fn finish(&mut self, length: u32, run: u32, generation: u32) -> Option<u32> {
+    fn seal(&mut self, length: u32) -> Option<()> {
         if self.closed {
             return None;
         }
@@ -58,6 +61,33 @@ impl Message {
         if self.filled != usize::try_from(length).ok()? {
             return None;
         }
+        Some(())
+    }
+
+    fn find(&mut self, length: u32, run: u32, generation: u32) -> Option<u32> {
+        self.seal(length)?;
+        if run == 0 || generation == 0 || self.filled > TEXT_BYTES {
+            return None;
+        }
+        let query = core::str::from_utf8(self.input.get(..self.filled)?)
+            .ok()
+            .and_then(|s| Query::parse(s).ok());
+        let Some(query) = query else {
+            return Some(INVALID_QUERY);
+        };
+        match find_local(&query).ok()? {
+            Some(recipe)
+                if recipe.operation.as_str() == "hex.decode" && recipe.revision.get() == 1 =>
+            {
+                Some(1)
+            }
+            None => Some(0),
+            _ => None,
+        }
+    }
+
+    fn finish(&mut self, length: u32, run: u32, generation: u32) -> Option<u32> {
+        self.seal(length)?;
         let request = hex_request(run, generation).ok()?;
         let grant = LocalApproval::approve(request, self.input.get(..self.filled)?);
         match LocalEngine.run(request, Some(grant), &mut self.output) {
@@ -102,6 +132,14 @@ pub extern "C" fn seed_push(index: u32, byte: u32) -> u32 {
 pub extern "C" fn seed_finish(length: u32, run: u32, generation: u32) -> u32 {
     MESSAGE
         .with(|state| state.try_borrow_mut().ok()?.finish(length, run, generation))
+        .unwrap_or(REJECTED)
+}
+
+/// Close without decoding. Return match (1), miss (0), invalid text (0x30000)
+/// or a rejected frame (u32::MAX). Never publish input or result bytes.
+pub extern "C" fn seed_find(length: u32, run: u32, generation: u32) -> u32 {
+    MESSAGE
+        .with(|state| state.try_borrow_mut().ok()?.find(length, run, generation))
         .unwrap_or(REJECTED)
 }
 

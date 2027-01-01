@@ -2,6 +2,9 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+/// Offline operation lookup and access checks for saved metadata.
+pub mod search;
+
 use runasmidja_api_model::{
     Code, Generation, OperationId, Problem, Receipt, Recipe, Request, Revision, RunId, SCHEMA,
 };

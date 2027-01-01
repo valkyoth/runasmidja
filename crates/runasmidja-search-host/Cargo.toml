@@ -1,0 +1,19 @@
+[package]
+name = "runasmidja-search-host"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Hosted search profile selection and contract fixtures"
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+meilisearch-contract = []
+
+[dependencies]
+runasmidja-ports = { path = "../runasmidja-ports", version = "=0.20.0", default-features = false }
+runasmidja-application = { path = "../runasmidja-application", version = "=0.20.0", default-features = false }

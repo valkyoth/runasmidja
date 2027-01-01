@@ -56,6 +56,37 @@ fn exact_bounds_and_mapped_errors() {
 }
 
 #[test]
+fn lookup_is_single_use_and_never_opens_the_decode_path() {
+    for (input, expected) in [
+        (b"HEX".as_slice(), Some(1)),
+        (b"base16", Some(1)),
+        (b"4142", Some(0)),
+        (b"", Some(INVALID_QUERY)),
+        (b"\xff", Some(INVALID_QUERY)),
+        (b"\x00", Some(INVALID_QUERY)),
+        (&[b'a'; 128], Some(0)),
+        (&[b'a'; 129], None),
+    ] {
+        let mut job = Message::new();
+        for (index, b) in input.iter().enumerate() {
+            assert_eq!(job.push(index as u32, (*b).into()), Some(0));
+        }
+        let length = input.len() as u32;
+        assert_eq!(job.find(length, 1, 1), expected);
+        assert_eq!(job.find(length, 1, 1), None);
+        assert_eq!(job.finish(length, 1, 1), None);
+        assert_eq!(job.push(length, 0), None);
+        assert_eq!(job.read(0), None);
+    }
+    for (len, run, generation) in [(0, 1, 1), (1, 0, 1), (1, 1, 0), (u32::MAX, 1, 1)] {
+        let mut job = Message::new();
+        assert_eq!(job.push(0, 72), Some(0));
+        assert_eq!(job.find(len, run, generation), None);
+        assert_eq!(job.find(1, 1, 1), None);
+    }
+}
+
+#[test]
 fn rejects_zero_request_identifiers_before_executing() {
     for (run, generation) in [(0, 1), (1, 0), (0, 0)] {
         let mut job = Message::new();

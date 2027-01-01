@@ -75,7 +75,9 @@ Extract the following only when real behavior needs ownership:
 | runasmidja-operation | One descriptor, typed ports, arguments, execution class | no_std; optional alloc |
 | runasmidja-recipe | Versioned IR, control regions, validation, migrations | no_std + alloc |
 | runasmidja-engine | Cooperative deterministic scheduler, byte credits, cancellation | no_std + alloc |
-| runasmidja-application | Use cases and EngineClient semantics | portable |
+| runasmidja-application | Use cases, EngineClient semantics and metadata projection | portable |
+| runasmidja-ports | Secret delivery and SearchService | no_std/no alloc |
+| runasmidja-search-host | Hosted profile selection and contract fixtures | std only |
 | runasmidja-api-model | Wire DTOs, lossless offsets, schema negotiation | portable |
 | runasmidja-ops-* | Encoding/text/format/archive/crypto/forensics/media packs | smallest applicable profile |
 | runasmidja-compat-cyberchef | Pinned recipe dialect, import/export and bounded interpreter | portable |
@@ -108,7 +110,8 @@ and actual browser hosts. The [v0.15.0 inventory](reference/catalogue/README.md)
 reconciles v11.5.0 against v11.7.0. v0.16.0 establishes the shared application contract.
 v0.17.0 isolates the hosted SDK. v0.18.0 defines [project secret references](SECRET_REFERENCES.md).
 v0.19.0 exercises [credential rotation](SECRET_ROTATION.md) for a disposable identity.
-Define SearchService independently of browser, database and provider types.
+v0.20.0 adds offline catalogue lookup and a [portable search contract](SEARCH_DESIGN.md).
+The hosted selectors use fixtures until persistence and authorization exist.
 Investigate regex dialects, query languages, YARA, crypto, compression,
 disassembly and OCR in separate feasibility passes before assuming providers.
 Before SDK/provider admission, harden workflow/feature/target gates; before

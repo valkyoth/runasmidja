@@ -1,4 +1,4 @@
-import {LIMIT, encode, next, preview} from "./protocol.mjs";
+import {LIMIT, QUERY_LIMIT, encode, next, preview} from "./protocol.mjs";
 import {LocalEngineClient} from "./client.mjs";
 
 const el = id => document.getElementById(id);
@@ -8,13 +8,23 @@ const example = "48656c6c6f";
 const bytesLabel = n => n.toLocaleString("en-US") + (n === 1 ? " byte" : " bytes");
 let generation = 1;
 let exhausted = false;
+const term = el("term");
+const match = el("match");
+const defaultHint = match.textContent;
+let awaitingMatch = false;
 const client = new LocalEngineClient({
     ready: controls,
     result(data) {
         controls();
-        if (generation === data.generation) show(data);
+        if (generation !== data.generation) return;
+        if (data.type === "catalogue" || data.type === "invalid-query") {
+            if (awaitingMatch && el("guide").open) showMatch(data);
+            return;
+        }
+        show(data);
     },
     failed(reason) {
+        if (el("guide").open) lookupStatus("Close Help and restart the decoder to search again.");
         if (reason === "exhausted") return exhaust();
         controls();
         const errors = {
@@ -45,10 +55,12 @@ function problem(text) {
 }
 
 function controls() {
-    run.disabled = !client.available || exhausted;
-    el("run-label").textContent = client.running ? "Cancel" : "Run";
-    run.classList.toggle("running", client.running);
-    el("output").setAttribute("aria-busy", String(client.running));
+    const decoding = client.running && !client.searching;
+    run.disabled = !client.available || client.searching || exhausted;
+    el("find").disabled = !client.available || client.running || exhausted;
+    el("run-label").textContent = decoding ? "Cancel" : "Run";
+    run.classList.toggle("running", decoding);
+    el("output").setAttribute("aria-busy", String(decoding));
     el("retry").hidden = client.active || exhausted;
 }
 
@@ -96,7 +108,7 @@ function start() {
 }
 
 function edited() {
-    const cancelled = client.running;
+    const cancelled = client.running && !client.searching;
     if (cancelled) stop();
     clearResult();
     try {
@@ -111,7 +123,7 @@ function edited() {
 }
 
 function submit() {
-    if (!client.available || exhausted) return;
+    if (!client.available || client.searching || exhausted) return;
     if (client.running) {
         stop();
         return problem("Cancelled. Restart the decoder when you are ready.");
@@ -131,6 +143,58 @@ function replace(value) {
     input.focus();
 }
 
+function lookupStatus(text, state = "") {
+    awaitingMatch = false;
+    match.className = state;
+    match.textContent = text;
+    if (state === "invalid") term.setAttribute("aria-invalid", "true");
+    else term.removeAttribute("aria-invalid");
+}
+
+function badQuery() {
+    lookupStatus("Enter a nonblank term of up to 128 UTF-8 bytes without controls.", "invalid");
+}
+
+function showMatch(data) {
+    if (data.type === "invalid-query") return badQuery();
+    if (data.operation === null) return lookupStatus("No installed operation matches.");
+    lookupStatus("Hex decoder · " + data.operation + " · revision " + data.revision, "hit");
+}
+
+function find() {
+    if (el("find").disabled || !el("guide").open) return;
+    if (term.value.length > QUERY_LIMIT || !term.value.isWellFormed()) return badQuery();
+    const bytes = encode(term.value);
+    if (!bytes?.byteLength || bytes.byteLength > QUERY_LIMIT) return badQuery();
+    lookupStatus("Searching locally…");
+    awaitingMatch = client.findOperation(bytes, generation);
+    controls();
+}
+
+function clearLookup() {
+    term.value = "";
+    lookupStatus(defaultHint);
+}
+
+el("find").addEventListener("click", find);
+term.addEventListener("input", () => lookupStatus(defaultHint));
+term.addEventListener("drop", event => event.preventDefault());
+term.addEventListener("paste", event => {
+    const raw = event.clipboardData?.getData("text/plain");
+    const space = QUERY_LIMIT - term.value.length + term.selectionEnd - term.selectionStart;
+    if (raw === undefined || raw.length > space || /[\r\n]/.test(raw)) {
+        event.preventDefault();
+        badQuery();
+    }
+});
+term.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.repeat && !event.isComposing) {
+        event.preventDefault();
+        find();
+    }
+});
+el("guide").addEventListener("close", clearLookup);
+
 input.value = example;
 input.addEventListener("input", edited);
 input.addEventListener("drop", event => event.preventDefault());
@@ -147,7 +211,10 @@ run.addEventListener("click", submit);
 el("retry").addEventListener("click", start);
 el("reset").addEventListener("click", () => replace(""));
 el("example").addEventListener("click", () => replace(example));
-el("help").addEventListener("click", () => el("guide").showModal());
+el("help").addEventListener("click", () => {
+    el("guide").showModal();
+    if (!client.active) lookupStatus("Close Help and restart the decoder to search again.");
+});
 el("close").addEventListener("click", () => el("guide").close());
 document.addEventListener("keydown", event => {
     if (event.isComposing || event.repeat || el("guide").open) return;
@@ -158,6 +225,7 @@ document.addEventListener("keydown", event => {
 });
 window.addEventListener("pagehide", () => {
     stop();
+    clearLookup();
     input.value = "";
     clearResult();
 });

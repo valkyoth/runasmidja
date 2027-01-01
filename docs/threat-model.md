@@ -59,8 +59,12 @@ The v0.2 fixture obtains service passwords from OpenBao before consumer startup.
 The preserved legacy fixture still uses locally generated credentials; it is not
 silently migrated. The v0.8 fixture limits plaintext delivery files to service startup on tmpfs. Mandatory project
 secret scope and custody are defined in [secret lifecycle](SECRETS_POLICY.md).
-The [search design](SEARCH_DESIGN.md) requires negative evidence for stale-index
-hits, snippets, counts and facets, including revoked same-tenant permissions.
+The [search contract](SEARCH_DESIGN.md) treats the index as untrusted.
+The v0.20.0 fixtures check current revision, membership, per-object read
+access and affirmative nonsensitive publication. They omit provider totals
+and metadata. A trusted host still supplies the authority snapshot and
+short-lived cursor custody. Query strings may themselves be sensitive.
+Real storage isolation, timing, authentication and revocation remain open.
 
 The [reviewed gap owners](gap-reconciliation-2026-10-03.md) add concrete closures
 for workflow/graph admission bypasses, unsafe fixture reuse/stop assumptions,

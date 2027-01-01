@@ -29,9 +29,9 @@ The local client works without an API connection. Hosted decoding,
 saving, recipes and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.19.0 development checkpoint](release-notes/v0.19.0.md) is untagged.
+The [v0.20.0 development checkpoint](release-notes/v0.20.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.19.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.20.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -69,6 +69,8 @@ python3 scripts/serve_local.py
 Open the printed loopback address in Chrome or Chromium and choose
 **Run**. `48656c6c6f` becomes `Hello`. Remove the last digit and try
 again to see where the pair broke. **Use example** restores the input.
+Open **Help** and search for `base16` to find the installed operation
+without running it or changing the input.
 Stop the server with Ctrl+C. [Browser test instructions](docs/releases/v0.14.0-scope.md#reproduce-w14)
 
 The native decoder needs only the Rust toolchain. It reads strict
@@ -76,6 +78,14 @@ hexadecimal input from stdin and writes raw bytes to stdout.
 
 ```sh
 printf %s 48656c6c6f | cargo run --quiet --locked -p runasmidja-cli
+```
+
+To search the same local catalogue, pass `--find` and supply the term
+on stdin. A match prints the operation ID and revision. No match leaves
+stdout empty.
+
+```sh
+printf %s base16 | cargo run --quiet --locked --offline -p runasmidja-cli -- --find
 ```
 
 For the separate development health probe, run `cargo run --locked -p runasmidja-server -- 18080`.
@@ -207,12 +217,13 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | `runasmidja` | Public no_std facade | Re-exports portable boundaries |
 | `runasmidja-core` | Allocation-free portable domain | Checked identities, budgets and stream progress |
 | `runasmidja-api-model` | Versioned portable messages | Recipes, references and structured problems |
-| `runasmidja-application` | Shared local client | Capabilities, validation, explanation and approved runs |
+| `runasmidja-application` | Shared commands | Validation, explanation, approved runs, local lookup and metadata projection |
 | `runasmidja-kernel` | Allocation-free byte processing | Strict hexadecimal windows |
 | `runasmidja-engine` | Execution and publication | One atomic operation |
 | `runasmidja-browser` | Browser adapter | Dedicated Worker and Wasm |
 | `runasmidja-cli` | Native adapter | Stdin and stdout |
-| `runasmidja-ports` | Application-owned integration contracts | Single-use secret delivery |
+| `runasmidja-ports` | Application-owned integration contracts | Single-use secret delivery and bounded metadata search |
+| `runasmidja-search-host` | Std-only operator settings | Repository and optional ranked search contract fixtures |
 | `runasmidja-html` | HTML/formatting extraction to future Vef | Reserved foundation |
 | `runasmidja-crypto` | Crypto/TLS extraction to future Brynja | Reserved foundation |
 | `runasmidja-server` | Linux process/I/O adapter | Loopback health probe |
@@ -239,12 +250,11 @@ The [original idea](docs/IDEA.md) and [supplied planning bundle](docs/reference/
 are retained as design inputs. Their historical compiler/provider statements
 are not current implementation evidence.
 
-Operation search will work locally over descriptors. Saved-recipe metadata
-search has an early portable SearchService contract and two planned backends:
-repository search and optional Meilisearch. Both will be implemented/tested with
-hosted persistence; operators may enable or disable Meilisearch without changing
-the UI/API or recipe schema. Payloads/secrets are excluded and current database
-permissions govern results. See [search design](docs/SEARCH_DESIGN.md).
+Operation search uses installed descriptors locally. For saved recipes,
+the [portable search contract](docs/api/README.md#search) checks access
+and publication before returning metadata. Tests exercise both repository
+and optional Meilisearch profiles. Real providers and hosted storage
+are [planned](docs/SEARCH_DESIGN.md#hosted-delivery-sequence).
 
 ## License
 

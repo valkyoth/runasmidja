@@ -41,6 +41,32 @@ pub fn local() -> Result<Plan, Problem> {
     Ok(plan)
 }
 
+/// Use search commands through the facade alone. All values are public fixtures.
+pub fn search() -> Result<(Recipe<'static>, runasmidja::ports::search::Request), Code> {
+    use runasmidja::application::search::{find_local, saved_request};
+    use runasmidja::ports::search::Query;
+    let query = Query::parse("base16").map_err(|_| Code::Malformed)?;
+    let installed = find_local(&query)
+        .map_err(|_| Code::Failed)?
+        .ok_or(Code::Operation)?;
+    let fields = [
+        ("schema", Integer(1)),
+        ("query", Text("demo")),
+        ("limit", Integer(1)),
+        ("cursor", Text("0123456789abcdefghijABCDEFGHIJ-_")),
+    ];
+    let first = saved_request(&fields[..3]).map_err(|_| Code::Failed)?;
+    let more = saved_request(&fields).map_err(|_| Code::Failed)?;
+    if first.cursor().is_some()
+        || more.cursor().is_none()
+        || first.query() != more.query()
+        || first.limit() != more.limit()
+    {
+        return Err(Code::Failed);
+    }
+    Ok((installed, more))
+}
+
 /// Preserve large ranges even if the native target cannot address the whole artifact.
 pub fn range<'a>(start: &'a str, length: &'a str) -> Result<ArtifactRef<'a>, Code> {
     let input = [

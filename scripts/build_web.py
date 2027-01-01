@@ -9,7 +9,7 @@ from process_limits import run_bounded
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'web'
-EXPORTS = ('seed_push', 'seed_finish', 'seed_read')
+EXPORTS = ('seed_push', 'seed_finish', 'seed_read', 'seed_find')
 STATIC = {'/': ('index.html', 'text/html'), '/app.mjs': ('app.mjs', 'text/javascript'),
           '/client.mjs': ('client.mjs', 'text/javascript'),
           '/protocol.mjs': ('protocol.mjs', 'text/javascript'),

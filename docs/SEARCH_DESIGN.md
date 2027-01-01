@@ -1,8 +1,89 @@
 # Search Design
 
-Status: required design; neither hosted search backend is implemented yet.
-The [release plan](RELEASE_PLAN.md) assigns early contracts and separate bounded
-passes alongside hosted persistence and workspace authorization.
+v0.20.0 implements offline operation lookup and a portable saved-metadata
+contract. The two hosted profiles run against synthetic fixtures. Live
+search, accounts, browser-local recipe storage and hosting remain planned.
+
+## Try it locally
+
+In [the demo](../README.md#local-quick-start), open **Help**, enter
+`base16` and choose **Find**. The native equivalent is
+
+```sh
+printf %s base16 | cargo run --locked --offline --quiet -p runasmidja-cli -- --find
+```
+
+Both clients search the installed ID `hex.decode`, display name `Hex decoder`
+and keywords `Hexadecimal`, `Base16` and `Bytes`. The only possible hit is
+revision 1 of that operation. The reference inventory also lists unsupported
+operations. Those never appear as installed. A search neither reads the
+decoder input nor runs a recipe. Close Help to clear its search field.
+
+## Current saved-metadata contract
+
+The [v1 examples](api/search-v1.json) show the same request and page shape
+for both profiles. [Message rules](api/README.md#search) specify exact limits.
+`runasmidja-search-host` is a std-only selector. Test either build without
+containers, service keys or any third-party Rust crates.
+
+```sh
+cargo test --locked -p runasmidja-search-host --no-default-features
+cargo test --locked -p runasmidja-search-host --all-features
+```
+
+| Runtime selection | Build | Candidate behavior |
+| --- | --- | --- |
+| `repository` | Always available in the contract host | Current snapshot, ascending object ID |
+| `meilisearch` | Requires `meilisearch-contract` | Provider relevance order, possible lag or missing hits |
+
+The feature installs no SDK or service. Unknown or uncompiled selections
+return `unsupported_search`. A snapshot inconsistent with the selected
+adapter fails. Neither failure initiates a fallback. The portable facade
+has no dependency on the selector.
+
+### How a page is built
+
+1. A trusted host authenticates the principal and chooses the workspace. It
+   checks the selected profile, membership, authority revision and index
+   watermark before sending a query. An adapter must change the watermark on
+   replacement or reorder, including a switch to an equivalent backend.
+2. The adapter returns at most 64 candidate workspace, ID and revision
+   triples. This checkpoint covers one complete window. A larger window
+   fails before object reads. There is no claim of exhaustive search over
+   larger data sets. The real adapter must bound the fetch itself.
+3. [The application](../crates/runasmidja-application/src/search.rs) reads the
+   current record in that scope. It requires the same principal, workspace,
+   ID and revision, object read access, explicit publication approval and
+   nonsensitive classification. It validates the title and repeats the
+   literal match. Deleted, denied, foreign, stale, invalid and duplicate
+   hits are omitted. Only visible hits affect pagination.
+4. An additional authorized hit permits a new handle. The server holds a
+   private bookmark with the exact query, limit, actor, profile, versions,
+   visible ID/revision order and position. Every page checks these again.
+   A changed window or expired handle requires a fresh search. All errors
+   discard the page. A final version and membership check guards publication.
+   The host must store a successful bookmark before returning its handle.
+
+The fixture uses predictable synthetic handles and a single volatile slot.
+It tests the binding only. v0.113.0 must provide a
+bounded, expiring, session-scoped store and unpredictable unique handles from
+a maintained OS randomness source. Do not retain queries in logs, durable
+storage or shared caches. Authority versions must advance on access,
+classification and data changes. Real transaction isolation, timing,
+resource ceilings, secure erasure and revocation races still need evidence.
+
+## Hosted delivery sequence
+
+| Owner | Required evidence |
+| --- | --- |
+| v0.111.0–v0.113.0 | Workspace authority, current PostgreSQL metadata, cursor custody and actual deletion or revocation |
+| v0.114.0 | Atomic projection, bounded outbox and deletion replay |
+| v0.115.0–v0.116.0 | Optional private Meilisearch service, OpenBao credentials and real task completion |
+| v0.117.0–v0.118.0 | Stale-index denial, backend switching, explicit fallback, outage and rebuild |
+| v0.354.0 | Shared collection permissions through the same contract |
+
+See [hosted milestones](releases/phase-e.md) and [collection integration](releases/phase-o.md).
+The following sections describe the intended deployed behavior.
 
 ## Local and hosted search
 
@@ -18,9 +99,9 @@ Measurements guide which backend operators enable and its resource ceilings.
 
 ## Contracts and crates
 
-Place portable requests/results, query/resource bounds, opaque cursors and
-capability descriptions in `runasmidja-ports`; application use cases enforce
-permissions. Keep the contract no_std and use bounded/fallible alloc only in
+Portable requests, responses, query bounds, opaque cursors and capabilities
+live in `runasmidja-ports`. Application use cases enforce permissions.
+Keep the contract no_std and use bounded/fallible alloc only in
 the separately qualified profile that needs it. Implement repository search in
 the database adapters and extract `runasmidja-search-meilisearch` as a std adapter.
 
@@ -35,8 +116,8 @@ reject incompatible cursors on a backend switch and let clients restart paging.
 
 ## Metadata and authorization
 
-Use a reviewed allowlist: approved nonsensitive recipe/collection names,
-descriptions, tags/categories, opaque IDs and revision/tenant identifiers.
+The future allowlist covers approved nonsensitive recipe and collection names,
+descriptions, tags, categories, opaque IDs and revision or tenant identifiers.
 Metadata can itself contain secrets: sensitivity classification and explicit
 publication approval are required before projection. Exclude recipe bodies,
 operation arguments, SecretRef values, inputs, outputs, decoded/decrypted text,
@@ -74,9 +155,10 @@ cursors. Backend selection/switching requires no domain-schema or UI rewrite.
 
 ## Deployment and verification
 
-The enabled profile starts a current reviewed digest-pinned Meilisearch container
+The maintainer reference profile starts a reviewed digest-pinned Meilisearch container
 in rootless Podman, with bounded memory/disk/queue/time, private networking and
-qualified TLS. The disabled profile starts none. The initial master key comes
+qualified TLS. Operators may also configure a compatible external endpoint.
+The disabled profile starts none. The initial master key comes
 from OpenBao before initialization. Service-issued API keys enter OpenBao before
 delivery; provisioning, index writer and query reader are distinct identities.
 The master key stays out of browser/API readers. See [secrets](SECRETS_POLICY.md).
@@ -87,7 +169,7 @@ projection, partial transactions, crash/reordered replay, index lag, lost index,
 key rotation, outage/fallback, backend switching and bounded pagination.
 Cross-tenant and revoked same-tenant fixtures inspect hits, metadata, snippets,
 counts and facets with a deliberately stale index. Mocks cannot qualify these
-service claims. Every pass retains its exact-source pentest exit.
+service claims. Include tested commits in the next maintainer assessment before release.
 
 ## Reviewed upstream basis
 

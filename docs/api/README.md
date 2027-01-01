@@ -36,7 +36,7 @@ exercise the worker separately.
 
 ## Closed envelopes
 
-All fields in each object are required exactly once. Preserve duplicates
+Unless explicitly optional, each field is required exactly once. Preserve duplicates
 until validation. Drop no unknown field silently. Raw JSON limits, parser
 selection, transport errors and HTTP authorization remain adapter work.
 
@@ -54,6 +54,41 @@ exclusive end must fit u64. JavaScript consumers should compare with
 `BigInt` and serialize the original strings. Numbers at the boundary can
 lose precision. See [RFC 8259 section 6](https://www.rfc-editor.org/rfc/rfc8259#section-6).
 Reference parsing confers no rights to read an artifact.
+
+## Search
+
+See [public search examples](search-v1.json). Each example is an independent
+value. The only running client path is local operation lookup. For example,
+`runasmidja::application::search::find_local` takes a checked
+`runasmidja::ports::search::Query` and returns the installed recipe or no
+match. There is no search endpoint. Keep local-only queries in the worker.
+
+For saved metadata, `application::search::saved_request` accepts
+duplicate-preserving fields. Supply the authenticated actor separately to
+`ports::search::SearchService`. A website and external client will use the
+same shape regardless of backend.
+
+| Value | v1 rules |
+| --- | --- |
+| Query | Nonblank 1–128 UTF-8 bytes. Literal substring, ASCII case-insensitive, otherwise exact bytes. No trimming, normalization, wildcards or expressions |
+| First request | `schema` integer 1, `query` string, `limit` integer 1–20. No scope, filters, provider settings or authority fields |
+| Continuation | Repeat the same request with exactly one additional `cursor` string. Copy the previous `next` unchanged. Use exactly 32 ASCII letters, digits, underscores or hyphens |
+| Capabilities | `ranking` and `freshness` are `id` and `current`, or `relevance` and `eventual`. Both use `syntax` = `literal` and `typoTolerance` = false |
+| Page | `schema` integer 1, `hits` array up to the requested limit and optional `next` only for an additional visible match. Omit absent handles |
+| Hit | `id` and `revision` are nonzero canonical decimal u64 strings, `kind` is `recipe` or `collection`, `title` is an approved current name under the same text bounds. Render as text only |
+
+Both terms and titles reject C0/C1 controls, DEL, U+00AD, U+061C,
+U+200B–U+200F, U+2028–U+202E, U+2060–U+206F and U+FEFF. These syntax
+rules cannot classify sensitive information. The trusted owner must review
+the title itself. The [authorization contract](../SEARCH_DESIGN.md) checks
+the current classification before every projection.
+
+Search errors carry a single safe code. Fix `malformed`, `unsupported_schema`,
+`invalid_query` or `invalid_limit` before retrying. On `restart_search`,
+discard the handle and start again. `unsupported_search` indicates an
+unavailable configuration. `search_unavailable` withholds the entire result
+when the provider or current authority cannot be confirmed. Never echo a
+query, token, scope, result total or backend exception in a diagnostic.
 
 ## Approval and capabilities
 

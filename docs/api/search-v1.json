@@ -1,0 +1,16 @@
+{
+  "local": {"query": "base16", "operation": "hex.decode", "revision": 1},
+  "profiles": [
+    {"ranking": "id", "freshness": "current", "syntax": "literal", "typoTolerance": false},
+    {"ranking": "relevance", "freshness": "eventual", "syntax": "literal", "typoTolerance": false}
+  ],
+  "first": {"schema": 1, "query": "demo", "limit": 1},
+  "page": {
+    "schema": 1,
+    "hits": [
+      {"id": "9007199254740993", "kind": "recipe", "revision": "18446744073709551615", "title": "Demo title"}
+    ],
+    "next": "0123456789abcdefghijABCDEFGHIJ-_"
+  },
+  "more": {"schema": 1, "query": "demo", "limit": 1, "cursor": "0123456789abcdefghijABCDEFGHIJ-_"}
+}

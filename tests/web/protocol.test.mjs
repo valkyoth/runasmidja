@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import {LIMIT, accepts, encode, next, preview, ready, terminal} from "../../web/protocol.mjs";
 import {LocalEngineClient} from "../../web/client.mjs";
 
-const job = {run: 1, generation: 2, length: 2};
-const request = {v: 1, type: "decode", ...job, bytes: encode("41")};
+const job = {type: "decode", run: 1, generation: 2, length: 2};
+const request = {v: 1, ...job, bytes: encode("41")};
 const answer = {v: 1, type: "done", run: 1, generation: 2, consumed: 2, length: 1, bytes: encode("A")};
 const bad = [null, 0, -0, -1, 1.5, 2 ** 32, NaN, Infinity, "1", true, undefined, 1n];
 
@@ -47,6 +47,31 @@ test("reject ambiguous, excess or mismatched envelopes", () => {
     assert.ok(!accepts({...request, bytes: new ArrayBuffer(LIMIT + 1), length: LIMIT + 1}, 0, 0));
     for (const fault of [{consumed: 0}, {run: 2}, {generation: 1}, {bytes: new ArrayBuffer(2)}]) {
         assert.ok(!terminal({...answer, ...fault}, job));
+    }
+});
+
+test("lookup accepts only a bounded term and the matching response type", () => {
+    const lookup = {...job, type: "find"};
+    const query = {...request, type: "find"};
+    const result = {v: 1, type: "catalogue", run: 1, generation: 2, operation: "hex.decode", revision: 1};
+    const invalid = {v: 1, type: "invalid-query", run: 1, generation: 2};
+    assert.ok(accepts(query, 0, 1));
+    assert.ok(terminal(result, lookup));
+    assert.ok(terminal(invalid, lookup));
+    assert.ok(terminal({...result, operation: null, revision: null}, lookup));
+    assert.ok(!terminal(result, job));
+    assert.ok(!terminal(invalid, job));
+    assert.ok(!terminal(answer, lookup));
+    assert.ok(!accepts(query, 1, 1));
+    assert.ok(!accepts(query, 0, 3));
+    for (const n of [0, 129, LIMIT]) {
+        assert.ok(!accepts({...query, length: n, bytes: new ArrayBuffer(n)}, 0, 1));
+        assert.ok(!terminal(result, {...lookup, length: n}));
+    }
+    for (const edit of [{revision: "1"}, {revision: 2}, {revision: null}, {operation: null},
+        {operation: "other"}, {snippet: "text"}, {bytes: encode("A")}, {generation: 1}, {run: 2}]) {
+        assert.ok(!terminal({...result, ...edit}, lookup));
+        assert.ok(!terminal({...invalid, ...edit}, lookup));
     }
 });
 

@@ -1,7 +1,7 @@
 //! Native fixture driver. Stdin contains only public synthetic decimal pairs.
 #![forbid(unsafe_code)]
 
-use independent_client::{local, range};
+use independent_client::{local, range, search};
 use runasmidja::api::{Code, Problem, Scalar::Text};
 use std::io::{self, Read};
 
@@ -24,6 +24,26 @@ fn main() -> Result<(), Problem> {
         caps.output_limit,
         caps.deadline_ms
     );
+    let (installed, more) = search()?;
+    let cursor = more.cursor().ok_or(Code::Failed)?;
+    println!(
+        "base16 {} {} {} {} {}",
+        installed.operation.as_str(),
+        installed.revision.get(),
+        more.query().as_str(),
+        more.limit(),
+        std::str::from_utf8(cursor.as_bytes()).map_err(|_| Code::Malformed)?
+    );
+    use runasmidja::ports::search::Capabilities;
+    for profile in [Capabilities::CurrentById, Capabilities::EventualRanked] {
+        println!(
+            "{} {} {} {}",
+            profile.ranking(),
+            profile.freshness(),
+            profile.syntax(),
+            profile.typo_tolerance()
+        );
+    }
     let mut control = String::new();
     io::stdin()
         .take(2049)

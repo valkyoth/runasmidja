@@ -22,8 +22,15 @@ function execute(module, m) {
     for (let i = 0; i < bytes.length; i++) {
         if (push(i, bytes[i]) !== 0) throw new Error("Input");
     }
-    const result = finish(bytes.length, m.run, m.generation);
     const ids = {v: 1, run: m.run, generation: m.generation};
+    if (m.type === "find") {
+        const match = api[names.seed_find](bytes.length, m.run, m.generation);
+        if (match === 0x30000) return self.postMessage({...ids, type: "invalid-query"});
+        if (match !== 0 && match !== 1) throw new Error("Catalogue");
+        return self.postMessage({...ids, type: "catalogue",
+            operation: match ? "hex.decode" : null, revision: match ? 1 : null});
+    }
+    const result = finish(bytes.length, m.run, m.generation);
     if (result >= 0x10000) {
         const offset = result & 0xffff;
         const reason = result >>> 16;
@@ -50,9 +57,9 @@ try {
     const binary = Uint8Array.from(atob(code), c => c.charCodeAt(0));
     if (binary.length > 65536) throw new Error("Module");
     const module = await WebAssembly.compile(binary);
-    const expected = new Set(["memory", names.seed_push, names.seed_finish, names.seed_read]);
+    const expected = new Set(["memory", names.seed_push, names.seed_finish, names.seed_read, names.seed_find]);
     const exported = WebAssembly.Module.exports(module);
-    if (WebAssembly.Module.imports(module).length || exported.length !== 4 ||
+    if (WebAssembly.Module.imports(module).length || exported.length !== 5 ||
         !exported.every(({name, kind}) => expected.has(name) &&
             kind === (name === "memory" ? "memory" : "function"))) throw new Error("Interface");
     self.onmessageerror = fail;

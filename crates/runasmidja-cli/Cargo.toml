@@ -5,11 +5,11 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-description = "Local stdin and stdout hex decoder"
+description = "Local stdin hexadecimal decoder and offline operation search"
 publish = false
 
 [lints]
 workspace = true
 
 [dependencies]
-runasmidja = { path = "../runasmidja", version = "=0.19.0", default-features = false }
+runasmidja = { path = "../runasmidja", version = "=0.20.0", default-features = false }

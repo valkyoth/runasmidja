@@ -56,7 +56,12 @@ failed publication leaves rebuild possible. Normal and PYTHONOPTIMIZE=2 suites
 now have 111 tests. CI checks committed whitespace with `git show --check` and
 fetches the parent needed for that diff.
 
-Search qualification runs the same hosted metadata/authorization contracts
+At v0.20.0, [search checks](releases/v0.20.0-scope.toml) cover offline
+operation lookup on the CLI and in Chrome, a separate portable client and
+the two synthetic provider profiles. Run `python3 scripts/check_browser.py`
+for the actual worker. No live search service is needed to run the common gate.
+
+Future search qualification must run the same hosted metadata and authorization contracts
 against real PostgreSQL and Meilisearch, with the optional feature compiled both
 ways and each runtime selector. Test stale index after tenant/object revocation,
 secret-bearing metadata rejection, hit/snippet/count/facet privacy, asynchronous

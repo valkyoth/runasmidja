@@ -1,5 +1,6 @@
 // Closed v1 envelopes. The only payload is an exact transferred byte buffer.
 export const LIMIT = 32768;
+export const QUERY_LIMIT = 128;
 export const DEADLINE = 2000;
 const MAX = 0xffffffff;
 
@@ -18,9 +19,10 @@ export function next(n) {
 
 export function accepts(m, previousRun, previousGeneration) {
     return fields(m, ["v", "type", "run", "generation", "length", "bytes"]) &&
-        m.type === "decode" && identifier(m.run) && m.run > previousRun &&
+        identifier(m.run) && m.run > previousRun &&
         identifier(m.generation) && m.generation >= previousGeneration &&
-        integer(m.length, 0, LIMIT) && exact(m.bytes, m.length);
+        ((m.type === "decode" && integer(m.length, 0, LIMIT)) ||
+         (m.type === "find" && integer(m.length, 1, QUERY_LIMIT))) && exact(m.bytes, m.length);
 }
 
 export function ready(m) {
@@ -30,6 +32,15 @@ export function ready(m) {
 export function terminal(m, job) {
     if (!m || m.run !== job.run || m.generation !== job.generation ||
         !identifier(m.run) || !identifier(m.generation) || !integer(job.length, 0, LIMIT)) return false;
+    if (job.type === "find") {
+        if (!integer(job.length, 1, QUERY_LIMIT)) return false;
+        if (m.type === "invalid-query") return fields(m, ["v", "type", "run", "generation"]);
+        return m.type === "catalogue" &&
+            fields(m, ["v", "type", "run", "generation", "operation", "revision"]) &&
+            ((m.operation === "hex.decode" && m.revision === 1) ||
+             (m.operation === null && m.revision === null));
+    }
+    if (job.type !== "decode") return false;
     if (m.type === "done") {
         return fields(m, ["v", "type", "run", "generation", "length", "consumed", "bytes"]) &&
             integer(m.consumed, 0, LIMIT) && m.consumed === job.length &&
