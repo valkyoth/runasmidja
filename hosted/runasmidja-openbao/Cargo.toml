@@ -1,0 +1,16 @@
+[package]
+name = "runasmidja-openbao"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Host-only Runasmidja OpenBao adapter and private TLS fixture probe"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+openbao-sdk = { version = "=2.3.1", default-features = false, features = ["rustls-tls", "token"] }
+tokio = { version = "=1.55.1", default-features = false, features = ["rt", "net", "time"] }

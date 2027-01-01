@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 — development checkpoint
+
+Qualified a separately built OpenBao TLS adapter with a real scoped grant and complete hosted lock inventory. [Notes](release-notes/v0.17.0.md).
+
 ## 0.16.0 — development checkpoint
 
 Introduce the portable API model and shared local client. Exercise a separate consumer and lossless wire examples. [Notes](release-notes/v0.16.0.md).

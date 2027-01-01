@@ -1,0 +1,64 @@
+# Hosted adapter graph only. Keep the root workspace free of these exceptions.
+[graph]
+all-features = true
+
+[licenses]
+confidence-threshold = 0.95
+include-dev = true
+include-build = true
+unused-allowed-license = "allow"
+unused-license-exception = "deny"
+
+allow = [
+    "EUPL-1.2",
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-1-Clause",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "NCSA",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+# The SDK transport pulls this CA dataset. The adapter supplies a private root only.
+[[licenses.exceptions]]
+name = "webpki-root-certs"
+version = "=1.0.12"
+allow = ["CDLA-Permissive-2.0"]
+
+[licenses.private]
+ignore = false
+
+[bans]
+multiple-versions = "deny"
+wildcards = "deny"
+highlight = "all"
+skip = [
+    { name = "syn", version = "=2.0.119", reason = "jni-sys-macros uses the earlier procedural macro API." },
+    { name = "windows-link", version = "=0.2.1", reason = "windows-sys 0.61.2 still requires this ABI." },
+    { name = "windows-link", version = "=0.100.0", reason = "Android jni uses its own target-specific ABI." },
+    { name = "windows-sys", version = "=0.61.2", reason = "Windows transport still uses this ABI alongside the SDK." },
+]
+
+[advisories]
+db-path = ".cargo-deny-advisory-dbs"
+yanked = "deny"
+# cargo-deny advisory class scopes use all/workspace/transitive/none.
+# "all" fails the check for every matching advisory in the dependency graph.
+unmaintained = "all"
+unsound = "all"
+unused-ignored-advisory = "deny"
+ignore = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+required-git-spec = "rev"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

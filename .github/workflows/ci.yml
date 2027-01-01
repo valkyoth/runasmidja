@@ -22,7 +22,10 @@ jobs:
       - run: rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
       - run: scripts/checks.sh
       - run: python3 scripts/smoke_probe.py
+      - run: cargo fetch --locked --manifest-path hosted/Cargo.toml
+      - run: scripts/check_hosted.sh --ci
       - run: scripts/install_ci_tools.sh
       - run: cargo deny check
       - run: cargo audit --deny warnings
+      - run: scripts/check_hosted_supply.sh
       - run: scripts/generate-sbom.sh

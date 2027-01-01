@@ -1,6 +1,8 @@
 # Rust build output
 /target/
+/hosted/target/
 /fuzz/target/
+/hosted/target/
 /fuzz/artifacts/
 /fuzz/corpus/
 

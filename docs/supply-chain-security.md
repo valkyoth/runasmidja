@@ -87,9 +87,10 @@ admitted behavior. Default portable crates stay dependency-minimal. Planned
 Leptos/Axum/Tokio/Rustls/tokio-postgres choices are outer adapters; their exact
 versions are selected live when implemented, not invented today.
 
-The latest openbao-sdk crate is reserved for its own hosted adapter; this setup
-exercises the real server API for test bootstrap and admits no runtime SDK yet.
-Record SDK-owned HTTP/TLS as a replacement risk. First-party ownership does not
+The [hosted adapter](../hosted/runasmidja-openbao/README.md) uses openbao-sdk
+for the bounded compatibility probe and grant revocation. Bootstrap remains
+separate. SDK-owned HTTP/TLS is a replacement risk. Review the [host graph](CARGO_POLICY.md)
+with each compatible dependency, feature or direct version update. First-party ownership does not
 substitute for provider review. Keep EUPL-1.2 SPDX metadata consistent and include
 redistribution notices for admitted code/models/fonts/tables/corpora.
 

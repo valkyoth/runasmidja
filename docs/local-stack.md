@@ -203,8 +203,11 @@ marker resolves only to the receipt-bound immutable image ID. Product Rust/crate
 GitHub tooling, service images and SDKs are checked weekly; local OS/Podman
 packages follow daily Tumbleweed updates. Freshness also checks the official
 PostgreSQL source checksum and current Wolfi base index; drift requires review,
-not an automatic pin update. The optional Meilisearch fixture and
-OpenBao Rust SDK are not admitted by this pass.
+not an automatic pin update. The optional Meilisearch fixture remains future work.
+The [hosted SDK exercise](../hosted/runasmidja-openbao/README.md) uses a
+fresh server certificate with an IP SAN, server authentication usage and
+`CA:FALSE`. Older fixtures retain their identity and may be incompatible
+with the SDK. No silent certificate replacement.
 
 ## Optional Wolfi health probe (available since v0.2.1)
 

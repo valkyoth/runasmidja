@@ -1,7 +1,6 @@
 # Cargo feature and target admission
 
-The maintainer accepted the v0.4.0 disposable foundation. The six first-party crates have no
-external Rust dependencies. `cargo_policy.py` uses Cargo metadata, not dependency
+The local workspace has no external Rust dependencies. `cargo_policy.py` uses Cargo metadata, not dependency
 counts or Rust comment matching. `docs/cargo-policy.json` explicitly admits each
 package/version/source/path, feature map, full dependency declarations and build
 script presence. Changes require a reviewed policy diff; no auto-admission occurs.
@@ -42,6 +41,40 @@ overrides. The Cargo inventory gate matches the workspace, package versions,
 dependency edges, local license expressions and producing tool against the
 reviewed locks. Generation is offline and stages validated bytes before
 replacing the public file.
+
+## Optional hosted graph
+
+From v0.17.0 the [host workspace](../hosted/Cargo.toml) has its own lock
+and [policy](../hosted/deny.toml). The first adapter admits the exact
+[SDK](https://docs.rs/openbao-sdk/2.3.1/openbao_sdk/) with `token` and
+`rustls-tls` plus Tokio for its single-thread runtime. SDK HTTP, TLS and
+secret-storage providers are confined to the adapter. No dependency edge
+from the local workspace leads here. Run the
+[hosted checks](../hosted/runasmidja-openbao/README.md) for all changes
+to its graph.
+
+The [host inventory](../sbom/hosted.cdx.json) covers the entire lock,
+including build dependencies and inactive targets. The pinned cargo-sbom
+export skips some build edges. `scripts/hosted_cargo.py` instead derives
+a deterministic CycloneDX 1.5 document from locked Cargo metadata and
+checks every edge against Cargo.lock. It includes archive SHA-256,
+license expressions, resolved features, build scripts and proc macros.
+The common gate checks locked identities offline. The separate host gate
+recomputes the full 256-package maximum graph after fetching the locked
+sources. After an intentional review, use `python3 scripts/hosted_cargo.py
+--write` and review the diff. Regeneration is never part of admission.
+
+Native TLS dependencies include AWS-LC and its C/assembly build chain.
+Other external code such as the Tokio runtime and sanitization backend
+uses low-level operations. This is upstream trusted code. The adapter
+forbids first-party unsafe code. Check transitive updates, feature
+unification, licenses, build scripts, native toolchain and advisories
+before accepting an update. One exact CA dataset has a license exception.
+The private adapter does not use public roots. Duplicate-version exclusions
+cover specific Windows ABIs and one procedural macro dependency used by
+JNI. No blanket duplicate or advisory exclusions. The full graph spans
+other targets but only the Linux host adapter is tested. Redistributed
+artifacts will require notices and runtime-specific inventory.
 
 The [fixture review](review-2027-01-01.md) and [scope checker](RELEASE_EVIDENCE.md)
 cover separate concerns. Tests cannot attest a maintainer pentest.

@@ -76,7 +76,9 @@ def files():
             raise RuntimeError('Incomplete vault TLS custody; refusing key replacement')
         run('openssl', 'req', '-x509', '-newkey', 'rsa:3072', '-sha256', '-nodes',
             '-keyout', str(STATE / 'bao.key'), '-out', str(STATE / 'bao.crt'), '-days', '30',
-            '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost,DNS:openbao,IP:127.0.0.1')
+            '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost,DNS:openbao,IP:127.0.0.1',
+            '-addext', 'basicConstraints=critical,CA:FALSE', '-addext', 'keyUsage=critical,digitalSignature',
+            '-addext', 'extendedKeyUsage=serverAuth')
         os.chmod(STATE / 'bao.key', 0o600)
         os.chmod(STATE / 'bao.crt', 0o600)
         for name in ('bao.key', 'bao.crt'):

@@ -29,9 +29,9 @@ The local client works without an API connection. Hosted decoding,
 saving, recipes and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.16.0 development checkpoint](release-notes/v0.16.0.md) is untagged.
+The [v0.17.0 development checkpoint](release-notes/v0.17.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.16.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.17.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -96,7 +96,9 @@ does not run transformations.
 Rust **1.101.0**, edition 2024, EUPL-1.2. Weekly automation checks stable Rust,
 crates, security tools, the pinned tooling-only PyYAML parser, GitHub Actions and
 service upstream releases. Python checks use the private `.local/check-tools`
-environment. The Rust workspace uses only first-party dependencies. See [workflow policy](docs/WORKFLOW_POLICY.md).
+environment. The local workspace uses only first-party dependencies.
+The [hosted adapter](hosted/runasmidja-openbao/README.md) has its own Cargo
+lock and tests. See [workflow policy](docs/WORKFLOW_POLICY.md).
 
 `python3 scripts/check_freshness.py --code-only` compares public release
 metadata without a container toolchain. The full weekly check also queries
@@ -109,6 +111,11 @@ scripts/checks.sh
 ```
 
 ## Optional service tests
+
+The [OpenBao SDK exercise](hosted/runasmidja-openbao/README.md) checks
+a real TLS connection, exact server compatibility and grant revocation.
+Build the optional host code separately with `cargo fetch --locked
+--manifest-path hosted/Cargo.toml` followed by `scripts/check_hosted.sh`.
 
 To exercise only the health probe behind [Fluxheim](deploy/podman/fluxheim/README.md)
 run `python3 scripts/qualify_fluxheim.py` on Linux with rootless Podman.
@@ -205,6 +212,7 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | `runasmidja-html` | HTML/formatting extraction to future Vef | Reserved foundation |
 | `runasmidja-crypto` | Crypto/TLS extraction to future Brynja | Reserved foundation |
 | `runasmidja-server` | Linux process/I/O adapter | Loopback health probe |
+| `runasmidja-openbao` | Separate hosted workspace | Private TLS and grant qualification |
 
 Portable crates are always `no_std`, forbid unsafe code and have no external
 runtime dependencies. Hosted adapters may use reviewed dependencies. The

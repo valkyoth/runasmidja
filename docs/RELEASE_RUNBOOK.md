@@ -116,7 +116,9 @@ Any new exact image requires fresh scans and explicit advisory evidence review.
 
 Push/PR CI runs repository/whitespace checks, Rust formatting/Clippy/tests/docs,
 no_std target checks, Python unit/regression tests, the small native smoke probe,
-and dependency/license/advisory checks with a Cargo SBOM. Its job ceiling is
+and dependency/license/advisory checks with Cargo inventories. The separate
+hosted workspace runs debug code checks and supply checks. Keep release
+profile tests and TLS exercises local. The job ceiling is
 15 minutes, not a runtime promise. Do not add container builds, image scans or
 service/browser/fuzz/performance qualification to the automatic push path.
 The weekly/manual freshness workflow only queries upstream metadata; the manual

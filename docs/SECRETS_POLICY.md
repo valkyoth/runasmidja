@@ -10,6 +10,10 @@ It rejects key logging, duplicate fields, unexpected policies and lifetimes,
 unavailable secret versions and repeated credentials. Check the [service
 runbook](local-stack.md) for maximum lifetimes and recovery limits.
 
+v0.17.0 [admits the SDK](../hosted/runasmidja-openbao/README.md)
+for a private TLS compatibility and token-revocation exercise. It does
+not add a vault dependency to local workbench use.
+
 ## Source and scope
 
 OpenBao is the authoritative source for all project-operated secrets, from first

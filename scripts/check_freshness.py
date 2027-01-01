@@ -128,6 +128,24 @@ def references(tags, compare, *, code_only):
             timeout=30, output_limit=65536).stdout.strip())
 
 
+def hosted(compare, root=ROOT):
+    from hosted_cargo import direct, graph
+    locked, _, _ = graph(root)
+    for name, version in direct(root).items():
+        def latest(name=name):
+            data = parse_json(fetch(f'https://crates.io/api/v1/crates/{name}'))
+            current = crate_version(data)
+            return current, crate_checksum(data, current)
+        compare('Hosted ' + name, (version, locked[name + '@' + version]['checksum']), latest)
+
+    def compatible():
+        # --locked makes Cargo reject compatible transitive drift without rewriting the lock.
+        run_bounded('cargo', 'update', '--locked', '--manifest-path', str(root / 'hosted/Cargo.toml'),
+                    output_limit=1024 * 1024, timeout=180)
+        return True
+    compare('Hosted compatible dependency check', True, compatible)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--code-only', action='store_true',
@@ -170,7 +188,7 @@ def main(argv=None):
         compare(repo + ' tagged commit', commit, lambda repo=repo: tag_commit(fetch, repo, metadata['github_releases'][repo]))
     for repo, version in metadata['github_releases'].items():
         compare(repo, version, lambda repo=repo: release_tag(repo))
-    compare('OpenBao SDK (planned adapter)', metadata['openbao_sdk'], lambda: crate_version(parse_json(fetch('https://crates.io/api/v1/crates/openbao-sdk'))))
+    hosted(compare)
     compare('PostgreSQL 19 release', metadata['postgres'], lambda: postgres_version(fetch('https://www.postgresql.org/ftp/source/').decode()))
     source = parse_json((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
     compare('PostgreSQL source checksum', source['sha256'], lambda: fetch(source['checksum_source']).decode().split()[0])

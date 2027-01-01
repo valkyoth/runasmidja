@@ -77,7 +77,11 @@ def generate(root=ROOT):
                       '--project-directory', str(root), binary=True, output_limit=MAX_PUBLIC_SBOM,
                       timeout=180, env={**os.environ, 'CARGO_NET_OFFLINE': 'true'}).stdout
     verify(parse_json(raw), root)
-    target = root / 'sbom' / NAME
+    publish(root / 'sbom' / NAME, raw)
+
+
+def publish(target, raw):
+    """Atomically publish already validated inventory bytes."""
     with custody_directory(target.parent):
         if target.exists() or target.is_symlink():
             info = target.lstat()

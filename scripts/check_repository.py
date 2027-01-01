@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATED = {Path(name) for name in ('.git', '.local', '.cargo-deny-advisory-dbs', 'target', 'fuzz/target')}
+GENERATED = {Path(name) for name in ('.git', '.local', '.cargo-deny-advisory-dbs', 'target', 'hosted/target', 'fuzz/target')}
 CODE = {'.rs', '.py', '.sh', '.yml', '.yaml', '.toml', '.js', '.mjs', '.cjs', '.ts', '.css', '.html'}
 
 
@@ -59,4 +59,6 @@ if __name__ == "__main__":
     check_cargo_policy(ROOT)
     from cargo_inventory import check as check_inventory
     check_inventory(ROOT)
+    from hosted_cargo import check as check_hosted_inventory
+    check_hosted_inventory(ROOT)
     print("Repository policy: PASS")
