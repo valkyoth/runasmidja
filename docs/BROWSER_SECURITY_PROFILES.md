@@ -1,7 +1,9 @@
 # Browser Security Profiles
 
-Status: reviewed design remediation for the v0.1.0 pentest. Product browser
-profiles and header enforcement are not implemented in this foundation.
+The [v0.14.0 development build](releases/v0.14.0-scope.md) implements
+the loopback HTML and worker policy for one decoder. Chrome evidence applies
+to that build only. Full browser profiles, public deployment and signed
+network-disabled distribution remain future work.
 
 ## Trust boundary
 

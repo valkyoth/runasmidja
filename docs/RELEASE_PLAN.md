@@ -1,6 +1,6 @@
 # Runasmidja Release Plan To 1.0.0
 
-Signed releases run through [v0.10.0](../security/pentest/v0.10.0.md). Development checkpoints run through [v0.13.0](../release-notes/v0.13.0.md). Each is a tested local commit. Maintainer assessment is deferred to a review of the chosen range.
+Signed releases run through [v0.10.0](../security/pentest/v0.10.0.md). Development checkpoints run through [v0.14.0](../release-notes/v0.14.0.md). Each is a tested local commit. Maintainer assessment is deferred to a review of the chosen range.
 
 400 small pre-1.0 passes, starting at 0.1.0 and ending at 0.400.0. Add further minors whenever inventory, provider work or qualification needs a smaller pass. Version 1.0.0 is the first serious production release.
 
@@ -34,6 +34,8 @@ The [browser security profiles](BROWSER_SECURITY_PROFILES.md) define origin-comp
 Run `scripts/checks.sh`, current dependency/license/advisory checks, freshness, applicable browser/reference/service/fuzz/fault suites and artifact SBOM generation. Update threat controls, limitations, parity evidence, CHANGELOG and release notes. Every numbered minor, patch, RC and 1.0 needs its own exact-source pentest, remediation and clean retesting before tagging; passing tests alone do not authorize a PASS report.
 
 The [release runbook](RELEASE_RUNBOOK.md) and [version policy](VERSIONING_POLICY.md) define the handoff. Test each development checkpoint and record it as one commit before moving to the next. At a review break, record the exact range and defer acceptance until the maintainer confirms the pentest. The maintainer pushes; repeat GitHub fixes and affected pentest retests until green. Tag and push the version tag only when explicitly requested; distribution publication needs separate authorization.
+
+The [Web API contract](WEB_API.md) makes the hosted website and independent clients peers. Shared commands start at v0.16.0, the loopback OpenAPI subset at v0.29.0 and public specification expansion at v0.103.0. Local execution uses a disconnected client.
 
 The [search design](SEARCH_DESIGN.md) and [secret lifecycle](SECRETS_POLICY.md) define required trust boundaries. The released [v0.2.0 fixture](releases/v0.2.0-scope.md) issues database/cache passwords in OpenBao; the legacy v0.1 fixture is retained unchanged. Private publishing and deployment require operational qualification.
 

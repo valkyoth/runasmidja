@@ -128,13 +128,14 @@ EARLY = {
          'errata in periodic review.'),
     14: ('Executable seed',
          'Ship a built-in synthetic example and a clear local processing indicator. Test explicit run, reset, '
-         'keyboard use and understandable invalid-input feedback without network or account.'),
+         'keyboard use and understandable invalid-input feedback without network or account. Keep the local client separate from rendering.'),
     15: ('Reference baseline',
          'Reconcile the preserved reference with the monitored upstream tag and commit, including changed '
          'defaults, operations and removals. Record decisions independently of upstream freshness.'),
     16: ('Application contracts',
          'Reserve versioned suite, parameter, purpose, key and policy identifiers without exposing provider '
-         'types. Keep explanation and draft validation separate from execution, publication and capabilities.'),
+         'types. Keep explanation and draft validation separate from execution, publication and capabilities. '
+         'Define the Web API use cases before UI bindings. Record versioned wire examples and run an independent client.'),
     18: ('Application secret references',
          'Bind a reference to algorithm purpose and key version. Never expose raw key material, identifiers '
          'or secret-derived diagnostics to help, analytics, cache or search.'),
@@ -149,7 +150,11 @@ EARLY = {
          'disclosure tests. Disable assistant access to workspace content and imported metadata.'),
     28: ('First browser workbench',
          'Provide a no-account example, clear/reset, visible processing location and plain error recovery. '
-         'Show irreversible changes before execution. Imported content never triggers a run or model request.'),
+         'Show irreversible changes before execution. Imported content never triggers a run or model request. '
+         'Bind the page to the application client. Keep service providers outside the UI.'),
+    29: ('Loopback API host',
+         'Check in the first OpenAPI subset and executable HTTP examples. Match operation IDs, requests, errors '
+         'and results between local and HTTP clients. Expose no undocumented website-only hosted routes.'),
     30: ('Pack manifest and resource contract',
          'Reserve separate signed model/tokenizer manifests and resource budgets. No automatic download or '
          'default inference dependency. Pin the verifier policy independently of the manifest.'),
@@ -158,7 +163,8 @@ EARLY = {
          'Inventory FIPS 205 as a potential separate fallback only after independent qualification.'),
     41: ('Usable vertical alpha',
          'Demonstrate a synthetic input, a successful recipe, an intentionally invalid step and recovery. '
-         'Publish keyboard and screen-reader results, time to first useful output and disclosure checks.'),
+         'Publish keyboard and screen-reader results, time to first useful output and disclosure checks. '
+         'Run the Web API guide from a fresh clone using an independent HTTP client.'),
     86: ('Execution provenance',
          'Version per-step status and safe error identifiers to enable local replay comparisons. Keep '
          'sensitive values, lengths and digests out of shareable explanations.'),
@@ -174,6 +180,9 @@ EARLY = {
     101: ('Offline packaging',
           'Version independent root sets, signer roles, policy epoch and anti-rollback metadata now. Support '
           'more than one required signature per manifest. Do not trust a verifier supplied only by the origin.'),
+    103: ('Public API specification',
+          'Evolve the loopback OpenAPI subset. Require bidirectional route coverage, schema compatibility checks, '
+          'stable operation IDs, safe problem responses and a versioning and migration guide for independent clients.'),
     108: ('Database TLS seam',
           'Record actual negotiated groups and authentication separately. Enforce required profiles at the '
           'connection boundary and reject an unsupported policy before sending credentials.'),
@@ -184,6 +193,8 @@ EARLY = {
           'Inventory seal, wrapping keys, recovery materials, SDK trust, service credentials and signer '
           'capabilities. Document classical dependencies and test revocation and trust migration.'),
     133: ('Server security gate',
+          'The remote website and independent clients use the same Web API. Test their respective session and '
+          'token rules with shared object-level denial and quota cases. '
           'Block each claimed deployment profile until the exact peers, auth, recovery and downgrade '
           'denials pass. A default classical profile must disclose every remaining limitation.'),
     173: ('Crypto provider boundary',
@@ -201,6 +212,8 @@ EARLY = {
     341: ('Provider replacement tests',
           'Test changing providers without changing wire identity. Unsupported required suites must fail '
           'closed before output or private material leaves the owning adapter.'),
+    348: ('HTTP server replacement seam',
+          'Recheck the documented Web API against both adapters using the website and an independent client.'),
     350: ('TLS replacement seam',
           'Require equivalent group enforcement, peer authentication, key updates and resumption policy '
           'from every replacement, including a future Brynja adapter.'),
@@ -213,6 +226,8 @@ EARLY = {
     386: ('Scope freeze',
           'Freeze an explicit support matrix for transport, authentication, archives, signing and optional '
           'help. An unqualified profile remains disabled. No blanket quantum-proof claim.'),
+    392: ('API and authorization assessment',
+          'Audit every public Web API operation and assert that website-only routes cannot bypass the published contract.'),
     393: ('Data and cache assessment',
           'Verify that model prompts, outputs, sensitive traces and recovery material never enter '
           'persistence, analytics, search or caches without an explicitly qualified policy.'),

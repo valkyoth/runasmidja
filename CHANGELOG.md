@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 — development checkpoint
+
+Run the same strict Rust operation from a native command or a browser worker. Document the shared Web API path for hosted clients. [Notes](release-notes/v0.14.0.md).
+
 ## 0.13.0 — development checkpoint
 
 Add checked identities, offsets, live byte reservations and a shared work budget for a single stream. [Notes](release-notes/v0.13.0.md).

@@ -1,0 +1,15 @@
+[package]
+name = "runasmidja-browser"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Single-worker WebAssembly adapter"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+runasmidja = { path = "../runasmidja", version = "=0.14.0", default-features = false }

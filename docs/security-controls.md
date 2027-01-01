@@ -5,7 +5,7 @@ records automated and live checks. v0.10.1 still needs a maintainer pentest.
 
 | Control | Status | Enforcement/evidence |
 | --- | --- | --- |
-| Portable default graph | Implemented | Five always-no_std crates, bare-metal/Wasm checks, no external runtime crates |
+| Portable default graph | Implemented | Seven always-no_std crates, bare-metal/Wasm checks, no external runtime crates |
 | First-party unsafe prohibition | Implemented | Workspace forbid lint plus crate attributes |
 | Code size | Implemented | scripts/check_repository.py, rejection tests, hard 500-line limit |
 | Seed accounting | Implemented | [v0.13.0](releases/v0.13.0-scope.md) shared work, live reservations, explicit EOF, checked progress, native and emulated vectors |
@@ -40,9 +40,10 @@ records automated and live checks. v0.10.1 still needs a maintainer pentest.
 | Evidence integrity | v0.10.1 candidate | Bounded strict JSON, unique scan references, archive locks, Cargo graph comparison and explicit review fields |
 | Cryptographic transition | Planned | [Post-quantum inventory, policies, interoperability and restore](POST_QUANTUM.md) |
 | Recipe guidance | Planned | [Local manual path, isolated optional inference and draft-only proposals](GUIDED_RECIPES.md) |
-| Product security controls | Planned | Browser, API, recipe, worker, provider and recovery milestones |
+| Hex operation | Local development | [Scope](releases/v0.14.0-scope.md) with native/Wasm parity, bounded staging, explicit run, terminal deadline, failure and recovery |
+| Hosted API and general recipes | Planned | [Web API](WEB_API.md), recipe, worker, provider and recovery milestones |
 | Smoke evidence integrity | Implemented; maintainer retest accepted | Optimization-safe checks, actual child's announced ephemeral port, bounded/flushed readiness and pre/post liveness and optimized actual probes |
-| Browser origin-compromise boundary | Design remediation; runtime planned | Separate local/remote origins, independently verified signed offline/network-disabled profile and exact document/worker headers with [versioned owners](BROWSER_SECURITY_PROFILES.md) |
+| Browser origin-compromise boundary | Local seed policy tested in Chrome, full profiles pending | Separate local/remote origins, independently verified signed offline/network-disabled profile and exact document/worker headers with [versioned owners](BROWSER_SECURITY_PROFILES.md) |
 
 A configured workflow is not evidence that GitHub settings or remote CI passed.
 A local service smoke test is not a production security assessment. See

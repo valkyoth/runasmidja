@@ -1,7 +1,143 @@
 {
   "schema": 1,
   "packages": {
-    "runasmidja@0.13.0": {
+    "runasmidja-browser@0.14.0": {
+      "profile": "std",
+      "path": "crates/runasmidja-browser",
+      "source": null,
+      "features": {},
+      "dependencies": [
+        {
+          "name": "runasmidja",
+          "rename": null,
+          "kind": null,
+          "target": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "req": "=0.14.0",
+          "source": null,
+          "path": "crates/runasmidja"
+        }
+      ],
+      "build_script": false
+    },
+    "runasmidja-cli@0.14.0": {
+      "profile": "std",
+      "path": "crates/runasmidja-cli",
+      "source": null,
+      "features": {},
+      "dependencies": [
+        {
+          "name": "runasmidja",
+          "rename": null,
+          "kind": null,
+          "target": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "req": "=0.14.0",
+          "source": null,
+          "path": "crates/runasmidja"
+        }
+      ],
+      "build_script": false
+    },
+    "runasmidja-core@0.14.0": {
+      "profile": "no-alloc",
+      "path": "crates/runasmidja-core",
+      "source": null,
+      "features": {},
+      "dependencies": [],
+      "build_script": false
+    },
+    "runasmidja-crypto@0.14.0": {
+      "profile": "no-alloc",
+      "path": "crates/runasmidja-crypto",
+      "source": null,
+      "features": {},
+      "dependencies": [],
+      "build_script": false
+    },
+    "runasmidja-engine@0.14.0": {
+      "profile": "no-alloc",
+      "path": "crates/runasmidja-engine",
+      "source": null,
+      "features": {},
+      "dependencies": [
+        {
+          "name": "runasmidja-core",
+          "rename": null,
+          "kind": null,
+          "target": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "req": "=0.14.0",
+          "source": null,
+          "path": "crates/runasmidja-core"
+        },
+        {
+          "name": "runasmidja-kernel",
+          "rename": null,
+          "kind": null,
+          "target": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "req": "=0.14.0",
+          "source": null,
+          "path": "crates/runasmidja-kernel"
+        }
+      ],
+      "build_script": false
+    },
+    "runasmidja-html@0.14.0": {
+      "profile": "no-alloc",
+      "path": "crates/runasmidja-html",
+      "source": null,
+      "features": {},
+      "dependencies": [],
+      "build_script": false
+    },
+    "runasmidja-kernel@0.14.0": {
+      "profile": "no-alloc",
+      "path": "crates/runasmidja-kernel",
+      "source": null,
+      "features": {},
+      "dependencies": [
+        {
+          "name": "runasmidja-core",
+          "rename": null,
+          "kind": null,
+          "target": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "req": "=0.14.0",
+          "source": null,
+          "path": "crates/runasmidja-core"
+        }
+      ],
+      "build_script": false
+    },
+    "runasmidja-ports@0.14.0": {
+      "profile": "no-alloc",
+      "path": "crates/runasmidja-ports",
+      "source": null,
+      "features": {},
+      "dependencies": [],
+      "build_script": false
+    },
+    "runasmidja-server@0.14.0": {
+      "profile": "std",
+      "path": "crates/runasmidja-server",
+      "source": null,
+      "features": {},
+      "dependencies": [],
+      "build_script": false
+    },
+    "runasmidja@0.14.0": {
       "profile": "no-alloc",
       "path": "crates/runasmidja",
       "source": null,
@@ -15,7 +151,7 @@
           "optional": false,
           "uses_default_features": false,
           "features": [],
-          "req": "=0.13.0",
+          "req": "=0.14.0",
           "source": null,
           "path": "crates/runasmidja-core"
         },
@@ -27,9 +163,21 @@
           "optional": false,
           "uses_default_features": false,
           "features": [],
-          "req": "=0.13.0",
+          "req": "=0.14.0",
           "source": null,
           "path": "crates/runasmidja-crypto"
+        },
+        {
+          "name": "runasmidja-engine",
+          "rename": null,
+          "kind": null,
+          "target": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "req": "=0.14.0",
+          "source": null,
+          "path": "crates/runasmidja-engine"
         },
         {
           "name": "runasmidja-html",
@@ -39,9 +187,21 @@
           "optional": false,
           "uses_default_features": false,
           "features": [],
-          "req": "=0.13.0",
+          "req": "=0.14.0",
           "source": null,
           "path": "crates/runasmidja-html"
+        },
+        {
+          "name": "runasmidja-kernel",
+          "rename": null,
+          "kind": null,
+          "target": null,
+          "optional": false,
+          "uses_default_features": false,
+          "features": [],
+          "req": "=0.14.0",
+          "source": null,
+          "path": "crates/runasmidja-kernel"
         },
         {
           "name": "runasmidja-ports",
@@ -51,51 +211,11 @@
           "optional": false,
           "uses_default_features": false,
           "features": [],
-          "req": "=0.13.0",
+          "req": "=0.14.0",
           "source": null,
           "path": "crates/runasmidja-ports"
         }
       ],
-      "build_script": false
-    },
-    "runasmidja-core@0.13.0": {
-      "profile": "no-alloc",
-      "path": "crates/runasmidja-core",
-      "source": null,
-      "features": {},
-      "dependencies": [],
-      "build_script": false
-    },
-    "runasmidja-crypto@0.13.0": {
-      "profile": "no-alloc",
-      "path": "crates/runasmidja-crypto",
-      "source": null,
-      "features": {},
-      "dependencies": [],
-      "build_script": false
-    },
-    "runasmidja-html@0.13.0": {
-      "profile": "no-alloc",
-      "path": "crates/runasmidja-html",
-      "source": null,
-      "features": {},
-      "dependencies": [],
-      "build_script": false
-    },
-    "runasmidja-ports@0.13.0": {
-      "profile": "no-alloc",
-      "path": "crates/runasmidja-ports",
-      "source": null,
-      "features": {},
-      "dependencies": [],
-      "build_script": false
-    },
-    "runasmidja-server@0.13.0": {
-      "profile": "std",
-      "path": "crates/runasmidja-server",
-      "source": null,
-      "features": {},
-      "dependencies": [],
       "build_script": false
     }
   }

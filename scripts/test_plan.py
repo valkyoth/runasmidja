@@ -77,6 +77,22 @@ class PlanTests(unittest.TestCase):
                 document = (ROOT / f'docs/releases/phase-{row["phase"].lower()}.md').read_text()
                 self.assertIn(strict[source], document)
 
+    def test_web_api_precedes_hosted_website(self):
+        rows = ordered_rows()
+        for number, words in {
+            14: ('local client', 'current reviewed stable Rust'),
+            16: ('Web API', 'independent client'),
+            29: ('OpenAPI', 'HTTP examples', 'website-only'),
+            41: ('independent HTTP client',),
+            103: ('bidirectional route coverage', 'schema compatibility', 'OpenAPI'),
+            133: ('same Web API', 'object-level'),
+            348: ('independent client',),
+            392: ('published contract',)
+        }.items():
+            row = rows[number-1]
+            for word in words:
+                self.assertIn(word, row['deliverable'] + ' ' + row['scope_context'])
+
     def test_artifact_pack_and_admission_prerequisites(self):
         positions = {row['title']: i for i, row in enumerate(ordered_rows())}
         chains = (

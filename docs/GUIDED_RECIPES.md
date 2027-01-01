@@ -1,6 +1,9 @@
 # Guided recipes and optional assistance
 
-**Design only.** A first-time visitor should be able to run an example, fix
+The [v0.14.0 decoder](releases/v0.14.0-scope.md) implements the editable
+hex example. Recipe guidance and model support remain plans.
+
+A first-time visitor should be able to run an example, fix
 a mistake and explain the result without an account or a model. An experienced
 user should be able to compare an edited recipe with a known case, see where
 it first changed and share a small reproducible example safely.

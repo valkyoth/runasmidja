@@ -1,0 +1,16 @@
+[package]
+name = "runasmidja-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Bounded single-operation execution"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+runasmidja-core = { path = "../runasmidja-core", version = "=0.14.0", default-features = false }
+runasmidja-kernel = { path = "../runasmidja-kernel", version = "=0.14.0", default-features = false }

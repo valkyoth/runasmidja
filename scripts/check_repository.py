@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GENERATED = {Path(name) for name in ('.git', '.local', '.cargo-deny-advisory-dbs', 'target', 'fuzz/target')}
-CODE = {'.rs', '.py', '.sh', '.yml', '.yaml', '.toml', '.js', '.ts', '.css', '.html'}
+CODE = {'.rs', '.py', '.sh', '.yml', '.yaml', '.toml', '.js', '.mjs', '.cjs', '.ts', '.css', '.html'}
 
 
 def sources(root):

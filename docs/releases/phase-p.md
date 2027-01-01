@@ -110,7 +110,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Exercise adversarial authentication, sessions, object permissions, uploads, egress and worker isolation. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Exercise adversarial authentication, sessions, object permissions, uploads, egress and worker isolation. Audit every public Web API operation and assert that website-only routes cannot bypass the published contract. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Confirmed critical/high findings are fixed and regression-tested; accepted lower risks have owners and rationale. Independent API/auth/egress/worker assessment on exact candidate artifacts closes critical/high findings with tested remediation and scoped lower-risk disposition. Run the cumulative capability/argument/recipe/UI/target inventory on exact artifacts; missing evidence blocks production claims. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

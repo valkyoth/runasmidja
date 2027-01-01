@@ -8,7 +8,7 @@ from plan_hardening import (ADDITIONS, PUBLICATION_PREREQUISITES, SOURCE_CONTEXT
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'docs'
-DEVELOPMENT_THROUGH = 13
+DEVELOPMENT_THROUGH = 14
 SOURCE = DOCS / 'reference/workbench-plan/roadmap.json'
 
 # A row crossing provider/algorithm boundaries is split before implementation.
@@ -171,6 +171,9 @@ def build():
         for title, deliverable, acceptance in ADDITIONS.get(minor, []) + EXTRAS.get(minor, []):
             add(title, deliverable, acceptance, item['phase'])
     by_title = {row['title']: row for row in rows}
+    seed = by_title['Executable seed']
+    seed['deliverable'] = seed['deliverable'].replace(
+        'Pin Rust 1.99.0;', 'Use the current reviewed stable Rust pin and')
     container_context = {
         'Service lifecycle harness': 'At v0.11.0 add an actual rootless Fluxheim Wolfi proxy fixture for the bounded health probe, using only the official published proxy-wolfi image pinned by digest; do not build or repackage Fluxheim. Record the upstream version and platform. Keep image qualification separate from ordinary use. Test direct native/container backends and real proxy routing/rejections, outage/restart, timeout bounds and spoofed forwarding headers; freeze the minimal HTTP/TLS trust scope. Automate owned private-network configuration and cleanup without exposing admin services. This is health-fixture evidence only, not production/browser/session/upload qualification.',
         'Freshness and supply-chain controls': 'Monitor the Fluxheim release, official reference tag and source revision. Keep service versions independent of image distribution. v0.129.0 qualifies deployment image sources and separate inventories.',
@@ -233,6 +236,7 @@ def build():
         'The [browser security profiles](BROWSER_SECURITY_PROFILES.md) define origin-compromise limits, separate local-only/remote applications and independently verified signed offline artifacts with network-disabled execution. Explicit seed/privacy/workbench/loader/offline/server/packaging owners qualify document/worker CSP, Trusted Types, COOP/COEP/CORP, framing and permissions; no browser enforcement is claimed by the foundation.', '',
         'Run `scripts/checks.sh`, current dependency/license/advisory checks, freshness, applicable browser/reference/service/fuzz/fault suites and artifact SBOM generation. Update threat controls, limitations, parity evidence, CHANGELOG and release notes. Every numbered minor, patch, RC and 1.0 needs its own exact-source pentest, remediation and clean retesting before tagging; passing tests alone do not authorize a PASS report.', '',
         'The [release runbook](RELEASE_RUNBOOK.md) and [version policy](VERSIONING_POLICY.md) define the handoff. Test each development checkpoint and record it as one commit before moving to the next. At a review break, record the exact range and defer acceptance until the maintainer confirms the pentest. The maintainer pushes; repeat GitHub fixes and affected pentest retests until green. Tag and push the version tag only when explicitly requested; distribution publication needs separate authorization.', '',
+        'The [Web API contract](WEB_API.md) makes the hosted website and independent clients peers. Shared commands start at v0.16.0, the loopback OpenAPI subset at v0.29.0 and public specification expansion at v0.103.0. Local execution uses a disconnected client.', '',
         'The [search design](SEARCH_DESIGN.md) and [secret lifecycle](SECRETS_POLICY.md) define required trust boundaries. The released [v0.2.0 fixture](releases/v0.2.0-scope.md) issues database/cache passwords in OpenBao; the legacy v0.1 fixture is retained unchanged. Private publishing and deployment require operational qualification.', '',
         'The [container and Fluxheim plan](CONTAINER_DEPLOYMENT_PLAN.md) records the v0.2.1–v0.2.3 image follow-ups, without renumbering the minor workstreams. Fluxheim Wolfi proxy qualification is required at v0.11.0 (health fixture), v0.12.0 (freshness), v0.129.0/v0.130.0/v0.133.0 (actual deployment/TLS/security) and v0.366.0/RC/1.0 (exact artifacts). Meilisearch preferred-base admission remains v0.115.0. v0.2.1/v0.2.2/v0.2.3 are signed and tagged.', '',
         'The [2026-10-03 planning revision](plan-revision-2026-10-03.md) records moved owners and qualification limits. Unpublished version assignments changed; the supplied source-version mapping remains intact.', '',

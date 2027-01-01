@@ -174,7 +174,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Implement a second minimal/mock HTTP adapter and route conformance suite for a future Vef provider. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Implement a second minimal/mock HTTP adapter and route conformance suite for a future Vef provider. Recheck the documented Web API against both adapters using the website and an independent client. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** All application endpoints run without importing the original framework outside its adapter package. Second runnable HTTP adapter serves the same use cases; framing/backpressure/disconnect/origin/error/security suites pass without domain changes. Mocks remain useful unit fixtures but do not close runnable host replacement support. Run alternate adapter/provider contracts, plugin hostile imports/memory/work tests and default builds without sibling directories. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

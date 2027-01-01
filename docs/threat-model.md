@@ -8,6 +8,14 @@ secret leases, artifact manifests, job integrity, resource availability and
 release provenance. Inputs, recipes, links, names, query expressions, formats,
 plugins and rendered results are untrusted, including when processing locally.
 
+The [loopback seed](releases/v0.14.0-scope.md) processes public sample
+data only. The caller trusts the checkout, compiler, host and browser.
+A random loopback port limits accidental sharing. It cannot authenticate
+local code or protect against an earlier compromised service worker.
+Input and output can persist in browser/process memory. A Dedicated Worker
+keeps execution off the UI thread. The origin can still read page data.
+External service images are unnecessary for this path.
+
 | Boundary | Main threats | Required evidence |
 | --- | --- | --- |
 | Browser import/render | XSS, hidden effects, secret persistence, malicious links | Inert output, capability preview, no autorun/upload, real browser negatives |

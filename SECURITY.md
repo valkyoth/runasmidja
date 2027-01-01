@@ -14,6 +14,10 @@ The [development image policy](docs/DEVELOPMENT_IMAGE_POLICY.md) accepts only
 upstream bundled-Go-library findings for the private synthetic OpenBao fixture;
 it retains affected findings and does not change production release requirements.
 
+The [development decoder](docs/releases/v0.14.0-scope.md) is a loopback
+demo for synthetic input. Its local process, static assets and browser are
+trusted. It has no production HTTP API, secure erasure or offline signature.
+
 **Production remains blocked.** The current disposable OpenBao image retains
 CVE-2026-116587 in go-jose v3.0.5. Keep real secrets and workloads out of
 the test fixture. The [post-quantum migration](docs/POST_QUANTUM.md) and

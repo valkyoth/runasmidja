@@ -11,6 +11,11 @@ transformations execute in a real Dedicated Worker in their browser without
 an account, database or payload upload. Explicit remote execution uses isolated
 Linux workers. Saving and sharing are independent permissions.
 
+The [Web API contract](WEB_API.md) comes first for hosted behavior.
+The website and third-party clients share documented endpoints and use-case
+tests. The offline client runs corresponding commands locally. v0.16.0 owns
+the portable messages and v0.29.0 owns the first loopback OpenAPI subset.
+
 The [release plan](RELEASE_PLAN.md) assigns 400 bounded minor passes through
 0.400.0. Additional passes close every mandatory gap before 1.0. The original
 240-pass bundle remains preserved in [reference](reference/workbench-plan/README.md).

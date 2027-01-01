@@ -18,19 +18,20 @@
 
 # Runasmidja
 
-Runasmidja will let you decode data, build a sequence of transformations and
-see what changed at each step. The website will run ordinary recipes in a
-browser worker without an account. Saving, sharing, server execution and
-external network access each need a separate decision.
+Decode hexadecimal data locally in a browser or from the command line.
+Both use the same Rust engine. Try the editable example to see a UTF-8
+preview and the exact output bytes. No account or Podman setup is needed.
 
-**Today the only HTTP endpoint is a development health probe.** The workspace
-also provides [portable execution limits](docs/releases/v0.13.0-scope.md), disposable Linux services and local
-security checks. The browser workbench and transformation engine are planned.
+This development build supports one bounded operation. Use synthetic
+input on a trusted machine. The [Web API plan](docs/WEB_API.md) gives the
+hosted website and independent clients the same documented endpoints.
+The local client works without an API connection. Hosted decoding,
+saving, recipes and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.13.0 development checkpoint](release-notes/v0.13.0.md) is untagged.
+The [v0.14.0 development checkpoint](release-notes/v0.14.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.13.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.14.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -39,7 +40,7 @@ image scans and real service tests run locally before pushing. See the
 
 ## Where the project is going
 
-- **Learn by example.** The first browser example targets v0.14.0. The v0.41.0
+- **Learn by example.** The first browser example is available now. The v0.41.0
   alpha should let a visitor run, edit and repair a short recipe. Later
   [guided recipes](docs/GUIDED_RECIPES.md) add reproducible test cases, step
   comparisons and optional local AI suggestions. Reviewing a suggestion,
@@ -55,7 +56,28 @@ image scans and real service tests run locally before pushing. See the
 
 ## Local quick start
 
-With rustup installed, run `cargo run --locked -p runasmidja-server -- 18080`.
+From a trusted checkout on Linux with rustup and Python 3, start the
+browser demo. The first two commands install build tools once.
+
+```sh
+rustup target add wasm32-unknown-unknown
+rustup component add llvm-tools
+python3 scripts/serve_local.py
+```
+
+Open the printed loopback address in Chrome or Chromium and choose
+**Run**. `48656c6c6f` becomes `Hello`. Remove the last digit and try
+again to see where the pair broke. **Use example** restores the input.
+Stop the server with Ctrl+C. [Browser test instructions](docs/releases/v0.14.0-scope.md#reproduce-w14)
+
+The native decoder needs only the Rust toolchain. It reads strict
+hexadecimal input from stdin and writes raw bytes to stdout.
+
+```sh
+printf %s 48656c6c6f | cargo run --quiet --locked -p runasmidja-cli
+```
+
+For the separate development health probe, run `cargo run --locked -p runasmidja-server -- 18080`.
 From another terminal try `curl --fail http://127.0.0.1:18080/healthz`.
 This private development listener responds with `ok`. Stop it with Ctrl+C.
 It needs no containers, account, database, vault or scanner.
@@ -65,7 +87,7 @@ It needs no containers, account, database, vault or scanner.
 Rust **1.101.0**, edition 2024, EUPL-1.2. Weekly automation checks stable Rust,
 crates, security tools, the pinned tooling-only PyYAML parser, GitHub Actions and
 service upstream releases. Python checks use the private `.local/check-tools`
-environment. All six Rust packages use only first-party dependencies. See [workflow policy](docs/WORKFLOW_POLICY.md).
+environment. The Rust workspace uses only first-party dependencies. See [workflow policy](docs/WORKFLOW_POLICY.md).
 
 `python3 scripts/check_freshness.py --code-only` compares public release
 metadata without a container toolchain. The full weekly check also queries
@@ -164,6 +186,10 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | --- | --- | --- |
 | `runasmidja` | Public no_std facade | Re-exports portable boundaries |
 | `runasmidja-core` | Allocation-free portable domain | Checked identities, budgets and stream progress |
+| `runasmidja-kernel` | Allocation-free byte processing | Strict hexadecimal windows |
+| `runasmidja-engine` | Execution and publication | One atomic operation |
+| `runasmidja-browser` | Browser adapter | Dedicated Worker and Wasm |
+| `runasmidja-cli` | Native adapter | Stdin and stdout |
 | `runasmidja-ports` | Application-owned integration contracts | Reserved foundation |
 | `runasmidja-html` | HTML/formatting extraction to future Vef | Reserved foundation |
 | `runasmidja-crypto` | Crypto/TLS extraction to future Brynja | Reserved foundation |

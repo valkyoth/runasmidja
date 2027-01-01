@@ -16,6 +16,14 @@ class RepositoryTests(unittest.TestCase):
             (images / f'{service}.cdx.json').write_text(json.dumps(
                 {'bomFormat': 'CycloneDX', 'specVersion': '1.7', 'components': [{'type': 'library', 'name': 'fixture'}], 'metadata': {'component': {'name': f'runasmidja/{service}@image'}}}))
 
+    def test_module_scripts_have_the_same_code_limit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.canonical_inventories(root)
+            for name in ('worker.mjs', 'tool.cjs'):
+                (root / name).write_text('// script\n' * 501)
+            self.assertEqual(len(check(root)), 2)
+
     def test_container_recipes_have_the_same_code_limit(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

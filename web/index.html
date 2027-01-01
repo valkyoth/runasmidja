@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Hex decoder · Runasmidja</title>
+  <link rel="icon" href="/rune.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="/rune.svg" width="40" height="40" alt="">Runasmidja</div>
+      <div class="tools">
+        <span class="privacy">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5zM8.5 11.5l2.5 2.6 4.7-5"/></svg>
+          Local only
+        </span>
+        <button id="help" type="button" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.4 1.6c-.7.8-1.9 1.1-1.9 2.6m0 3v.2"/></svg>Help
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Hex decoder</h1>
+      <p>Turn hexadecimal pairs into bytes and readable text.</p>
+    </div>
+    <noscript>Enable JavaScript to run the local WebAssembly decoder.</noscript>
+    <div class="bench">
+      <section aria-labelledby="input-title">
+        <div class="heading">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4H4v16h3M17 4h3v16h-3M9 10l-2 2 2 2m6-4 2 2-2 2m-2-6-2 8"/></svg>
+          <h2 id="input-title"><label for="input">Input</label></h2>
+          <span id="length" class="count">0 bytes</span>
+        </div>
+        <div class="editor">
+          <div class="row">
+            <span class="caption" id="format">Hexadecimal</span>
+            <button type="button" id="example">Use example</button>
+          </div>
+          <textarea id="input" placeholder="Enter hex digits" maxlength="32769"
+            rows="5" autocomplete="off" autocorrect="off" autocapitalize="off"
+            spellcheck="false" aria-describedby="format rules problem"></textarea>
+          <span id="rules">Use 0–9 and A–F in pairs, without spaces.</span>
+          <p id="problem" role="alert"></p>
+        </div>
+        <div class="actions">
+          <button type="button" id="reset">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></svg>
+            Reset
+          </button>
+          <button type="button" id="retry" hidden>Restart decoder</button>
+          <button type="button" id="run" disabled aria-keyshortcuts="Control+Enter Meta+Enter">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z"/><rect x="5" y="5" width="14" height="14"/></svg>
+            <span id="run-label">Run</span><kbd>Ctrl ↵</kbd>
+          </button>
+        </div>
+      </section>
+      <div class="connector" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </div>
+      <section id="output" aria-labelledby="output-title" aria-busy="false">
+        <div class="heading">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 6 6-6 6m8-1h8"/></svg>
+          <h2 id="output-title">Output</h2>
+          <span class="count" id="produced">0 bytes</span>
+        </div>
+        <div id="waiting">
+          <svg class="compass" viewBox="0 0 104 86" aria-hidden="true">
+            <circle cx="52" cy="43" r="31"/><circle cx="52" cy="43" r="25" stroke-dasharray="1 5.54"/>
+            <path d="M52 2v13m0 56v13M12 43h12m56 0h12M30 21l5 5m34 34 5 5M30 65l5-5m34-34 5-5"/>
+            <path class="needle" d="M66 21 57 48 38 65l9-27zM47 38l10 10M5 43h1m92 0h1"/>
+          </svg>
+          <p id="hint">Run the decoder to see your result.</p>
+        </div>
+        <div id="result" hidden>
+          <h3 class="caption" id="text-title">UTF-8 preview</h3>
+          <pre id="plain" dir="ltr" tabindex="0" aria-labelledby="text-title"></pre>
+          <h3 class="caption" id="bytes-title">Hex bytes</h3>
+          <pre id="hex" tabindex="0" aria-labelledby="bytes-title"></pre>
+        </div>
+      </section>
+    </div>
+    <p class="sr" id="announcement" role="status"></p>
+    <aside class="tip">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17v-2a6 6 0 1 1 6 0v2zm1 4h4"/></svg>
+      <p><strong>Try it</strong> Run the example to reveal a greeting. Then change <code>48</code> to <code>4A</code> and run it again.</p>
+    </aside>
+    <footer>
+      <span>Processed in this browser. No uploads or saved history.</span>
+      <span>32 KiB input limit</span>
+    </footer>
+  </main>
+  <dialog id="guide" aria-labelledby="help-title">
+    <div class="row"><h2 id="help-title">Using the decoder</h2><button id="close" type="button" autofocus>Close</button></div>
+    <p>Each pair of hexadecimal digits represents one byte. For example, <code>48</code> becomes the letter <code>H</code>. Uppercase and lowercase both work.</p>
+    <p>Choose <strong>Run</strong> or press <kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Enter</kbd>. Check the exact bytes below the text preview. Controls and formatting characters appear as escapes. Some bytes have no UTF-8 text equivalent.</p>
+    <p><strong>Reset</strong> clears both panes. <strong>Use example</strong> restores the greeting. Neither runs the decoder.</p>
+    <p>This development build runs in a local browser worker. It never needs an account. Use sample data and a trusted browser. Clearing the panes cannot guarantee erasure from memory.</p>
+  </dialog>
+</body>
+</html>
