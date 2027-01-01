@@ -43,7 +43,11 @@ fn run() -> Result<u8, Refused> {
         .try_transform(|buffer| input.read_exact(buffer))
         .map_err(|_| Refused)?;
     let grant = Grant::read(input).map_err(|_| Refused)?;
-    let store = FixtureStore::authorized(grant, port, purpose(authorized)?, budget)?;
+    let store = match authorized {
+        4 => FixtureStore::rotating_registry(grant, port, 1, budget)?,
+        5 => FixtureStore::rotating_registry(grant, port, 2, budget)?,
+        _ => FixtureStore::authorized(grant, port, purpose(authorized)?, budget)?,
+    };
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_io()
         .enable_time()

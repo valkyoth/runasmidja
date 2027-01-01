@@ -38,8 +38,13 @@ commit, source SHA256 and unresolved count for each of critical, high, medium
 and low. Critical and high counts must be zero within the approved scope.
 Describe accepted risks, impact and ownership explicitly.
 
-Put the status, hashes and severity counts before the first section. End the report with a single fenced TOML block after reviewing the evidence. Use unique level-two headings and plain Markdown for the required sections. Additional fences and HTML comments are rejected. Use the
-following fields. Only the maintainer's affirmative decision supports PASS.
+Put the status, hashes and severity counts before the first section. End the
+report with a single fenced TOML block after reviewing the evidence. Use
+unique level-two headings and plain Markdown for the required sections.
+The narrative forbids extra fences, raw less-than signs and both HTML
+comment endings. Write `&lt;` for a comparison, and use named Markdown links.
+These are report formatting checks. They do not sanitize arbitrary Markdown
+for use on a website. Use the following fields. Only the maintainer's affirmative decision supports PASS.
 
 | Field | Required contents |
 | --- | --- |

@@ -5,6 +5,9 @@
 //! The lease here is a shorter delivery deadline, not proof of authorization.
 use core::{fmt, future::Future, num::NonZeroU32};
 
+mod policy;
+pub use policy::KeyPolicy;
+
 /// One refusal for missing, expired, malformed, unauthorized or unavailable data.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Refused;

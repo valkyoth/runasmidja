@@ -17,6 +17,7 @@ APPROLES = {
     'provision': (['runasmidja-provision'], SERVICE_TTL),
     'runtime': (['runasmidja-runtime'], SERVICE_TTL),
     'developer': (['work-registry'], WORK_TTL),
+    'rotation-manager': (['rotation-manager'], WORK_TTL),
     'fixture-issuer': (['fixture-issuer', 'fixture-verify'], WORK_TTL),
 }
 ROLE_ID = re.compile(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}')
@@ -90,6 +91,10 @@ def configure(root):
     if identity_fixture(INSTANCE):
         from build_identity_fixture import configure as configure_build_identity
         configure_build_identity(root)
+    from rotation_fixture import rotation_fixture
+    if rotation_fixture(INSTANCE):
+        from rotation_fixture import configure as configure_rotation
+        configure_rotation(root)
     for role in POLICIES:
         path = STATE / (role + '-role.json')
         if not path.exists():

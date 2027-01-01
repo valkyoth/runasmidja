@@ -13,6 +13,7 @@ use std::time::Duration;
 
 mod handoff;
 mod references;
+mod rotation;
 
 pub use references::FixtureStore;
 

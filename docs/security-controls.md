@@ -24,6 +24,7 @@ records automated and live checks. v0.10.1 still needs a maintainer pentest.
 | Local custody durability | Implemented; maintainer retest accepted | File and parent fsync for create/rename/unlink, fault regressions; remote init/local capture remains non-atomic |
 | GitHub CodeQL | External setting required | GitHub Default setup only; no advanced workflow |
 | Local secret isolation | Implemented harness | Login-session tmpfs, service-specific read-only delivery mounts, parent-death cleanup |
+| Credential rotation | Private two-epoch exercise | [One-use login, renewal, restart, audit refusal and epoch fencing](SECRET_ROTATION.md) |
 | Project secret references | Development exercise | [One scoped borrow](SECRET_REFERENCES.md), versioned KV, private registry separation, real expiry and revocation |
 | Hosted OpenBao SDK | Development exercise | [Separate adapter](../hosted/runasmidja-openbao/README.md), exact profile before token use, private root, real self-revocation and replay denial |
 | OpenBao test bootstrap | Implemented harness | TLS validation, declarative audit, KV v2, AppRole, root revoke |

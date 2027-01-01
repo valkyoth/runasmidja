@@ -126,11 +126,44 @@ class SwitchTests(unittest.TestCase):
 
 
 class AuditTests(unittest.TestCase):
+    def test_tail_exhaustion_uses_only_denied_reads_and_bounded_growth(self):
+        for sizes, outcomes, ok in [
+            ([4096], [], True),
+            ([4200, 6200, 8192], [403, 500], True),
+            ([4200, 8192], [503], True),
+            ([4200, 4200], [500], False),
+            ([4200, 8300], [403], False),
+            ([4200, 4199], [403], False),
+            ([4200], [401], False),
+            ([4200], [200], False),
+            (list(range(4200, 4209)), [403] * 8, False),
+        ]:
+            with self.subTest(sizes=sizes), patch.object(qualify, 'audit_size', side_effect=sizes), \
+                 patch.object(qualify.os, 'sysconf', return_value=4096), \
+                 patch.object(qualify, 'bao', side_effect=[
+                     {} if code == 200 else qualify.BaoError(code) for code in outcomes]) as api:
+                if ok:
+                    qualify.exhaust_tail('owned', 'fixture')
+                else:
+                    with self.assertRaises(RuntimeError):
+                        qualify.exhaust_tail('owned', 'fixture')
+                self.assertEqual(api.call_count, len(outcomes))
+                for item in api.call_args_list:
+                    self.assertEqual(item.args, ('runasmidja/data/provisioning',))
+                    self.assertEqual(item.kwargs, {'token': 'fixture'})
+
+    def test_audit_file_witness_size_must_be_plausible(self):
+        for size in ('', '0', '-1', 'NaN', '16777217', '１２'):
+            with patch.object(qualify, 'podman', return_value=SimpleNamespace(stdout=size)), \
+                 self.assertRaises(RuntimeError):
+                qualify.audit_size('captured')
+
     def test_full_audit_requires_server_refusal_then_recovers_and_cleans(self):
         @contextmanager
         def identity(_role): yield 'fixture-token'
         for fault in ('fill', 'unrelated', 'accepted', 'wrong-status', 'changed', 'success'):
             with self.subTest(fault=fault), patch.object(qualify, 'owned', return_value={'Id':'owned'}), \
+                 patch.object(qualify, 'audit_size', return_value=65536), \
                  patch.object(qualify, 'runtime_values', return_value={'key':'value'}), \
                  patch.object(qualify, 'identity', identity), \
                  patch.object(qualify, 'podman', return_value=SimpleNamespace(returncode=0 if fault=='fill' else 1,

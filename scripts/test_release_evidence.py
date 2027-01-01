@@ -132,6 +132,21 @@ native = "PASS: fixture target completed"
                 with self.assertRaises(ValueError):
                     check(VERSION, self.root)
 
+    def test_plain_narrative_does_not_accept_raw_markup_or_comment_endings(self):
+        for raw in ('--!>', '-->', '<!--', '<!-- hidden --!>', '<!-- hidden -->',
+                    '<details>hidden</details>', '<!---->', '<!--\n## Hidden\n--!>'):
+            with self.subTest(raw=raw):
+                self.git('checkout', '-q', '--detach', self.candidate)
+                self.assess(self.report.replace('## Results\n', '## Results\n\n' + raw + '\n'))
+                with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(ValueError, 'hidden'):
+                    check(VERSION, self.root)
+
+    def test_markdown_and_escaped_comparisons_remain_valid(self):
+        self.assess(self.report.replace('## Results\n',
+            '## Results\n\n**Accepted** 1 &lt; 2, 3 > 2. See [policy](docs/RELEASE_EVIDENCE.md).\n'))
+        with contextlib.redirect_stdout(io.StringIO()):
+            check(VERSION, self.root)
+
     def test_scope_and_artifact_safety(self):
         orig = (self.root / SCOPE).read_text()
         for before, after in [('schema = 1', 'schema = true'), (ARTIFACT, '../../private'),

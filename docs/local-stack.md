@@ -134,9 +134,10 @@ fail; private password delivery files are never used as a retrieval fallback.
 Service AppRole SecretIDs expire after 24 hours. Service tokens have a
 15-minute maximum. Developer and local issuer tokens have a 15-second
 maximum. Clients verify the expected policies and lifetime, then revoke
-usable grants even on policy mismatch. Expiry
-fails closed; automatic re-provisioning/renewal belongs to later rotation work.
-The TLS certificate is valid 30 days; renewal is not claimed by this pass.
+usable grants even on policy mismatch. Expiry fails closed. The separate
+[rotation exercise](SECRET_ROTATION.md) qualifies renewal and fresh one-use
+identities only for its disposable registry reader. Normal service roles and
+the 30-day server certificate have no automatic renewal.
 
 ## Delivery and limits
 
@@ -286,8 +287,11 @@ Retry failed or interrupted checkpoints. Preserve custody.
 See the [development-only approval](DEVELOPMENT_IMAGE_POLICY.md).
 
 Full qualification checks actual static executable, Wolfi base, nonroot/capability
-and kernel limits, then fills the disposable audit tmpfs and requires audited
-reads to fail with a server error. Removing only the owned fill file restores
+and kernel limits, then fills the disposable audit tmpfs. Even after the filler
+reports ENOSPC, the current audit file may have writable space at the end of
+its last allocated page. Up to eight already-forbidden reads consume that
+space. The test verifies the page boundary and requires audited reads to
+fail with a server error. A failing write may leave a partial audit record. Removing only the owned fill file restores
 scoped access. This is finite disposable audit evidence, not durable retention.
 Built-in KV/AppRole and PebbleDB are tested; external plugins are unqualified.
 The OpenBao root filesystem is read-only. Its private data directory

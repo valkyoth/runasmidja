@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.19.0 — development checkpoint
+
+Qualified one credential promotion with scoped renewal, verified recovery, conditional writes and restart checks. Fixed the CodeQL finding in release-report validation. [Notes](release-notes/v0.19.0.md).
+
 ## 0.18.0 — development checkpoint
 
 Added single-use project secret delivery with a portable port and an isolated, versioned OpenBao resolver. [Notes](release-notes/v0.18.0.md).

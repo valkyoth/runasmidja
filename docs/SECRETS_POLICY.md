@@ -18,6 +18,10 @@ v0.18.0 adds [purpose-bound references](SECRET_REFERENCES.md) and
 qualifies delivery of synthetic service and build credentials through the
 private host adapter. No credential API is available to the browser.
 
+v0.19.0 exercises [renewal and recovery](SECRET_ROTATION.md) for a
+dedicated test identity, including role isolation and restart at the new
+epoch. This is separate from changing external service credentials.
+
 ## Source and scope
 
 OpenBao is the authoritative source for all project-operated secrets, from first

@@ -8,7 +8,7 @@ from plan_hardening import (ADDITIONS, PUBLICATION_PREREQUISITES, SOURCE_CONTEXT
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'docs'
-DEVELOPMENT_THROUGH = 18
+DEVELOPMENT_THROUGH = 19
 SOURCE = DOCS / 'reference/workbench-plan/roadmap.json'
 
 # A row crossing provider/algorithm boundaries is split before implementation.

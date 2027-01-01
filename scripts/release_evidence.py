@@ -84,7 +84,10 @@ def validate_review(content, scope, candidate, tree, artifacts):
     require(len(parts) == 3 and parts[1].startswith('toml\n') and not parts[2],
             'Expected one final TOML review record')
     narrative, record, _ = parts
-    require(not re.search(r'^[ \t]*(?:`{3,}|~{3,})|<!--|-->', narrative, re.M),
+    # Restrict the source format. Never parse or rewrite HTML with a regex.
+    # A literal less-than in prose can be written as &lt; in Markdown.
+    require(not any(marker in narrative for marker in ('<', '-->', '--!>'))
+            and not re.search(r'^[ \t]*(?:`{3,}|~{3,})', narrative, re.M),
             'Unexpected fence or hidden assessment text')
     sections = re.split(r'^## ([^\n]+)\n', narrative, flags=re.M)
     header = sections[0]

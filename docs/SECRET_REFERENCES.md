@@ -74,4 +74,5 @@ by the normal SDK handoff. The extra witness copy exists only for this
 local comparison. A wrong witness must fail. No credential appears in
 arguments, environment, stdout or stderr. A TLS test peer records exact
 request paths with synthetic markers. A real grant is revoked and another
-is allowed to expire. Reacquisition, rotation and restart belong to v0.19.0.
+is allowed to expire. See the separate [v0.19.0 rotation exercise](SECRET_ROTATION.md) for
+reacquisition, promotion and restart.

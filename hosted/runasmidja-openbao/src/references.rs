@@ -22,6 +22,7 @@ pub struct FixtureStore {
     lease: Lease,
     started: Instant,
     budget: Duration,
+    rotating: bool,
 }
 
 impl FixtureStore {
@@ -40,7 +41,26 @@ impl FixtureStore {
             lease: Lease::new(binding, remaining_ms)?,
             started: Instant::now(),
             budget: Duration::from_millis(u64::from(remaining_ms)),
+            rotating: false,
         })
+    }
+
+    /// Use the separately provisioned two-slot registry test profile.
+    /// The caller supplies its trusted active epoch under the fixture lock.
+    pub fn rotating_registry(
+        grant: Grant,
+        port: NonZeroU16,
+        epoch: u32,
+        remaining_ms: u32,
+    ) -> Result<Self, Refused> {
+        if !matches!(epoch, 1 | 2) {
+            return Err(Refused);
+        }
+        let binding = SecretRef::new(PRIVATE_WORKSPACE, Purpose::RegistryRead, epoch)?;
+        let mut store = Self::authorized(grant, port, Purpose::RegistryRead, remaining_ms)?;
+        store.lease = Lease::new(binding, remaining_ms)?;
+        store.rotating = true;
+        Ok(store)
     }
 
     async fn acquire(
@@ -49,6 +69,10 @@ impl FixtureStore {
     ) -> Result<(Lease, Kv2Secret<Kv2ServiceConfig>), Refused> {
         let client = self.grant.connect(self.port).await.map_err(|_| Refused)?;
         self.lease.check(request, elapsed(self.started)?)?;
+        if self.rotating {
+            let record = super::rotation::read_current(&client, request).await?;
+            return Ok((self.lease, record));
+        }
         let path = match request.purpose() {
             Purpose::PostgresScramSha256 | Purpose::ValkeyAcl => "runtime",
             Purpose::RegistryRead => "work-registry",
@@ -117,10 +141,17 @@ impl SecretStore for FixtureStore {
             .checked_sub(self.started.elapsed())
             .ok_or(Refused)?;
         let started = self.started;
+        // The rotating fixture stores each logical key in its own immutable
+        // physical KV slot at revision one. It separately verifies policy.
+        let physical = if self.rotating {
+            SecretRef::new(PRIVATE_WORKSPACE, Purpose::RegistryRead, 1)?
+        } else {
+            request
+        };
         let (lease, record) = tokio::time::timeout(remaining, self.acquire(request))
             .await
             .map_err(|_| Refused)??;
-        let bytes = select(&record, request)?;
+        let bytes = select(&record, physical)?;
         lease.deliver(request, elapsed(started)?, bytes, consumer)
     }
 }

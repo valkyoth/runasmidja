@@ -29,9 +29,9 @@ The local client works without an API connection. Hosted decoding,
 saving, recipes and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.18.0 development checkpoint](release-notes/v0.18.0.md) is untagged.
+The [v0.19.0 development checkpoint](release-notes/v0.19.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.18.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.19.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -116,6 +116,8 @@ The [OpenBao SDK exercise](hosted/runasmidja-openbao/README.md) checks
 a real TLS connection, exact server compatibility and grant revocation.
 The [reference exercise](docs/SECRET_REFERENCES.md) tests scope, version,
 delivery and expiry for disposable service and build credentials.
+The [rotation exercise](docs/SECRET_ROTATION.md) covers a separate
+synthetic credential across renewal, a version switch and restart.
 Build the optional host code separately with `cargo fetch --locked
 --manifest-path hosted/Cargo.toml` followed by `scripts/check_hosted.sh`.
 

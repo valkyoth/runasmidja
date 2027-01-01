@@ -20,8 +20,8 @@ class KvPeer(Peer):
 
 
 @contextmanager
-def peer(context):
-    with TestServer(('127.0.0.1', 0), KvPeer) as server:
+def peer(context, handler=KvPeer):
+    with TestServer(('127.0.0.1', 0), handler) as server:
         server.context, server.requests, server.reply = context, [], (404, b'{}')
         worker = threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True)
         worker.start()

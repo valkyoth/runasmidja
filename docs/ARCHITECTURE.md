@@ -107,8 +107,8 @@ fixture issues service passwords inside OpenBao before consumers start, preserve
 vault versions across retry and retains legacy data in a separate profile.
 The v0.8 fixture introduced separate short-lived delivery files on session
 tmpfs. Persistent application custody, encrypted service transport and
-recovery remain open. Early application-contract passes admit the current
-stable openbao-sdk crate and qualify SecretRef/rotation. Runtime processes
+recovery remain open. The separate hosted SDK resolves [project references](SECRET_REFERENCES.md)
+and checks [rotation epochs](SECRET_ROTATION.md) in the private fixture. Runtime processes
 never receive recovery shares/root privileges. Production TLS, identity,
 renewal, rotation, dynamic DB leases, audit failure and recovery custody require
 separate qualification. Single-share local custody is strictly a test shortcut.
