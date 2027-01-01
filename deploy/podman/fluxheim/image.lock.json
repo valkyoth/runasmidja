@@ -1,0 +1,9 @@
+{
+  "version": "v1.8.3",
+  "variant": "proxy-wolfi",
+  "image": "ghcr.io/valkyoth/fluxheim@sha256:0bb0fd3dfe2efba24f75a204e0ffdef6123a7231d71074d6367fad545799c1cf",
+  "config": "aaef56ea3fedea74fa904612554618681df9653928308e037a1d006bfd487d38",
+  "revision": "14d7b6cfc9b16c39a8dc0d4770f59290c8feea48",
+  "base": "cgr.dev/chainguard/wolfi-base:latest@sha256:0832f44406b8c9adac5783a829e2cae1daa7a7f32f56e61135f13151995385fc",
+  "refresh": "52314890353-1"
+}

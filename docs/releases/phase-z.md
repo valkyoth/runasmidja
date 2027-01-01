@@ -166,19 +166,19 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 ## v0.11.0 — Service lifecycle harness
 
-**Status:** planned.
+**Status:** development checkpoint. [Checks and limits](../../release-notes/v0.11.0.md).
 
-**Setup:** baseline 0.10.1 after its signed release; verify current upstream sources and record a bounded scope manifest before coding.
+**Setup:** baseline 0.10.1; verify current upstream sources and record a bounded scope manifest before coding.
 
 **Goal:** Service lifecycle harness.
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Exercise idempotent start, stop/restart, readiness deadlines and failed provisioning recovery without touching unrelated containers. At v0.11.0 add an actual rootless Fluxheim Wolfi proxy fixture for the bounded health probe, using only the official published proxy-wolfi image pinned by digest; do not build or repackage Fluxheim. Verify current version, publisher/platform, scans and inventory before admission. Test direct native/container backends and real proxy routing/rejections, outage/restart, timeout bounds and spoofed forwarding headers; freeze the minimal HTTP/TLS trust scope. Automate owned private-network configuration and cleanup without exposing admin services. This is health-fixture evidence only, not production/browser/session/upload qualification. Record both Fluxheim transport legs and identify the component that can attest each negotiated protocol. Absence of TLS in a private test is explicit. No post-quantum deployment claim. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Exercise idempotent start, stop/restart, readiness deadlines and failed provisioning recovery without touching unrelated containers. At v0.11.0 add an actual rootless Fluxheim Wolfi proxy fixture for the bounded health probe, using only the official published proxy-wolfi image pinned by digest; do not build or repackage Fluxheim. Record the upstream version and platform. Keep image qualification separate from ordinary use. Test direct native/container backends and real proxy routing/rejections, outage/restart, timeout bounds and spoofed forwarding headers; freeze the minimal HTTP/TLS trust scope. Automate owned private-network configuration and cleanup without exposing admin services. This is health-fixture evidence only, not production/browser/session/upload qualification. Record both Fluxheim transport legs and identify the component that can attest each negotiated protocol. Absence of TLS in a private test is explicit. No post-quantum deployment claim. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Two starts converge; sealed OpenBao is unsealed from local test recovery material; PostgreSQL persists; cache can be empty; failures return nonzero. Exercise real services, startup failure, authorization denials, restart and redacted diagnostics. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.11.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.11.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.12.0 — Freshness and supply-chain controls
 
@@ -190,11 +190,11 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Schedule weekly upstream checks, pin tool archive hashes and action commits, monitor SDK/services and record review decisions. Include the admitted Fluxheim image/release, exact proxy/base/source identities and per-image scan/SBOM evidence. Review current accessible Wolfi service images; same-base packaging never replaces publisher, runtime or vulnerability checks. Start a cryptographic inventory of trust roots, purposes, data lifetimes, providers and supported replacement paths, including build tools and dependencies. Include vendor advisories and standards errata in periodic review. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Schedule weekly upstream checks, pin tool archive hashes and action commits, monitor SDK/services and record review decisions. Monitor the Fluxheim release, official reference tag and source revision. Keep service versions independent of image distribution. v0.129.0 qualifies deployment image sources and separate inventories. Start a cryptographic inventory of trust roots, purposes, data lifetimes, providers and supported replacement paths, including build tools and dependencies. Include vendor advisories and standards errata in periodic review. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Newer stable, yanked, unavailable and prerelease metadata fixtures fail as specified; exact current upstream versions are verified before dependency changes. Exercise real services, startup failure, authorization denials, restart and redacted diagnostics. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.12.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.12.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.13.0 — Seed value and budget vocabulary
 
@@ -210,4 +210,4 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Checked conversions, reserve/refund, overflow, zero limits and L-1/L/L+1 have unit tests on native/bare-metal/Wasm. Freeze a seed manifest: 32 KiB input, 64 KiB output, 4 KiB windows and 256 KiB tracked engine state; choose finite fuel and host deadlines before admission, with no hidden dynamic growth. Exercise real services, startup failure, authorization denials, restart and redacted diagnostics. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.13.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.13.0 as one tested commit. Include this change in the next maintainer pentest before release.

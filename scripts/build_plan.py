@@ -8,6 +8,7 @@ from plan_hardening import (ADDITIONS, PUBLICATION_PREREQUISITES, SOURCE_CONTEXT
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / 'docs'
+DEVELOPMENT_THROUGH = 11
 SOURCE = DOCS / 'reference/workbench-plan/roadmap.json'
 
 # A row crossing provider/algorithm boundaries is split before implementation.
@@ -143,7 +144,7 @@ def build():
         rows.append(dict(version=f'0.{number}.0', title=title, deliverable=deliverable,
             acceptance=acceptance, phase=phase, source_version=source, narrow=narrow,
             strict_verification=strict[source] if source else '',
-            status='tagged' if number <= 10 else 'planned', depends_on=[] if number == 1 else [f'0.{number-1}.0']))
+            status='tagged' if number <= 10 else 'development' if number <= DEVELOPMENT_THROUGH else 'planned', depends_on=[] if number == 1 else [f'0.{number-1}.0']))
         if source in SOURCE_CONTEXT:
             rows[-1]['scope_context'] = SOURCE_CONTEXT[source]
     for title, deliverable, acceptance in strengthen_foundation(EXTRAS[0]):
@@ -171,10 +172,10 @@ def build():
             add(title, deliverable, acceptance, item['phase'])
     by_title = {row['title']: row for row in rows}
     container_context = {
-        'Service lifecycle harness': 'At v0.11.0 add an actual rootless Fluxheim Wolfi proxy fixture for the bounded health probe, using only the official published proxy-wolfi image pinned by digest; do not build or repackage Fluxheim. Verify current version, publisher/platform, scans and inventory before admission. Test direct native/container backends and real proxy routing/rejections, outage/restart, timeout bounds and spoofed forwarding headers; freeze the minimal HTTP/TLS trust scope. Automate owned private-network configuration and cleanup without exposing admin services. This is health-fixture evidence only, not production/browser/session/upload qualification.',
-        'Freshness and supply-chain controls': 'Include the admitted Fluxheim image/release, exact proxy/base/source identities and per-image scan/SBOM evidence. Review current accessible Wolfi service images; same-base packaging never replaces publisher, runtime or vulnerability checks.',
-        'Meilisearch Podman fixture': 'Prefer a reviewed current minimal Wolfi runtime at v0.115.0 admission, with actual source/ABI/TLS/access/provenance qualification. Do not build an unused search service during v0.2 patches or assume a paid Chainguard OS image is Wolfi. Disabled search remains independent of its image and credentials.',
-        'Server deployment profile': 'At v0.129.0 run the actual website/API directly and behind the current reviewed official focused Fluxheim Wolfi proxy image, pinned by digest without a Runasmidja rebuild. Qualify trusted proxy peers, forged Forwarded/X-Forwarded/PROXY claims, external scheme/host/origin, secure cookies/redirects, streaming/cancellation, limits, cache exclusions and admitted WebSocket/SSE behavior. Backend/admin bypass stays private; sibling paths are not deployment dependencies.',
+        'Service lifecycle harness': 'At v0.11.0 add an actual rootless Fluxheim Wolfi proxy fixture for the bounded health probe, using only the official published proxy-wolfi image pinned by digest; do not build or repackage Fluxheim. Record the upstream version and platform. Keep image qualification separate from ordinary use. Test direct native/container backends and real proxy routing/rejections, outage/restart, timeout bounds and spoofed forwarding headers; freeze the minimal HTTP/TLS trust scope. Automate owned private-network configuration and cleanup without exposing admin services. This is health-fixture evidence only, not production/browser/session/upload qualification.',
+        'Freshness and supply-chain controls': 'Monitor the Fluxheim release, official reference tag and source revision. Keep service versions independent of image distribution. v0.129.0 qualifies deployment image sources and separate inventories.',
+        'Meilisearch Podman fixture': 'Test an explicit external endpoint and a separate optional Wolfi reference fixture. Leave distribution verification with v0.129.0. Do not build an unused search service during v0.2 patches or assume a paid Chainguard OS image is Wolfi. Disabled search remains independent of its image and credentials.',
+        'Server deployment profile': 'Qualify operator-supplied endpoints independently of container management and run supplier signature, build input and per-image inventory verification for each supported distribution. At v0.129.0 run the actual website/API directly and behind the current reviewed official focused Fluxheim Wolfi proxy image, pinned by digest without a Runasmidja rebuild. Qualify trusted proxy peers, forged Forwarded/X-Forwarded/PROXY claims, external scheme/host/origin, secure cookies/redirects, streaming/cancellation, limits, cache exclusions and admitted WebSocket/SSE behavior. Backend/admin bypass stays private; sibling paths are not deployment dependencies.',
         'Service TLS deployment policy': 'At v0.130.0 include real Fluxheim client and admitted upstream TLS/mTLS, wrong identities/roots/expiry and spoofed TLS-termination metadata, plus direct-TLS parity. Proxy termination does not replace database/cache/vault TLS. All project keys/credentials follow OpenBao policy and enumerated vault bootstrap trust custody.',
         'Server security gate': 'At v0.133.0 pentest the combined Fluxheim/Runasmidja deployment for forwarded identity, request framing/smuggling, auth/object/origin/cache/rate-limit bypass and backend/admin exposure. A separately green proxy cannot attest application integration.',
         'Release packaging': 'At v0.366.0 and RC/1.0 rerun direct and Fluxheim Wolfi deployment qualification on exact artifacts with reviewed proxy/config versions, notices/inventories and restore/rollback/upgrade evidence; retain both Meilisearch profiles.',
@@ -205,8 +206,8 @@ def build():
     data_dir = DOCS / 'roadmap'; data_dir.mkdir(exist_ok=True)
     index = ['# Runasmidja Release Plan To 1.0.0', '',
         'Signed releases run through [v0.10.0](../security/pentest/v0.10.0.md). '
-        'The [v0.10.1 maintenance candidate](releases/v0.10.1-scope.md) awaits its own assessment. '
-        'After acceptance, v0.11.0 covers service lifecycle and the official Fluxheim Wolfi health fixture.', '',
+        f'Development checkpoints run through [v0.{DEVELOPMENT_THROUGH}.0](../release-notes/v0.{DEVELOPMENT_THROUGH}.0.md). '
+        'Each is a tested local commit. Maintainer assessment is deferred to a review of the chosen range.', '',
         f'{len(rows)} small pre-1.0 passes, starting at 0.1.0 and ending at {rows[-1]["version"]}. Add further minors whenever inventory, provider work or qualification needs a smaller pass. Version 1.0.0 is the first serious production release.', '',
         'The supplied 240-release bundle is preserved under [reference](reference/workbench-plan/README.md). Runasmidja adds operational services and splits multi-provider/algorithm work; source-version mappings preserve every original workstream. Nothing in this plan claims an implementation or a completed pentest.', '',
         f'If mandatory gaps remain after {rows[-1]["version"]}, actual additional passes start at **v{continuation}**. Historical reference continuation numbers remain preserved as provenance, not actual version assignments.', '',
@@ -231,7 +232,7 @@ def build():
         '## Every release gate', '',
         'The [browser security profiles](BROWSER_SECURITY_PROFILES.md) define origin-compromise limits, separate local-only/remote applications and independently verified signed offline artifacts with network-disabled execution. Explicit seed/privacy/workbench/loader/offline/server/packaging owners qualify document/worker CSP, Trusted Types, COOP/COEP/CORP, framing and permissions; no browser enforcement is claimed by the foundation.', '',
         'Run `scripts/checks.sh`, current dependency/license/advisory checks, freshness, applicable browser/reference/service/fuzz/fault suites and artifact SBOM generation. Update threat controls, limitations, parity evidence, CHANGELOG and release notes. Every numbered minor, patch, RC and 1.0 needs its own exact-source pentest, remediation and clean retesting before tagging; passing tests alone do not authorize a PASS report.', '',
-        'The [release runbook](RELEASE_RUNBOOK.md) and [version policy](VERSIONING_POLICY.md) define the handoff. Build and verify locally, commit completed candidates as needed, and stop for the maintainer’s pentest. Finalize acceptance only after green. The maintainer pushes; repeat GitHub fixes and affected pentest retests until green. Tag and push the version tag only when explicitly requested; distribution publication needs separate authorization.', '',
+        'The [release runbook](RELEASE_RUNBOOK.md) and [version policy](VERSIONING_POLICY.md) define the handoff. Test each development checkpoint and record it as one commit before moving to the next. At a review break, record the exact range and defer acceptance until the maintainer confirms the pentest. The maintainer pushes; repeat GitHub fixes and affected pentest retests until green. Tag and push the version tag only when explicitly requested; distribution publication needs separate authorization.', '',
         'The [search design](SEARCH_DESIGN.md) and [secret lifecycle](SECRETS_POLICY.md) define required trust boundaries. The released [v0.2.0 fixture](releases/v0.2.0-scope.md) issues database/cache passwords in OpenBao; the legacy v0.1 fixture is retained unchanged. Private publishing and deployment require operational qualification.', '',
         'The [container and Fluxheim plan](CONTAINER_DEPLOYMENT_PLAN.md) records the v0.2.1–v0.2.3 image follow-ups, without renumbering the minor workstreams. Fluxheim Wolfi proxy qualification is required at v0.11.0 (health fixture), v0.12.0 (freshness), v0.129.0/v0.130.0/v0.133.0 (actual deployment/TLS/security) and v0.366.0/RC/1.0 (exact artifacts). Meilisearch preferred-base admission remains v0.115.0. v0.2.1/v0.2.2/v0.2.3 are signed and tagged.', '',
         'The [2026-10-03 planning revision](plan-revision-2026-10-03.md) records moved owners and qualification limits. Unpublished version assignments changed; the supplied source-version mapping remains intact.', '',
@@ -250,13 +251,12 @@ def build():
         for row in group:
             version = row['version']
             predecessor = row.get('baseline_patch') or ', '.join(row['depends_on']) or 'empty initialized repository'
-            if version == '0.11.0':
-                predecessor += ' after its signed release'
-            milestone = ('tagged. [Assessment](../../security/pentest/v' + version + '.md)'
-                         if row['status'] == 'tagged' else 'planned')
+            milestone = {'tagged': f'tagged. [Assessment](../../security/pentest/v{version}.md)',
+                         'development': f'development checkpoint. [Checks and limits](../../release-notes/v{version}.md)',
+                         'planned': 'planned'}[row['status']]
             stop = (f'v{version} was tagged after its scoped review. The linked report defines the assessed boundary.'
                     if row['status'] == 'tagged' else
-                    f'v{version} implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.')
+                    f'Record v{version} as one tested commit. Include this change in the next maintainer pentest before release.')
             prerequisite_note = (' Required qualified prerequisites: ' + ', '.join(row['prerequisites']) +
                 '; PostgreSQL minimal lease/fencing implementation must already pass.') if row.get('prerequisites') else ''
             text += [f'## v{version} — {row["title"]}', '', f'**Status:** {milestone}.', '',
@@ -294,7 +294,7 @@ def build():
     (DOCS / 'VERSION_PLAN.md').write_text('# Runasmidja Version Plan\n\nThe authoritative [release plan](RELEASE_PLAN.md) links every detailed handoff.\n\n' +
         f'Pre-1.0: 0.1.0 through {rows[-1]["version"]}, then actual further passes starting at v{continuation} as required. RCs and 1.0 are evidence gates, not dates.\n\n' +
         'The [phase data](roadmap/phase-z.json) and remaining phase files preserve source-version mappings, predecessors, original acceptance and additive strict verification. Regenerate with `python3 scripts/build_plan.py`; every original baseline release has at least one mapped owner.\n\n' +
-        'Signed through v0.10.0. The v0.10.1 maintenance candidate precedes v0.11.0. Compatible patch releases retain separate scopes and assessments.\n\n' +
+        f'Signed through v0.10.0. After the v0.10.1 patch, development checkpoints run through v0.{DEVELOPMENT_THROUGH}.0. Each commit preserves an independent test boundary for later assessment.\n\n' +
         'Owners through v0.371.0 are unchanged. [O2](releases/phase-o2.md) covers v0.372.0–v0.378.0 migration checks. [O3](releases/phase-o3.md) covers v0.379.0–v0.385.0 guidance and optional assistance. [P](releases/phase-p.md) moves from v0.372.0–v0.386.0 to v0.386.0–v0.400.0.\n\n' +
         'The [earlier gap reconciliation](gap-reconciliation-2026-10-03.md) retains its historical numbering. See the [review](review-2027-01-01.md) for updated owners.\n')
     print(f'Rendered {len(rows)} pre-1.0 milestones, through {rows[-1]["version"]}')

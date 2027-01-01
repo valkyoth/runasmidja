@@ -33,6 +33,7 @@ records automated and live checks. v0.10.1 still needs a maintainer pentest.
 | Fixture ownership/drift | Released v0.5.0 | Project/service/instance labels before network/volume/container reuse and stop; pinned image ID checked. Expected launch settings and effective mounts/limits/ports/network checked; network and volume identities retained privately. Host administration remains trusted |
 | Wolfi Valkey fixture | Implemented; v0.2.2 maintainer accepted | Exact version/base, auth/ACL/key denials, real eviction, kernel restrictions, outage/restart/nonpersistence and preserved-instance-only official rollback; nonzero host/container UID and selected-engine rootless enforcement |
 | Valkey expiry evidence | Released v0.7.0 | Prefix-scoped PTTL, decreasing positive lifetime, missing-key and nil GET witnesses on the same connection |
+| Service lifecycle and forwarding | v0.11.0 development | Repeated starts, late readiness denial, private HTTP loopback and proxy outage tests. See [limits](../deploy/podman/fluxheim/README.md) |
 | Probe parsing and custody | v0.10.1 candidate | One connection deadline, strict health request shape and exact replies, owned scratch and Wolfi processes |
 | Vault and database | v0.10.1 candidate | Private TLS 1.3 trust, no key logging, policy and grant bounds, immutable PostgreSQL authentication rules, 20 denial profiles |
 | Evidence integrity | v0.10.1 candidate | Bounded strict JSON, unique scan references, archive locks, Cargo graph comparison and explicit review fields |

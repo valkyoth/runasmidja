@@ -3,7 +3,7 @@
 Signed through [v0.10.0](../release-notes/v0.10.0.md). The
 [v0.10.1 maintenance candidate](releases/v0.10.1-scope.md) is under review.
 The [foundation review](review-2027-01-01.md) lists measured behavior and
-remaining gaps. The next feature pass is v0.11.0.
+remaining gaps. The [version plan](VERSION_PLAN.md) tracks the current development checkpoint.
 
 The goal is a complete modern CyberChef-style online website, reusable Rust
 engine and durable public API. Users visit a normal hosted website; ordinary
@@ -20,10 +20,11 @@ The [gap reconciliation](gap-reconciliation-2026-10-03.md) records verified gaps
 corrections and original version owners. [Current numbering](VERSION_PLAN.md) supersedes its phase P assignments. All 240 reference acceptances remain,
 with additive strict verification and the [G0–G7 contract](VERIFICATION_GATES.md).
 
-Use the maintainer's [release loop](RELEASE_RUNBOOK.md): build and verify, stop
-for their pentest, committing completed candidates locally as needed. Fix/retest
-until green and finalize the assessment. They push; repeat
-the GitHub fix loop until green and wait for their explicit tag/push instruction.
+Use the [development loop](RELEASE_RUNBOOK.md). Each version is one tested
+local commit with its scope, checks and limitations. Continue in order.
+At a review break give the maintainer the exact range, including the last
+signed release for cumulative assessment. A checkpoint confers no release
+authority. The maintainer decides acceptance, pushing and tagging.
 
 The [browser security profiles](BROWSER_SECURITY_PROFILES.md) close the origin
 threat-model gap: separate local/remote origins, independently verified signed

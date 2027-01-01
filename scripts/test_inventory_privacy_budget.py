@@ -56,8 +56,8 @@ class PrivacyBudgetTests(unittest.TestCase):
         self.assertFalse(list((self.root/'private').glob('*.cdx.json')))
 
     def test_entry_and_directory_limits_include_nonjson_files(self):
-        # The initial tree has one images directory and six canonical reports.
-        with patch.object(policy, 'MAX_PUBLIC_ENTRIES', 7):
+        # The boundary includes the images directory and every canonical report.
+        with patch.object(policy, 'MAX_PUBLIC_ENTRIES', 1 + len(policy.PUBLIC_SERVICES)):
             self.assertEqual(policy.check_sboms(self.root), [])
             for name in ('extra.txt', 'extra-directory'):
                 path = self.images/name

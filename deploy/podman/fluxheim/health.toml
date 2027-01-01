@@ -1,0 +1,62 @@
+# Rootless loopback health fixture only. No proxy trust, TLS, cache or admin route.
+[server]
+listen = ["127.0.0.1:8080"]
+default_vhost = "probe"
+trusted_proxies = []
+
+[server.process]
+daemon = false
+threads = 1
+pid_file = "/run/fluxheim/test.pid"
+upgrade_sock = "/run/fluxheim/test.sock"
+certificate_reload_sock = "/run/fluxheim/reload.sock"
+grace_period_seconds = 1
+graceful_shutdown_timeout_seconds = 2
+
+[server.limits]
+max_request_header_bytes = "4KiB"
+max_uri_bytes = "1KiB"
+max_request_headers = 32
+max_request_body_bytes = "1KiB"
+
+[logging]
+level = "error"
+target = "stderr"
+
+[logging.access]
+enabled = false
+
+[tls]
+enabled = false
+
+[cache]
+enabled = false
+
+[headers.request]
+enabled = true
+strip_inbound_client_ip_headers = true
+x_forwarded_for = "replace"
+x_real_ip = true
+x_forwarded_host = true
+x_forwarded_proto = true
+forwarded = false
+remove = ["forwarded", "x-forwarded-port"]
+
+[[vhosts]]
+name = "probe"
+hosts = ["localhost"]
+
+[[vhosts.routes]]
+name = "health"
+path_exact = "/healthz"
+methods = ["GET"]
+
+[vhosts.routes.proxy]
+upstreams = ["127.0.0.1:18080"]
+upstream_tls = false
+connect_timeout_secs = 1
+read_timeout_secs = 1
+send_timeout_secs = 1
+downstream_read_timeout_secs = 2
+downstream_write_timeout_secs = 2
+downstream_total_response_timeout_secs = 3

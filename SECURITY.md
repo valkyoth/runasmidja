@@ -31,8 +31,10 @@ Do not disclose exploitable details in public issues before remediation.
 Run scripts/checks.sh, current freshness checks, cargo deny check and cargo audit
 --deny warnings before releases; real service/browser/provider/fault tests apply
 to the feature being claimed. Keep security docs, limitations, CHANGELOG and
-release notes with each pass. Every minor/patch/RC/tag needs an exact-source
-pentest and tested remediation; RETEST REQUIRED never qualifies as PASS.
+release notes with each pass. Each development version is a tested local
+commit. The maintainer can assess multiple checkpoints together. Actual
+releases and tags require exact-source assessment and tested remediation.
+RETEST REQUIRED never qualifies as PASS.
 The maintainer performs that pentest. Completed candidate work may be committed
 locally for their retest; a commit does not attest acceptance. The maintainer
 pushes unless they explicitly delegate it. GitHub failures follow the

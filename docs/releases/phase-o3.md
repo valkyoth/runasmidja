@@ -18,7 +18,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Round-trip native and browser cases, including empty bytes, non-UTF-8 data, revision drift, quota failure and cancellation. Imported cases remain inert. Secret-derived hashes and bytes never appear in a support bundle. Exercise keyboard-only and no-model use, real browser isolation, offline operation, stale results and disclosure canaries. Apply the [assistance contract](../GUIDED_RECIPES.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.379.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.379.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.380.0 — Accessible recipe guidance without a model
 
@@ -34,7 +34,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Complete a guided decode, fix an incompatible input, compare two revisions and start over using only keyboard and screen reader. No account, model, persistence, search server or network request is needed. Exercise keyboard-only and no-model use, real browser isolation, offline operation, stale results and disclosure canaries. Apply the [assistance contract](../GUIDED_RECIPES.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.380.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.380.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.381.0 — Assistant proposal and privacy contract
 
@@ -50,7 +50,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Use a deterministic fake provider to reject unknown operations, nested instructions, duplicate or oversized fields, sensitive arguments, URLs, capability changes and stale generations. Run the entire workbench with this port disabled. Exercise keyboard-only and no-model use, real browser isolation, offline operation, stale results and disclosure canaries. Apply the [assistance contract](../GUIDED_RECIPES.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.381.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.381.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.382.0 — Optional local inference pack
 
@@ -66,7 +66,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Test tampering, unsupported devices, offline cold start, low memory, stalled inference, hard termination, removal and zero network fallback. If no provider qualifies, ship the disabled profile with evidence and defer the model. Never mark untested inference as passing. Exercise keyboard-only and no-model use, real browser isolation, offline operation, stale results and disclosure canaries. Apply the [assistance contract](../GUIDED_RECIPES.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.382.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.382.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.383.0 — Review and apply suggested recipe edits
 
@@ -82,7 +82,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Check stale and revoked operations, prompt injection, cancellation, screen-reader focus, declined edits and concurrent changes. Applying never executes, uploads, persists, grants capability or requests a secret. Exercise keyboard-only and no-model use, real browser isolation, offline operation, stale results and disclosure canaries. Apply the [assistance contract](../GUIDED_RECIPES.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.383.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.383.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.384.0 — Assistant disclosure and usefulness assessment
 
@@ -98,7 +98,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Inspect messages, storage, network and diagnostics for canaries. Require zero unauthorized actions or disclosures. Failures disable the model. Document completion, wrong suggestions, correction effort, abstention and residual limits for each supported target. Exercise keyboard-only and no-model use, real browser isolation, offline operation, stale results and disclosure canaries. Apply the [assistance contract](../GUIDED_RECIPES.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.384.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.384.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.385.0 — Integrated profile recovery rehearsal
 
@@ -114,4 +114,4 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Start from a clean browser and host. Run the no-model profile offline, repeat with each admitted pack, revoke one pack and restore from backup. No retry may widen permissions or lower the cryptographic minimum. Record current evidence for every enabled combination before scope freeze. Exercise keyboard-only and no-model use, real browser isolation, offline operation, stale results and disclosure canaries. Apply the [assistance contract](../GUIDED_RECIPES.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.385.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.385.0 as one tested commit. Include this change in the next maintainer pentest before release.

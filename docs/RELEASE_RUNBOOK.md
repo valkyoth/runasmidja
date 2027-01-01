@@ -1,10 +1,26 @@
 # Release Runbook
 
-Every minor, patch, RC and production tag needs implementation scope, tests,
-security review, release notes, SBOM and an exact-source pentest. This repository
-setup creates a candidate; it does not tag, publish or attest that pentest passed.
-The maintainer performs the pentest and decides when it is green. No external
-assessor or additional approval service is required for this working loop.
+## Development checkpoints
+
+From v0.11.0 work through one bounded version at a time. First freeze its
+scope, tests and expected limits. Run the common gate and the relevant
+runtime and failure checks. Fix regressions before recording the version as
+one local commit with implementation, tests, inventory and release notes.
+Continue directly to the next pass. Skip separate pentest stops and report
+commits during this development loop. Never infer a PASS or publish a tag.
+
+At a break, collect `git log --reverse --oneline v0.10.0..HEAD` and
+`python3 scripts/check_release.py --describe X.Y.Z` on a clean checkout.
+The scope points to the last signed release for cumulative coverage.
+Use `git show <commit>` for a single checkpoint. Record the range actually
+tested and any limitations, including skipped optional hosts. Keep local
+scratch reports out of Git. A review of earlier checkpoints cannot attest
+later code.
+
+## When the maintainer selects a release
+
+The following procedure applies to an actual release candidate or tag.
+The maintainer performs the pentest and decides acceptance.
 
 1. Capture exact bounded scope, public behavior, numeric limits and test IDs.
 2. Implement one pass and run common and release-specific gates, including real
@@ -38,9 +54,8 @@ assessor or additional approval service is required for this working loop.
    Tag authorization does not implicitly authorize publishing distributions.
    Keep hashes/notices/SBOM with separately approved distributions.
 
-This loop starts at 0.1.0 and repeats for each bounded version. Do not start the
-next version while the current candidate is awaiting pentest, GitHub results or
-the maintainer's tag instruction. Local commits do not authorize pushing or tagging.
+This release procedure does not pause ordinary checkpoint development.
+Local commits do not authorize pushing or tagging.
 
 From v0.10.0 the [evidence procedure](RELEASE_EVIDENCE.md) fixes the scoped
 participants, target checks and inventory hashes. Use `--describe` on the

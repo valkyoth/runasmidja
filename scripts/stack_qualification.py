@@ -189,6 +189,26 @@ def collisions():
     print('Real wrong-label container/network/volume and stop denials: PASS')
 
 
+def running_ids():
+    result = {}
+    for service, name in NAMES.items():
+        info = owned('container', name, service)
+        require(info and info['State']['Running'] is True, 'Missing running service')
+        pid = info['State']['Pid']
+        require(type(pid) is int and pid > 0, 'Invalid running process')
+        result[service] = (info['Id'], pid, info['State']['StartedAt'])
+    return result
+
+
+def repeat_start():
+    before = running_ids()
+    credentials = provisioning_values()
+    stack.up()
+    require(running_ids() == before, 'Second startup replaced a running service')
+    require(provisioning_values() == credentials, 'Second startup changed credentials')
+    print('Repeated startup retained inspected container IDs, PIDs, start times and credentials: PASS')
+
+
 def qualify():
     from stack_common import require_rootless
     require_rootless()
@@ -198,6 +218,7 @@ def qualify():
     else:
         print('Retained fixture: initial empty-state test belongs to the first qualification run.')
         stack.up()
+    repeat_start()
     smoke()
     if bootstrap_root:
         leakage(provisioning_values(), bootstrap_root)

@@ -28,8 +28,13 @@ class PlanTests(unittest.TestCase):
                 self.assertEqual(row['status'], 'tagged')
                 self.assertIn(f'[Assessment](../../security/pentest/v{row["version"]}.md)', document)
             else:
-                self.assertIn(f'v{row["version"]} implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.', document)
-                self.assertEqual(row['status'], 'planned')
+                self.assertIn(f'Record v{row["version"]} as one tested commit. Include this change in the next maintainer pentest before release.', document)
+                if index <= build_plan.DEVELOPMENT_THROUGH:
+                    self.assertEqual(row['status'], 'development')
+                    for name in ('release-notes/v{}.md', 'docs/releases/v{}-scope.toml', 'docs/releases/v{}-scope.md'):
+                        self.assertTrue((ROOT / name.format(row['version'])).is_file())
+                else:
+                    self.assertEqual(row['status'], 'planned')
         self.assertEqual(sum(row['source_version'] is not None for row in rows), 345)
         self.assertEqual(rows[10]['baseline_patch'], '0.10.1')
         self.assertEqual(rows[10]['title'], 'Service lifecycle harness')

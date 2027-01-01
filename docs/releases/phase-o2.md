@@ -18,7 +18,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Remove or mislabel one service hop, signing root, retained backup or provider. The assessment must detect each gap. A hybrid connection cannot make a classical certificate or stored envelope pass. Record the exact suite, role, provider, target and negative results. Keep unsupported paths disabled. Apply the [migration policy](../POST_QUANTUM.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.372.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.372.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.373.0 — ML-KEM provider qualification
 
@@ -34,7 +34,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Use independent published vectors and a second implementation for interoperability. Check input sizes, provider failure, entropy denial, scratch limits and cleanup. External protocol failures release no unauthenticated data or decapsulation diagnostics. Record the exact suite, role, provider, target and negative results. Keep unsupported paths disabled. Apply the [migration policy](../POST_QUANTUM.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.373.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.373.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.374.0 — ML-DSA signature provider qualification
 
@@ -50,7 +50,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Cross-verify independent fixtures. Reject altered context, purpose, payload, parameter set, untrusted or revoked keys and unsupported formats. Measure signature size, verification cost and bounded batch failure. Record the exact suite, role, provider, target and negative results. Keep unsupported paths disabled. Apply the [migration policy](../POST_QUANTUM.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.374.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.374.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.375.0 — Hybrid transport interoperability
 
@@ -66,7 +66,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Test fresh connections, retry, resumption, proxies, fragmented handshakes, timeout and incompatible peers. Required hybrid connections reject classical negotiation, unproved resumptions and fallback. Record any compatibility exceptions by hop. Record the exact suite, role, provider, target and negative results. Keep unsupported paths disabled. Apply the [migration policy](../POST_QUANTUM.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.375.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.375.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.376.0 — Peer authentication and trust rollover
 
@@ -82,7 +82,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Test wrong name, issuer, algorithm, purpose, dates, stale trust store and revoked intermediate on both proxy legs and service clients. Deny a required profile when a peer or a managed issuer cannot meet it. Record the exact suite, role, provider, target and negative results. Keep unsupported paths disabled. Apply the [migration policy](../POST_QUANTUM.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.376.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.376.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.377.0 — Stored-data migration and recovery
 
@@ -98,7 +98,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Restore a pre-transition backup in isolation. Interrupt at every commit boundary, retry without loss, reject old writes and reject rolled-back policy. Reconcile all retained copies before retiring a key. Record the exact suite, role, provider, target and negative results. Keep unsupported paths disabled. Apply the [migration policy](../POST_QUANTUM.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.377.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.377.0 as one tested commit. Include this change in the next maintainer pentest before release.
 
 ## v0.378.0 — Independent dual-signature release verification
 
@@ -114,4 +114,4 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Verification:** Require both signatures for the dual profile. Test stripping, mismatched manifests, stale epochs, substituted roots, compromised-key recovery, new device bootstrap and disconnected verification. Record the exact suite, role, provider, target and negative results. Keep unsupported paths disabled. Apply the [migration policy](../POST_QUANTUM.md). Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
-**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v0.378.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
+**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. Record v0.378.0 as one tested commit. Include this change in the next maintainer pentest before release.

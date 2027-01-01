@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 — development checkpoint
+
+Check repeated startup, deadlines, service recovery and real private Fluxheim routing. Record one tested commit per development version. [Notes](release-notes/v0.11.0.md).
+
 ## 0.10.1 — candidate
 
 Harden the development probe, OpenBao grants, PostgreSQL authentication,

@@ -14,6 +14,7 @@ original dates and do not authorize execution with current pins.
 
 | Image | Components | Findings | Disposition |
 | --- | ---: | --- | --- |
+| Fluxheim v1.8.3 proxy-wolfi | 26 | 0 blocking in scanner inventory | Development smoke only. [Rust dependencies and limitations](../../deploy/podman/fluxheim/README.md) |
 | Wolfi OpenBao 2.7.4 | 319 | 1 HIGH (CVE-2026-116587) | Accepted risk for synthetic development only; not clean |
 | Wolfi/PostgreSQL 19.0 | 29 | 0 blocking | Verified source/base and local archive binding |
 | Wolfi Valkey 9.2.2 | 25 | 0 blocking | Signed index binds platform leaf |

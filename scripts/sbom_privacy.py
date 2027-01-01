@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from strict_json import parse_json as parse_public_json
 from inventory_privacy import reject_private_paths
 
-PUBLIC_SERVICES = frozenset(('openbao', 'postgres', 'probe', 'probe-base', 'valkey', 'wolfi-base'))
+PUBLIC_SERVICES = frozenset(('fluxheim', 'openbao', 'postgres', 'probe', 'probe-base', 'valkey', 'wolfi-base'))
 
 
 def public_sbom(evidence, service, image, root, extra_roots=()):

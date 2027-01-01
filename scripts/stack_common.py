@@ -36,16 +36,21 @@ def podman(*args, **kwargs):
     return guarded(run, *args, **kwargs)
 
 def wait_for(check):
+    """Only results observed strictly before the readiness deadline qualify."""
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         try:
             value = check()
-            if value:
-                return value
-        except (RuntimeError, OSError, urllib.error.URLError):
-            pass
-        time.sleep(0.3)
+        except (RuntimeError, OSError):
+            value = None
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        if value:
+            return value
+        time.sleep(min(0.3, remaining))
     raise RuntimeError('service readiness timed out')
+
 
 class BaoError(RuntimeError):
     """HTTP status without a secret-bearing response body."""

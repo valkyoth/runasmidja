@@ -63,10 +63,9 @@ def verify(port):
     for content in REJECTED:
         require(request(port, content) == FAILURE, 'health probe accepted a forbidden route or invalid header')
 
-def scratch_smoke():
+def scratch_image():
     from probe_image import BINARY, MAX_BINARY
     from postgres_image import bounded_hash
-    from probe_runtime import qualify
     require_rootless(run_bounded)
     subprocess.run(['cargo', 'build', '--locked', '-p', 'runasmidja-server', '--release',
                     '--target', 'x86_64-unknown-linux-musl', '--target-dir', str(ROOT / 'target')],
@@ -84,7 +83,14 @@ def scratch_smoke():
                '--iidfile', str(state / 'image.id'), str(context))
         image = (state / 'image.id').read_text().strip()
         require(re.fullmatch(r'sha256:[0-9a-f]{64}', image), 'Invalid scratch image identity')
-        qualify(image, digest, state, str(uuid.uuid4()), scratch=True)
+        return image, digest
+
+
+def scratch_smoke():
+    from probe_runtime import qualify
+    image, digest = scratch_image()
+    with tempfile.TemporaryDirectory() as folder:
+        qualify(image, digest, Path(folder), str(uuid.uuid4()), scratch=True)
 
 def ready_port(process, timeout=5):
     deadline = time.monotonic() + timeout

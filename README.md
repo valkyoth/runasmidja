@@ -28,13 +28,10 @@ also provides portable Rust scaffolding, disposable Linux services and local
 security checks. The browser workbench and transformation engine are planned.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.10.1 candidate](release-notes/v0.10.1.md) updates the toolchain and
-hardens the probe, service credentials, image admission and release checks.
-Its [maintainer assessment](security/pentest/v0.10.1.md) is pending.
-Run `python3 scripts/check_release.py --describe 0.10.1` on the clean
-candidate to print the exact source and inventory hashes. See the
-[review results](docs/review-2027-01-01.md) and
-[assessment procedure](docs/RELEASE_EVIDENCE.md).
+The [v0.11.0 development checkpoint](release-notes/v0.11.0.md) is untagged.
+Each checkpoint has its own tests and commit. Maintainer assessment is
+deferred. Run `python3 scripts/check_release.py --describe 0.11.0` on the
+clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the
@@ -56,7 +53,14 @@ image scans and real service tests run locally before pushing. See the
   v1.0.0 is the first production website/API release. Desktop and mobile
   clients follow later.
 
-## Development
+## Local quick start
+
+With rustup installed, run `cargo run --locked -p runasmidja-server -- 18080`.
+From another terminal try `curl --fail http://127.0.0.1:18080/healthz`.
+This private development listener responds with `ok`. Stop it with Ctrl+C.
+It needs no containers, account, database, vault or scanner.
+
+## Contributor checks
 
 Rust **1.101.0**, edition 2024, EUPL-1.2. Weekly automation checks stable Rust,
 crates, security tools, the pinned tooling-only PyYAML parser, GitHub Actions and
@@ -67,13 +71,17 @@ environment. All six Rust packages use only first-party dependencies. See [workf
 rustup target add --toolchain 1.101.0 thumbv7em-none-eabihf wasm32-unknown-unknown
 scripts/install_python_tools.sh
 scripts/checks.sh
-cargo run -p runasmidja-server -- 18080
 ```
 
-In a second terminal run `curl --fail http://127.0.0.1:18080/healthz`.
-The development probe accepts only a narrow HTTP/1.1 subset. Keep it on
-loopback and stop it with Ctrl+C. The future public API needs a separate HTTP
-adapter. To run the service checks below, use Linux with rootless Podman,
+## Optional service tests
+
+To exercise only the health probe behind [Fluxheim](deploy/podman/fluxheim/README.md)
+run `python3 scripts/qualify_fluxheim.py` on Linux with rootless Podman.
+This isolated smoke test uses no project secrets and publishes no ports.
+[Deployment choices](docs/CONTAINER_DEPLOYMENT_PLAN.md) separate local use,
+an operator's own services and the strict reference fixtures.
+
+To run the **maintainer stack** below, use Linux with rootless Podman,
 the [documented prerequisites](docs/local-stack.md) and TLS key logging
 disabled. Vault access refuses a set `SSLKEYLOGFILE`.
 

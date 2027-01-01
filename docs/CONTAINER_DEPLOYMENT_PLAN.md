@@ -2,9 +2,34 @@
 
 The probe, Valkey and OpenBao packaging passes were tagged in v0.2.1–v0.2.3.
 The [v0.10.1 review](review-2027-01-01.md) refreshes images and runtime
-checks. See the [400-pass plan](RELEASE_PLAN.md). v0.11.0 still owns the
-official Fluxheim Wolfi image. Inventory TLS endpoints, trust anchors and
-upstream legs as part of [post-quantum migration](POST_QUANTUM.md).
+checks. See the [400-pass plan](RELEASE_PLAN.md) and
+[Fluxheim health test](../deploy/podman/fluxheim/README.md).
+
+## Deployment choices
+
+1. **Local workbench.** Default browser-local transformations and native
+   examples must work without Podman, a vault, a database, a model or a
+   service account. No background service discovery, uploads or credentials.
+2. **Operator-managed services.** Hosted adapters accept explicit endpoints,
+   trust roots and capabilities. The operator owns the servers, images,
+   signature and registry policy, updates and backups. Test the actual API,
+   compatible version, permissions, fault handling and transport. Avoid
+   inspecting, starting, stopping, migrating or replacing arbitrary external
+   containers. Keep project secrets in OpenBao. Unsupported profiles fail
+   clearly with local processing still available. Search and caching are
+   optional. Direct hosting and proxy hosting are separate profiles.
+3. **Project reference fixtures.** Keep `scripts/stack.py` isolated and strict
+   for repeatable maintainer tests. Podman and scanner requirements here do
+   not apply to ordinary installations. The independent Fluxheim smoke
+   uses an official pinned public image only for synthetic loopback traffic.
+   It does not initialize or join the database or vault network.
+
+The hosted adapters are planned. At v0.17, v0.107–0.108, v0.115–0.116 and v0.122,
+exercise the protocol against a supplied endpoint separately from lifecycle
+tests. Never treat an external instance as disposable. v0.129.0 qualifies
+the full deployment matrix including provider provenance, signatures and
+image-specific inventories. v0.130.0 and v0.133.0 verify trust and isolation.
+Retain existing reference evidence with its own lifetime and limitations.
 
 ## Decision and maintenance scope
 
@@ -65,8 +90,8 @@ into portable defaults or exposed directly to a browser.
 Fluxheim is a required reverse-proxy qualification target in addition to direct
 execution. Its sibling repository contains `containers/Containerfile.wolfi` and
 documents a focused `proxy-wolfi` image at GHCR/Quay. Use only Fluxheim's official
-published Wolfi proxy image, pinned by immutable digest after current-version,
-publisher/issuer/platform, inventory and scan review. Runasmidja does not build or
+published Wolfi proxy image for our reference test. Pin its immutable digest
+and record observed version, publisher, platform and scan coverage. Runasmidja does not build or
 repackage Fluxheim. The sibling path and its present README version are not
 required build dependencies. Do not change the sibling project as part of
 Runasmidja work.
@@ -80,9 +105,9 @@ upstream outage/restart, rejected routes/methods, bounded timeouts and spoofed
 forwarding headers. Freeze the exact trust/HTTP/TLS subset in that pass's scope;
 health-only evidence does not attest sessions, uploads, browsers or production.
 
-**v0.12.0 — freshness/supply chain:** monitor Fluxheim release, admitted image,
-base and package/source materials with the existing product freshness gate.
-Pin exact publisher/issuer/architecture and retain per-image scans/SBOMs. Local
+**v0.12.0 — freshness/supply chain:** track the official Fluxheim release,
+source and reference tag. Keep full image verification with the deployment
+owner. Local
 Tumbleweed/Podman package drift remains outside this gate.
 
 **v0.129.0 — server deployment:** qualify the actual website/API both directly and

@@ -1,0 +1,17 @@
+schema = 1
+version = "0.11.0"
+baseline = "v0.10.0"
+baseline_commit = "dcbc6a11c318385639835a306b64e53532b8fe39"
+assessor = "eldryoth"
+reviewer = "eldryoth"
+artifacts = ["sbom/runasmidja.cdx.json", "sbom/workflow-tooling.cdx.json", "sbom/images/fluxheim.cdx.json", "sbom/images/postgres.cdx.json", "sbom/images/openbao.cdx.json", "sbom/images/valkey.cdx.json"]
+
+[targets]
+linux = "scripts/checks.sh"
+portable = "scripts/check_no_std.sh (native, thumbv7em-none-eabihf, wasm32-unknown-unknown)"
+optimized = "PYTHONOPTIMIZE=2 .local/check-tools/bin/python3 -m unittest discover -s scripts"
+supply = "cargo deny check && cargo audit --deny warnings"
+services = "RUNASMIDJA_STACK_ID=v011-lifecycle python3 scripts/stack_qualification.py"
+direct = "python3 scripts/smoke_probe.py && python3 scripts/smoke_probe.py --container"
+fluxheim = "python3 scripts/qualify_fluxheim.py"
+freshness = "python3 scripts/check_freshness.py"
