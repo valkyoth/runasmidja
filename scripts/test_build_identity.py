@@ -10,6 +10,27 @@ GOOD = {'client_token': 'fixture', 'policies': ['work-registry'], 'token_policie
 
 
 class IdentityTests(unittest.TestCase):
+    def test_identity_profiles_are_dedicated_even_after_custody_expires(self):
+        import build_identity_fixture as fixture
+        import qualify_build_identity as qualification
+        original = work.FIXTURE_INSTANCE
+        self.assertTrue(work.identity_fixture(original))
+        self.assertTrue(work.identity_fixture(original + '-0123456789ab'))
+        for name in ('v0101-services', 'v090-identity', 'ordinary', original + '-',
+                     original + '-0123456789a', original + '-0123456789abc',
+                     original + '-0123456789ag', original + '-0123456789ab\n', None):
+            self.assertFalse(work.identity_fixture(name))
+            with patch.object(fixture, 'INSTANCE', name), patch.object(fixture, 'bao') as api:
+                with self.assertRaises(RuntimeError):
+                    fixture.configure('fixture')
+                api.assert_not_called()
+            with patch.object(qualification, 'INSTANCE', name), self.assertRaises(RuntimeError):
+                qualification.qualify()
+            with patch.object(provider, 'INSTANCE', name), patch.object(provider, 'developer_registry') as login:
+                with self.assertRaises(SystemExit):
+                    provider.main()
+                login.assert_not_called()
+
     def test_exact_purpose_and_github_trust_configuration(self):
         self.assertEqual(work.github_config(), {'oidc_discovery_url': work.GITHUB,
             'bound_issuer': work.GITHUB, 'jwt_supported_algs': ['RS256']})

@@ -121,7 +121,7 @@ class AdmissionTests(unittest.TestCase):
     def test_probe_archive_scans_bind_bytes_without_postgres_metadata(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(gate, 'EVIDENCE', Path(folder)):
             path = Path(folder) / 'image.tar'; identity = archive(path)
-            report = json.dumps({'bomFormat': 'CycloneDX', 'components': [{'name': 'wolfi-baselayout'}]})
+            report = json.dumps({'bomFormat': 'CycloneDX', 'specVersion':'1.7', 'components': [{'name': 'wolfi-baselayout', 'type': 'library', 'bom-ref': 'os'}]})
             def scanner(*args, **kwargs): return SimpleNamespace(stdout=report)
             check = lambda: image.archive_binding(path, identity)
             with patch.object(gate, 'run_bounded', side_effect=scanner):
@@ -148,7 +148,7 @@ class AdmissionTests(unittest.TestCase):
         policy['probe-base']['index'] = 'cgr.dev/chainguard/static@' + digest
         signature = json.dumps([{'critical': {'image': {'docker-manifest-digest': digest}}}])
         for payload, valid in ((raw, True), (raw + ' ', False), (raw.replace('amd64', 'arm64'), False)):
-            with patch.object(gate, 'run_bounded', side_effect=[SimpleNamespace(stdout=signature), SimpleNamespace(stdout=payload)]):
+            with patch.object(gate, 'run_bounded', side_effect=[SimpleNamespace(stdout=signature), SimpleNamespace(stdout=payload.encode())]):
                 if valid: self.assertEqual(gate.provenance('probe-base', base, policy, 'cosign'), 'signed-index')
                 else:
                     with self.assertRaises(RuntimeError): gate.provenance('probe-base', base, policy, 'cosign')

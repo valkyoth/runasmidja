@@ -1,8 +1,10 @@
 # Container bases and Fluxheim qualification
 
-Status: v0.2.1 probe, v0.2.2 Valkey and v0.2.3 OpenBao packaging are signed/tagged.
-The current v0.3.0 workflow-policy candidate does not change service images.
-Required Fluxheim coverage and all 386 minor workstreams remain unchanged.
+The probe, Valkey and OpenBao packaging passes were tagged in v0.2.1–v0.2.3.
+The [v0.10.1 review](review-2027-01-01.md) refreshes images and runtime
+checks. See the [400-pass plan](RELEASE_PLAN.md). v0.11.0 still owns the
+official Fluxheim Wolfi image. Inventory TLS endpoints, trust anchors and
+upstream legs as part of [post-quantum migration](POST_QUANTUM.md).
 
 ## Decision and maintenance scope
 

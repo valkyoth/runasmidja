@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:976043cd-55c8-48b4-b56c-23ba74366f7a",
+  "serialNumber": "urn:uuid:a69b9789-2c01-43b9-bb15-a867be405b2b",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T07:09:24+00:00",
+    "timestamp": "2027-01-01T12:50:47+00:00",
     "tools": {
       "components": [
         {
@@ -20,14 +20,14 @@
       ]
     },
     "component": {
-      "bom-ref": "pkg:oci/wolfi-base@sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fwolfi-base",
+      "bom-ref": "pkg:oci/wolfi-base@sha256:2f447fe747b4c5baaed018bf013a85d0058e488d07f29b8d198dbfa3ec97439c?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fwolfi-base",
       "type": "container",
-      "name": "runasmidja/wolfi-base@cgr.dev/chainguard/wolfi-base@sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd",
-      "purl": "pkg:oci/wolfi-base@sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fwolfi-base",
+      "name": "runasmidja/wolfi-base@cgr.dev/chainguard/wolfi-base@sha256:2f447fe747b4c5baaed018bf013a85d0058e488d07f29b8d198dbfa3ec97439c",
+      "purl": "pkg:oci/wolfi-base@sha256:2f447fe747b4c5baaed018bf013a85d0058e488d07f29b8d198dbfa3ec97439c?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fwolfi-base",
       "properties": [
         {
           "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:13868dc76ef8b286c136e20910ba08ce25bd0fc7009dfb57adb0417730e75410"
+          "value": "sha256:0ee40650e5191788dfa28fcb27749ca132fcccfa0ac3892ee545ffc6c054feaa"
         },
         {
           "name": "aquasecurity:trivy:DiffID",
@@ -35,7 +35,7 @@
         },
         {
           "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:46ffdf21cf17f7ca23305061498a297998d4c77383059d165079cfde94497acf"
+          "value": "sha256:3eea64ea586def0ebc2d80bf0eeb746ea3901b4b18680e4e06a8f0542b01ed53"
         },
         {
           "name": "aquasecurity:trivy:DiffID",
@@ -43,7 +43,7 @@
         },
         {
           "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:8bbe6458bab45c3108924b200bbcd5c77601d3decd8874737d61c1b3c66482dc"
+          "value": "sha256:844e519435e7a1fd850376477cdef90ea48df3575a935ed4280d411067dc5a20"
         },
         {
           "name": "aquasecurity:trivy:DiffID",
@@ -55,23 +55,23 @@
         },
         {
           "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:9d1c9722a32dfefe8d5f2da19145bffb5ef101766874b306036cfcd2b2c5a162"
-        },
-        {
-          "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:a0e2b383f6aa0111a9e0e45e9f06cfa6c759e8a1342247ac4df13d1fb3293e11"
-        },
-        {
-          "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
-        },
-        {
-          "name": "aquasecurity:trivy:DiffID",
           "value": "sha256:c77049249d91fe78f3e8aebf20efb151aa6ff5a0d3dd938af712a4aa6e8eee6c"
         },
         {
+          "name": "aquasecurity:trivy:DiffID",
+          "value": "sha256:d033b7ba59a083cbba4bb597f77cb6201d67b4212df1e572249248065637ebc8"
+        },
+        {
+          "name": "aquasecurity:trivy:DiffID",
+          "value": "sha256:d3d42935780b7f35412d414fd2891cee9fd88ae311670bcb9b840734d3f6a6c6"
+        },
+        {
+          "name": "aquasecurity:trivy:DiffID",
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
+        },
+        {
           "name": "aquasecurity:trivy:ImageID",
-          "value": "sha256:d9d39cae7a2588d4d2e1d9a161fff5b81ce9bc0581a3630ed7a958d108004242"
+          "value": "sha256:a2db51c28345ed4e8f3de41649efecf18df3ec79cc4f0c99bcd93752f1acc006"
         },
         {
           "name": "aquasecurity:trivy:Labels:dev.chainguard.image.title",
@@ -83,7 +83,7 @@
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.created",
-          "value": "2026-12-04T22:00:48Z"
+          "value": "2026-12-31T23:56:29Z"
         },
         {
           "name": "aquasecurity:trivy:Labels:org.opencontainers.image.source",
@@ -103,11 +103,11 @@
         },
         {
           "name": "aquasecurity:trivy:Reference",
-          "value": "cgr.dev/chainguard/wolfi-base@sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd"
+          "value": "cgr.dev/chainguard/wolfi-base@sha256:2f447fe747b4c5baaed018bf013a85d0058e488d07f29b8d198dbfa3ec97439c"
         },
         {
           "name": "aquasecurity:trivy:RepoDigest",
-          "value": "cgr.dev/chainguard/wolfi-base@sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd"
+          "value": "cgr.dev/chainguard/wolfi-base@sha256:2f447fe747b4c5baaed018bf013a85d0058e488d07f29b8d198dbfa3ec97439c"
         },
         {
           "name": "aquasecurity:trivy:SchemaVersion",
@@ -115,14 +115,14 @@
         },
         {
           "name": "aquasecurity:trivy:Size",
-          "value": "18660864"
+          "value": "18693632"
         }
       ]
     }
   },
   "components": [
     {
-      "bom-ref": "b304f49b-7148-4707-b26a-bdb2964ea23c",
+      "bom-ref": "2431bdde-27b9-4a69-be37-4c9d281140ea",
       "type": "operating-system",
       "name": "wolfi",
       "version": "20230201",
@@ -302,17 +302,17 @@
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r32?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r43?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "glibc-2.44-locale-posix",
-      "version": "2.44-r32",
+      "version": "2.44-r43",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "5265748f2505f7c750cb8d4d5b1ce257891d8c73"
+          "content": "9b0c8d5187e85bb0b0720041c7c66a13843fb52d"
         }
       ],
       "licenses": [
@@ -322,19 +322,19 @@
           }
         }
       ],
-      "purl": "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r32?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r43?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:a0e2b383f6aa0111a9e0e45e9f06cfa6c759e8a1342247ac4df13d1fb3293e11"
+          "value": "sha256:0ee40650e5191788dfa28fcb27749ca132fcccfa0ac3892ee545ffc6c054feaa"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:aec145734a1882af9a846e4c822240bf645f123c95adfd8a33f8b16155f6ed32"
+          "value": "sha256:cc1b48d3219c7dd97df15877df6278df2a12e3da7eee43cb13cedb7f620af810"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "glibc-2.44-locale-posix@2.44-r32"
+          "value": "glibc-2.44-locale-posix@2.44-r43"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -342,7 +342,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:5265748f2505f7c750cb8d4d5b1ce257891d8c73"
+          "value": "apk-installed-db:sha1:9b0c8d5187e85bb0b0720041c7c66a13843fb52d"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -350,22 +350,22 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "2.44-r32"
+          "value": "2.44-r43"
         }
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "glibc-2.44",
-      "version": "2.44-r32",
+      "version": "2.44-r43",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "057268d13d2dd5f54bde4d717e21db2a1053726e"
+          "content": "91b688940e1dee163450497b2cbeee3e39bf7801"
         }
       ],
       "licenses": [
@@ -375,19 +375,19 @@
           }
         }
       ],
-      "purl": "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:a0e2b383f6aa0111a9e0e45e9f06cfa6c759e8a1342247ac4df13d1fb3293e11"
+          "value": "sha256:0ee40650e5191788dfa28fcb27749ca132fcccfa0ac3892ee545ffc6c054feaa"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:aec145734a1882af9a846e4c822240bf645f123c95adfd8a33f8b16155f6ed32"
+          "value": "sha256:cc1b48d3219c7dd97df15877df6278df2a12e3da7eee43cb13cedb7f620af810"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "glibc-2.44@2.44-r32"
+          "value": "glibc-2.44@2.44-r43"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -395,7 +395,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:057268d13d2dd5f54bde4d717e21db2a1053726e"
+          "value": "apk-installed-db:sha1:91b688940e1dee163450497b2cbeee3e39bf7801"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -403,22 +403,22 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "2.44-r32"
+          "value": "2.44-r43"
         }
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/ld-linux-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/ld-linux-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "ld-linux-2.44",
-      "version": "2.44-r32",
+      "version": "2.44-r43",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "2345d5a4f66480b1417c5f0924160a2767968aaf"
+          "content": "f7e5751ec642b712e81573e7e3dc76626547c033"
         }
       ],
       "licenses": [
@@ -428,19 +428,19 @@
           }
         }
       ],
-      "purl": "pkg:apk/wolfi/ld-linux-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/ld-linux-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:a0e2b383f6aa0111a9e0e45e9f06cfa6c759e8a1342247ac4df13d1fb3293e11"
+          "value": "sha256:0ee40650e5191788dfa28fcb27749ca132fcccfa0ac3892ee545ffc6c054feaa"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:aec145734a1882af9a846e4c822240bf645f123c95adfd8a33f8b16155f6ed32"
+          "value": "sha256:cc1b48d3219c7dd97df15877df6278df2a12e3da7eee43cb13cedb7f620af810"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "ld-linux-2.44@2.44-r32"
+          "value": "ld-linux-2.44@2.44-r43"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -448,7 +448,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:2345d5a4f66480b1417c5f0924160a2767968aaf"
+          "value": "apk-installed-db:sha1:f7e5751ec642b712e81573e7e3dc76626547c033"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -456,7 +456,7 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "2.44-r32"
+          "value": "2.44-r43"
         }
       ]
     },
@@ -620,17 +620,17 @@
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/libcrypt1-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/libcrypt1-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "libcrypt1-2.44",
-      "version": "2.44-r32",
+      "version": "2.44-r43",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "7adec788c304d6ad7425d334fbe6b9fdac5e5702"
+          "content": "555fdf2116624f8c97d64197910e62e8815af723"
         }
       ],
       "licenses": [
@@ -640,19 +640,19 @@
           }
         }
       ],
-      "purl": "pkg:apk/wolfi/libcrypt1-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/libcrypt1-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:a0e2b383f6aa0111a9e0e45e9f06cfa6c759e8a1342247ac4df13d1fb3293e11"
+          "value": "sha256:0ee40650e5191788dfa28fcb27749ca132fcccfa0ac3892ee545ffc6c054feaa"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:aec145734a1882af9a846e4c822240bf645f123c95adfd8a33f8b16155f6ed32"
+          "value": "sha256:cc1b48d3219c7dd97df15877df6278df2a12e3da7eee43cb13cedb7f620af810"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "libcrypt1-2.44@2.44-r32"
+          "value": "libcrypt1-2.44@2.44-r43"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -660,7 +660,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:7adec788c304d6ad7425d334fbe6b9fdac5e5702"
+          "value": "apk-installed-db:sha1:555fdf2116624f8c97d64197910e62e8815af723"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -668,22 +668,22 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "2.44-r32"
+          "value": "2.44-r43"
         }
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/libgcc@16.2.0-r5?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/libgcc@16.2.0-r6?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "libgcc",
-      "version": "16.2.0-r5",
+      "version": "16.2.0-r6",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "bbe3ccec4b4ead2f0141aac776c079edb80bfeaa"
+          "content": "3e8cfa8e61a96f720350c5ce0563e6e95b4ff830"
         }
       ],
       "licenses": [
@@ -691,19 +691,19 @@
           "expression": "GPL-3.0-or-later WITH GCC-exception-3.1"
         }
       ],
-      "purl": "pkg:apk/wolfi/libgcc@16.2.0-r5?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/libgcc@16.2.0-r6?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:9d1c9722a32dfefe8d5f2da19145bffb5ef101766874b306036cfcd2b2c5a162"
+          "value": "sha256:844e519435e7a1fd850376477cdef90ea48df3575a935ed4280d411067dc5a20"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:472b8405705020eec5d75672b7f15cdd25098581c51d90b2da42b850bf4befef"
+          "value": "sha256:2d34d64304a0f8fb9182168042d23b04176f4a6dff539148073abf3c1367bd11"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "libgcc@16.2.0-r5"
+          "value": "libgcc@16.2.0-r6"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -711,7 +711,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:bbe3ccec4b4ead2f0141aac776c079edb80bfeaa"
+          "value": "apk-installed-db:sha1:3e8cfa8e61a96f720350c5ce0563e6e95b4ff830"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -719,7 +719,7 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "16.2.0-r5"
+          "value": "16.2.0-r6"
         }
       ]
     },
@@ -782,17 +782,17 @@
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.4-r0?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "openssl-4.0-libcrypto",
-      "version": "4.0.4-r0",
+      "version": "4.0.5_git20261229-r0",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "010d40bfcef5f967249a1f3a5cae6299aca8c30b"
+          "content": "45a1741f4367352cabead8079da61e437adff416"
         }
       ],
       "licenses": [
@@ -802,19 +802,19 @@
           }
         }
       ],
-      "purl": "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.4-r0?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:13868dc76ef8b286c136e20910ba08ce25bd0fc7009dfb57adb0417730e75410"
+          "value": "sha256:3eea64ea586def0ebc2d80bf0eeb746ea3901b4b18680e4e06a8f0542b01ed53"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:89e27e69bba90ccc6e20235830f623231ec0b812533623a1b64c2face093afd9"
+          "value": "sha256:f2b49e0413f0f04832caea74c53efa3aef6e3470f366c288842a5a6656441ee7"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "openssl-4.0-libcrypto@4.0.4-r0"
+          "value": "openssl-4.0-libcrypto@4.0.5_git20261229-r0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -822,7 +822,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:010d40bfcef5f967249a1f3a5cae6299aca8c30b"
+          "value": "apk-installed-db:sha1:45a1741f4367352cabead8079da61e437adff416"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -830,22 +830,22 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "4.0.4-r0"
+          "value": "4.0.5_git20261229-r0"
         }
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/openssl-4.0-libssl@4.0.4-r0?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/openssl-4.0-libssl@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "openssl-4.0-libssl",
-      "version": "4.0.4-r0",
+      "version": "4.0.5_git20261229-r0",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "552cf2a7aaedb17bcaee579863a4c7d632eef63b"
+          "content": "43e240c4e11713ed9697faddd19707e3b74fbca7"
         }
       ],
       "licenses": [
@@ -855,19 +855,19 @@
           }
         }
       ],
-      "purl": "pkg:apk/wolfi/openssl-4.0-libssl@4.0.4-r0?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/openssl-4.0-libssl@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:13868dc76ef8b286c136e20910ba08ce25bd0fc7009dfb57adb0417730e75410"
+          "value": "sha256:3eea64ea586def0ebc2d80bf0eeb746ea3901b4b18680e4e06a8f0542b01ed53"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:89e27e69bba90ccc6e20235830f623231ec0b812533623a1b64c2face093afd9"
+          "value": "sha256:f2b49e0413f0f04832caea74c53efa3aef6e3470f366c288842a5a6656441ee7"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "openssl-4.0-libssl@4.0.4-r0"
+          "value": "openssl-4.0-libssl@4.0.5_git20261229-r0"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -875,7 +875,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:552cf2a7aaedb17bcaee579863a4c7d632eef63b"
+          "value": "apk-installed-db:sha1:43e240c4e11713ed9697faddd19707e3b74fbca7"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -883,22 +883,22 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "4.0.4-r0"
+          "value": "4.0.5_git20261229-r0"
         }
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.1-r0?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.1-r1?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "openssl-provider-legacy-allowed",
-      "version": "4.1.1-r0",
+      "version": "4.1.1-r1",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "59d64258eec4ed2406e23fc2b28a98dd28d5a4ef"
+          "content": "ca639bcbe2bd46e3ea44469d1da65b9a2be34135"
         }
       ],
       "licenses": [
@@ -908,19 +908,19 @@
           }
         }
       ],
-      "purl": "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.1-r0?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.1-r1?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:46ffdf21cf17f7ca23305061498a297998d4c77383059d165079cfde94497acf"
+          "value": "sha256:d033b7ba59a083cbba4bb597f77cb6201d67b4212df1e572249248065637ebc8"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:84f2b0643486390ffcfaf0108dfce3f967fcb2f594f956a96c5c79873d2b3711"
+          "value": "sha256:78ead7bd5abdef47f8b328ae276da546adee06dd6fdef232c9dd1af86689b653"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "openssl-provider-legacy-allowed@4.1.1-r0"
+          "value": "openssl-provider-legacy-allowed@4.1.1-r1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -928,7 +928,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:59d64258eec4ed2406e23fc2b28a98dd28d5a4ef"
+          "value": "apk-installed-db:sha1:ca639bcbe2bd46e3ea44469d1da65b9a2be34135"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -936,7 +936,219 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "4.1.1-r0"
+          "value": "4.1.1-r1"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:apk/wolfi/pqc-mldsa@1-r0?arch=x86_64&distro=20230201",
+      "type": "library",
+      "supplier": {
+        "name": "wolfi"
+      },
+      "name": "PQC-MLDSA",
+      "version": "1-r0",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "ab6e7c5b10112eb46e69ebd84074969d899aaed3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "NIST-PD"
+          }
+        }
+      ],
+      "purl": "pkg:apk/wolfi/pqc-mldsa@1-r0?arch=x86_64&distro=20230201",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:LayerDiffID",
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
+        },
+        {
+          "name": "aquasecurity:trivy:LayerDigest",
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "PQC-MLDSA@1-r0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "wolfi"
+        },
+        {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "apk-installed-db:sha1:ab6e7c5b10112eb46e69ebd84074969d899aaed3"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcName",
+          "value": "PQC-MLDSA"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcVersion",
+          "value": "1-r0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:apk/wolfi/pqc-mlkem@1-r0?arch=x86_64&distro=20230201",
+      "type": "library",
+      "supplier": {
+        "name": "wolfi"
+      },
+      "name": "PQC-MLKEM",
+      "version": "1-r0",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "4aa0ef394a9757c9ca8a1a925997c3a2874e64c3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "NIST-PD"
+          }
+        }
+      ],
+      "purl": "pkg:apk/wolfi/pqc-mlkem@1-r0?arch=x86_64&distro=20230201",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:LayerDiffID",
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
+        },
+        {
+          "name": "aquasecurity:trivy:LayerDigest",
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "PQC-MLKEM@1-r0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "wolfi"
+        },
+        {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "apk-installed-db:sha1:4aa0ef394a9757c9ca8a1a925997c3a2874e64c3"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcName",
+          "value": "PQC-MLKEM"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcVersion",
+          "value": "1-r0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:apk/wolfi/pqc-rfc-10024@1-r0?arch=x86_64&distro=20230201",
+      "type": "library",
+      "supplier": {
+        "name": "wolfi"
+      },
+      "name": "PQC-RFC-10024",
+      "version": "1-r0",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "5a8b038d328ff6da73c802e4c336a905f6160882"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "LicenseRef-scancode-ietf"
+          }
+        }
+      ],
+      "purl": "pkg:apk/wolfi/pqc-rfc-10024@1-r0?arch=x86_64&distro=20230201",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:LayerDiffID",
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
+        },
+        {
+          "name": "aquasecurity:trivy:LayerDigest",
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "PQC-RFC-10024@1-r0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "wolfi"
+        },
+        {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "apk-installed-db:sha1:5a8b038d328ff6da73c802e4c336a905f6160882"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcName",
+          "value": "PQC-RFC-10024"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcVersion",
+          "value": "1-r0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:apk/wolfi/pqc-slhdsa@1-r0?arch=x86_64&distro=20230201",
+      "type": "library",
+      "supplier": {
+        "name": "wolfi"
+      },
+      "name": "PQC-SLHDSA",
+      "version": "1-r0",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "58c4d6e4439084147564aa7741197fbb7cb2308a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "NIST-PD"
+          }
+        }
+      ],
+      "purl": "pkg:apk/wolfi/pqc-slhdsa@1-r0?arch=x86_64&distro=20230201",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:LayerDiffID",
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
+        },
+        {
+          "name": "aquasecurity:trivy:LayerDigest",
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "PQC-SLHDSA@1-r0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "wolfi"
+        },
+        {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "apk-installed-db:sha1:58c4d6e4439084147564aa7741197fbb7cb2308a"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcName",
+          "value": "PQC-SLHDSA"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcVersion",
+          "value": "1-r0"
         }
       ]
     },
@@ -965,11 +1177,11 @@
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4"
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
@@ -1018,11 +1230,11 @@
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4"
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
@@ -1071,11 +1283,11 @@
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4"
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
@@ -1100,17 +1312,70 @@
       ]
     },
     {
-      "bom-ref": "pkg:apk/wolfi/zlib@1.4-r0?arch=x86_64&distro=20230201",
+      "bom-ref": "pkg:apk/wolfi/wolfi-openssl-cbom@1-r0?arch=x86_64&distro=20230201",
+      "type": "library",
+      "supplier": {
+        "name": "wolfi"
+      },
+      "name": "wolfi-openssl-cbom",
+      "version": "1-r0",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "138670d9a94fa4a66a1070e2c966fe403cce0420"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:apk/wolfi/wolfi-openssl-cbom@1-r0?arch=x86_64&distro=20230201",
+      "properties": [
+        {
+          "name": "aquasecurity:trivy:LayerDiffID",
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
+        },
+        {
+          "name": "aquasecurity:trivy:LayerDigest",
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgID",
+          "value": "wolfi-openssl-cbom@1-r0"
+        },
+        {
+          "name": "aquasecurity:trivy:PkgType",
+          "value": "wolfi"
+        },
+        {
+          "name": "aquasecurity:trivy:SourcedDigest",
+          "value": "apk-installed-db:sha1:138670d9a94fa4a66a1070e2c966fe403cce0420"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcName",
+          "value": "wolfi-openssl-cbom"
+        },
+        {
+          "name": "aquasecurity:trivy:SrcVersion",
+          "value": "1-r0"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:apk/wolfi/zlib@1.4-r1?arch=x86_64&distro=20230201",
       "type": "library",
       "supplier": {
         "name": "wolfi"
       },
       "name": "zlib",
-      "version": "1.4-r0",
+      "version": "1.4-r1",
       "hashes": [
         {
           "alg": "SHA-1",
-          "content": "a95c138829248b399e41df0a3f4e1ad82a91fb7f"
+          "content": "0cbb6ac280f27d2a35e891197e0ddc73b599a1b9"
         }
       ],
       "licenses": [
@@ -1125,19 +1390,19 @@
           }
         }
       ],
-      "purl": "pkg:apk/wolfi/zlib@1.4-r0?arch=x86_64&distro=20230201",
+      "purl": "pkg:apk/wolfi/zlib@1.4-r1?arch=x86_64&distro=20230201",
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+          "value": "sha256:d556b601de817ab0d0bbdef6717364b873b47f89507935eebbfd27c07e5a1df0"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4"
+          "value": "sha256:d46041a75f9acf83e72cf00af556e971c01aea3a1b17d50948316fa5e2cca425"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
-          "value": "zlib@1.4-r0"
+          "value": "zlib@1.4-r1"
         },
         {
           "name": "aquasecurity:trivy:PkgType",
@@ -1145,7 +1410,7 @@
         },
         {
           "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:a95c138829248b399e41df0a3f4e1ad82a91fb7f"
+          "value": "apk-installed-db:sha1:0cbb6ac280f27d2a35e891197e0ddc73b599a1b9"
         },
         {
           "name": "aquasecurity:trivy:SrcName",
@@ -1153,14 +1418,14 @@
         },
         {
           "name": "aquasecurity:trivy:SrcVersion",
-          "value": "1.4-r0"
+          "value": "1.4-r1"
         }
       ]
     }
   ],
   "dependencies": [
     {
-      "ref": "b304f49b-7148-4707-b26a-bdb2964ea23c",
+      "ref": "2431bdde-27b9-4a69-be37-4c9d281140ea",
       "dependsOn": [
         "pkg:apk/wolfi/wolfi-base@1-r8?arch=x86_64&distro=20230201"
       ]
@@ -1169,20 +1434,20 @@
       "ref": "pkg:apk/wolfi/apk-tools@2.14.13-r1?arch=x86_64&distro=20230201",
       "dependsOn": [
         "pkg:apk/wolfi/ca-certificates-bundle@20261118-r0?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/ld-linux-2.44@2.44-r32?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.4-r0?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/openssl-4.0-libssl@4.0.4-r0?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/ld-linux-2.44@2.44-r43?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/openssl-4.0-libssl@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/zlib@1.4-r0?arch=x86_64&distro=20230201"
+        "pkg:apk/wolfi/zlib@1.4-r1?arch=x86_64&distro=20230201"
       ]
     },
     {
       "ref": "pkg:apk/wolfi/busybox@1.38.0-r4?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/ld-linux-2.44@2.44-r32?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/libcrypt1-2.44@2.44-r32?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/ld-linux-2.44@2.44-r43?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/libcrypt1-2.44@2.44-r43?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201"
       ]
     },
@@ -1193,60 +1458,60 @@
       ]
     },
     {
-      "ref": "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r32?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r43?arch=x86_64&distro=20230201",
       "dependsOn": [
         "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r32?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/ld-linux-2.44@2.44-r32?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/libgcc@16.2.0-r5?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r43?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/ld-linux-2.44@2.44-r43?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/libgcc@16.2.0-r6?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "pkg:apk/wolfi/ld-linux-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/ld-linux-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201"
       ]
     },
     {
       "ref": "pkg:apk/wolfi/libbrotlicommon1@1.2.1-r4?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201"
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201"
       ]
     },
     {
       "ref": "pkg:apk/wolfi/libbrotlidec1@1.2.1-r4?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/libbrotlicommon1@1.2.1-r4?arch=x86_64&distro=20230201"
       ]
     },
     {
       "ref": "pkg:apk/wolfi/libbrotlienc1@1.2.1-r4?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/libbrotlicommon1@1.2.1-r4?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "pkg:apk/wolfi/libcrypt1-2.44@2.44-r32?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/libcrypt1-2.44@2.44-r43?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/libxcrypt@4.5.2-r8?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "pkg:apk/wolfi/libgcc@16.2.0-r5?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/libgcc@16.2.0-r6?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/ld-linux-2.44@2.44-r32?arch=x86_64&distro=20230201"
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/ld-linux-2.44@2.44-r43?arch=x86_64&distro=20230201"
       ]
     },
     {
@@ -1254,26 +1519,47 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.4-r0?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/libbrotlidec1@1.2.1-r4?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/libbrotlienc1@1.2.1-r4?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.1-r0?arch=x86_64&distro=20230201"
+        "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.1-r1?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/pqc-mldsa@1-r0?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/pqc-mlkem@1-r0?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/pqc-slhdsa@1-r0?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/wolfi-openssl-cbom@1-r0?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "pkg:apk/wolfi/openssl-4.0-libssl@4.0.4-r0?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/openssl-4.0-libssl@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
-        "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.4-r0?arch=x86_64&distro=20230201"
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.5_git20261229-r0?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/pqc-rfc-10024@1-r0?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.1-r0?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.1-r1?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201"
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201"
       ]
+    },
+    {
+      "ref": "pkg:apk/wolfi/pqc-mldsa@1-r0?arch=x86_64&distro=20230201",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:apk/wolfi/pqc-mlkem@1-r0?arch=x86_64&distro=20230201",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:apk/wolfi/pqc-rfc-10024@1-r0?arch=x86_64&distro=20230201",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:apk/wolfi/pqc-slhdsa@1-r0?arch=x86_64&distro=20230201",
+      "dependsOn": []
     },
     {
       "ref": "pkg:apk/wolfi/wolfi-base@1-r8?arch=x86_64&distro=20230201",
@@ -1294,16 +1580,20 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:apk/wolfi/zlib@1.4-r0?arch=x86_64&distro=20230201",
+      "ref": "pkg:apk/wolfi/wolfi-openssl-cbom@1-r0?arch=x86_64&distro=20230201",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:apk/wolfi/zlib@1.4-r1?arch=x86_64&distro=20230201",
       "dependsOn": [
-        "pkg:apk/wolfi/glibc-2.44@2.44-r32?arch=x86_64&distro=20230201",
+        "pkg:apk/wolfi/glibc-2.44@2.44-r43?arch=x86_64&distro=20230201",
         "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201"
       ]
     },
     {
-      "ref": "pkg:oci/wolfi-base@sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fwolfi-base",
+      "ref": "pkg:oci/wolfi-base@sha256:2f447fe747b4c5baaed018bf013a85d0058e488d07f29b8d198dbfa3ec97439c?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fwolfi-base",
       "dependsOn": [
-        "b304f49b-7148-4707-b26a-bdb2964ea23c"
+        "2431bdde-27b9-4a69-be37-4c9d281140ea"
       ]
     }
   ],

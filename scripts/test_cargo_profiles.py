@@ -15,7 +15,8 @@ class CargoProfiles(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / 'Cargo.toml').write_text('[workspace]\nmembers=["leaf","adapter"]\nresolver="3"\n'
-            '[workspace.lints.rust]\nunsafe_code="forbid"\n')
+            '[workspace.lints.rust]\nunsafe_code="forbid"\n'
+            '[profile.release]\noverflow-checks=true\npanic="abort"\ntrim-paths="all"\nstrip="symbols"\n')
         for name in ('leaf', 'adapter'):
             folder = self.root / name
             (folder / 'src').mkdir(parents=True)
@@ -66,6 +67,30 @@ class CargoProfiles(unittest.TestCase):
     def test_workspace_lint_cannot_be_downgraded(self):
         p=self.root/'Cargo.toml';p.write_text(p.read_text().replace('"forbid"','"warn"'))
         with self.assertRaisesRegex(ValueError,'forbid'):validate(self.root,self.data,self.policy)
+
+    def test_release_profile_and_edition_drift(self):
+        manifest = self.root / 'Cargo.toml'
+        original = manifest.read_text()
+        for before, after in [('true', 'false'), ('abort', 'unwind'), ('"all"', '"none"'),
+                              ('"symbols"', '"none"'), ('"symbols"', '"symbols"\n[profile.release.package.leaf]\noverflow-checks=false')]:
+            manifest.write_text(original.replace(before, after))
+            with self.subTest(before=before), self.assertRaisesRegex(ValueError, 'release safety'):
+                validate(self.root, self.data, self.policy)
+        manifest.write_text(original)
+        self.package()['edition'] = '2021'
+        with self.assertRaisesRegex(ValueError, 'edition'):
+            validate(self.root, self.data, self.policy)
+
+    def test_boolean_schema_and_duplicate_resolutions_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'schema'):
+            validate(self.root, self.data, {**self.policy, 'schema': True})
+        duplicate = copy.deepcopy(self.package())
+        duplicate['id'] += '-changed'
+        with self.assertRaisesRegex(ValueError, 'reviewed packages'):
+            validate(self.root, {**self.data, 'packages': self.data['packages'] + [duplicate]}, self.policy)
+        self.data['resolve']['nodes'].append(self.data['resolve']['nodes'][0])
+        with self.assertRaisesRegex(ValueError, 'incomplete resolved'):
+            validate(self.root, self.data, self.policy)
 
     def test_all_dependency_kinds_targets_and_features_need_review(self):
         leaf=self.package()

@@ -5,15 +5,20 @@ import re
 from contextlib import contextmanager
 
 from stack_common import bao
-from stack_vault import identity
+from stack_vault import identity, scoped_grant, WORK_TTL as TTL
 
 REPOSITORY = 'valkyoth/runasmidja'
 REF = 'refs/heads/main'
 PURPOSES = ('registry', 'publish', 'sign', 'deploy')
 GITHUB = 'https://token.actions.githubusercontent.com'
 FIXTURE_ISSUER = 'https://issuer.runasmidja.invalid'
-FIXTURE_INSTANCE = 'v090-identity'
-TTL = 15
+FIXTURE_INSTANCE = 'v0101-qualified'
+
+
+def identity_fixture(instance):
+    """A distinct test-only name can be used after losing session custody or expiry."""
+    return isinstance(instance, str) and bool(re.fullmatch(
+        re.escape(FIXTURE_INSTANCE) + r'(?:-[0-9a-f]{12})?', instance))
 
 
 def role(purpose):
@@ -40,15 +45,8 @@ def workload(purpose, assertion, *, fixture=False):
         raise ValueError('Invalid workload assertion')
     mount = 'fixture-actions' if fixture else 'github-actions'
     auth = bao(f'auth/{mount}/login', {'role': purpose, 'jwt': assertion})['auth']
-    token = auth['client_token']
-    try:
-        if (auth.get('policies') != ['work-' + purpose] or auth.get('token_policies') != ['work-' + purpose]
-                or auth.get('identity_policies') or
-                type(auth.get('lease_duration')) is not int or not 0 < auth['lease_duration'] <= TTL):
-            raise RuntimeError('Unexpected workload grant')
+    with scoped_grant(bao, auth, ['work-' + purpose], TTL) as token:
         yield token
-    finally:
-        bao('auth/token/revoke-self', {}, token)
 
 
 def credential(purpose, token):

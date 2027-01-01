@@ -1,8 +1,8 @@
 # Bounded Pass Verification
 
 Status: mandatory planning/acceptance contract; enforcement is implemented only
-where explicitly listed in [security controls](security-controls.md). Scope
-manifests, product suites and trusted distribution attestations are future work.
+where explicitly listed in [security controls](security-controls.md). The source checker reads versioned scope manifests. Product suites and
+trusted distribution attestations remain planned.
 
 Each handoff keeps its original acceptance and adds reviewed strict verification.
 Source-bundle family gates are checklists for each named split topic; they do not
@@ -35,11 +35,15 @@ Record actual commands, versions, inputs, profiles, hashes, exit status, finding
 and limitations. Keep immutable historical evidence dated to its reviewed
 source; present summaries link later revisions instead of rewriting old numbers.
 Planning status stays planned until an implementation pass records its evidence.
-Evolve the current planned-only roadmap test/status schema in that bounded pass;
-do not mark a row shipped merely because its handoff exists.
+Signed rows and historical acceptance reports stay tied to their own release.
+A generated handoff cannot promote a planned capability to shipped status.
 
-G7 never permits feature security tests to wait for the final release. The
-current source/report script verifies report format/digest/lineage and presence
-of an SBOM file; it authenticates neither assessor nor distribution artifacts.
-Its planned trust-contract and distribution-binding owners must close that gap.
+G7 never permits feature security tests to wait for the final release.
+The [source checker](RELEASE_EVIDENCE.md) verifies report structure, lineage,
+scoped target evidence, committed inventory structure and exact hashes.
+The maintainer authenticates the review. v0.367.0 and v0.396.0 own distributed
+artifact binding and supply-chain qualification. Each applicable owner must
+also show [cryptographic migration evidence](POST_QUANTUM.md). The optional
+[assistant](GUIDED_RECIPES.md) requires denial, isolation, provenance,
+accessibility and manual fallback tests before any claim.
 See [release runbook](RELEASE_RUNBOOK.md) and [gap reconciliation](gap-reconciliation-2026-10-03.md).

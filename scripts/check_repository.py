@@ -1,9 +1,29 @@
 #!/usr/bin/env python3
 """Validate file limits, portable graph, documentation links and workflow pins."""
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+GENERATED = {Path(name) for name in ('.git', '.local', '.cargo-deny-advisory-dbs', 'target', 'fuzz/target')}
+CODE = {'.rs', '.py', '.sh', '.yml', '.yaml', '.toml', '.js', '.ts', '.css', '.html'}
+
+
+def sources(root):
+    """Prune generated trees before descent. Checkout ancestors never affect policy."""
+    def failed(error):
+        raise error
+
+    for folder, directories, files in os.walk(root, onerror=failed):
+        base = Path(folder)
+        relative = base.relative_to(root)
+        directories[:] = [name for name in directories
+                          if name != '__pycache__' and relative / name not in GENERATED]
+        for name in files:
+            path = base / name
+            if path.suffix in CODE or path.suffix == '.md' or name in ('Containerfile', 'Dockerfile'):
+                yield path
+
 
 def check(root=ROOT):
     errors = []
@@ -13,19 +33,16 @@ def check(root=ROOT):
     errors.extend(check_podman_policy(root))
     from sbom_privacy import check_sboms
     errors.extend(check_sboms(root))
-    for base in (root,):
-        for path in base.rglob("*"):
-            if any(part in {"target", ".git", ".local", "__pycache__", ".cargo-deny-advisory-dbs"} for part in path.parts):
-                continue
-            if path.suffix not in {".rs", ".py", ".sh", ".yml", ".yaml", ".toml", ".js", ".ts", ".css", ".html"} and path.name not in {"Containerfile", "Dockerfile"}:
-                continue
-            content = path.read_text()
+    for path in sources(root):
+        if path.is_symlink() or not path.is_file():
+            errors.append(f"{path}: expected a regular source or documentation file")
+            continue
+        content = path.read_text(encoding="utf-8")
+        if path.suffix != '.md':
             if len(content.splitlines()) > 500:
                 errors.append(f"{path}: exceeds 500 lines")
-    for path in root.rglob("*.md"):
-        if any(part in {"target", ".git", ".local", ".cargo-deny-advisory-dbs"} for part in path.parts):
             continue
-        for target in re.findall(r"\[[^\]]*\]\((<[^>\n]+>|[^\s)]+)\)", path.read_text()):
+        for target in re.findall(r"\[[^\]]*\]\((<[^>\n]+>|[^\s)]+)\)", content):
             if target.startswith('<') and target.endswith('>'):
                 target = target[1:-1]
             if target.startswith(("http:", "https:", "#", "mailto:")):
@@ -40,4 +57,6 @@ if __name__ == "__main__":
         raise SystemExit("\n".join(issues))
     from cargo_policy import check as check_cargo_policy
     check_cargo_policy(ROOT)
+    from cargo_inventory import check as check_inventory
+    check_inventory(ROOT)
     print("Repository policy: PASS")

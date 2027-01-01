@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual-service qualification for v0.2; preserves all fixture data and reports no secrets."""
+"""Actual-service qualification; preserves all fixture data and reports no secrets."""
 import json
 import ssl
 from pathlib import Path
@@ -7,7 +7,8 @@ import uuid
 import urllib.error
 from unittest.mock import patch
 from stack_common import STATE, NAMES, BaoError, bao, podman, read_private, replace_private, read_owned_regular_bounded
-from stack_resources import owned, stop
+from stack_resources import owned, stop, UnownedFixture
+from qualification_container import temporary_container, LABEL
 import stack_resources
 from stack_vault import provisioning_values, runtime_values
 import stack
@@ -29,8 +30,9 @@ def no_consumers_running():
 
 
 def bad_ca():
-    system_trust = ssl.create_default_context()
-    with patch.object(stack_common.ssl, 'create_default_context', return_value=system_trust):
+    system_trust = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    system_trust.load_default_certs()
+    with patch.object(stack_common, 'vault_tls', return_value=system_trust):
         try:
             provisioning_values()
         except urllib.error.URLError as error:
@@ -94,7 +96,7 @@ def cold_start():
     no_consumers_running()
     original = read_private(STATE / 'provision-role.json')
     bad = json.loads(original)
-    bad['secret_id'] = 'invalid-public-negative-fixture'
+    bad['secret_id'] = str(uuid.uuid4())
     replace_private(STATE / 'provision-role.json', json.dumps(bad))
     try:
         try:
@@ -155,38 +157,35 @@ def leakage(values, bootstrap_root=None):
     print('Credential/recovery/TLS disclosure scan of process environments, container metadata/logs and vault audit: PASS')
 
 
+def require_collision(check):
+    try:
+        check()
+    except UnownedFixture:
+        return
+    raise RuntimeError('Expected an ownership denial')
+
+
 def collisions():
-    # Deliberately wrong-label test objects have independent, captured cleanup custody.
+    # The temporary resources intentionally lack the normal fixture labels.
     owner = str(uuid.uuid4())
     name = 'runasmidja-qualification-' + owner
     image = stack.fixture_images()['postgres']
     made = []
     try:
-        for kind in ('network', 'volume', 'container'):
-            args = ['network', 'create'] if kind == 'network' else ['volume', 'create'] if kind == 'volume' else ['create', '--name', name]
-            args += ['--label', 'io.runasmidja.qualification=' + owner]
-            args += [image] if kind == 'container' else [name]
-            podman(*args)
+        for kind in ('network', 'volume'):
+            podman(kind, 'create', '--label', LABEL + '=' + owner, name)
             made.append(kind)
-            try:
-                owned(kind, name, 'postgres')
-            except RuntimeError:
-                pass
-            else:
-                raise RuntimeError('Wrong-label real fixture accepted')
-        with patch.dict(stack_resources.NAMES, {'postgres': name}):
-            try:
-                stop()
-            except RuntimeError:
-                pass
-            else:
-                raise RuntimeError('Stop accepted unowned fixture')
+            require_collision(lambda: owned(kind, name, 'postgres'))
+        with temporary_container(name, owner, image, ['--network', 'none', '--read-only', '--cap-drop', 'ALL']):
+            require_collision(lambda: owned('container', name, 'postgres'))
+            with patch.dict(stack_resources.NAMES, {'postgres': name}):
+                require_collision(stop)
     finally:
         for kind in reversed(made):
             info = json.loads(podman(kind, 'inspect', name).stdout)[0]
-            labels = info['Config']['Labels'] if kind == 'container' else info['labels'] if kind == 'network' else info['Labels']
-            require(labels.get('io.runasmidja.qualification') == owner, 'Qualification cleanup ownership changed')
-            podman(*(['rm', name] if kind == 'container' else [kind, 'rm', name]))
+            labels = info['labels'] if kind == 'network' else info['Labels']
+            require(labels.get(LABEL) == owner, 'Qualification cleanup ownership changed')
+            podman(kind, 'rm', name)
     print('Real wrong-label container/network/volume and stop denials: PASS')
 
 
@@ -205,7 +204,7 @@ def qualify():
     bad_ca()
     values = provisioning_values()
     require(runtime_values() == {k: values[k] for k in ('database_password', 'valkey_password')}, 'Runtime projection mismatch')
-    podman('exec', '-i', owned('container', NAMES['postgres'], 'postgres')['Id'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-v', 'ON_ERROR_STOP=1',
+    podman('exec', '-i', owned('container', NAMES['postgres'], 'postgres')['Id'], 'psql', '-X', '-U', 'postgres', '-d', 'runasmidja', '-v', 'ON_ERROR_STOP=1',
         data='CREATE TABLE IF NOT EXISTS fixture_v02 (id integer PRIMARY KEY); INSERT INTO fixture_v02 VALUES (2) ON CONFLICT DO NOTHING;')
     stop()
     # An actual stopped vault must not resolve credentials from private delivery copies.
@@ -220,7 +219,7 @@ def qualify():
     identity_path = STATE / 'runtime-role.json'
     original = read_private(identity_path)
     bad = json.loads(original)
-    bad['secret_id'] = 'invalid-public-negative-fixture'
+    bad['secret_id'] = str(uuid.uuid4())
     replace_private(identity_path, json.dumps(bad))
     try:
         try:
@@ -234,7 +233,7 @@ def qualify():
         replace_private(identity_path, original)
     stack.up()
     require(provisioning_values() == values, 'Restart changed vault credential versions')
-    present = podman('exec', owned('container', NAMES['postgres'], 'postgres')['Id'], 'psql', '-U', 'postgres', '-d', 'runasmidja', '-Atc',
+    present = podman('exec', owned('container', NAMES['postgres'], 'postgres')['Id'], 'psql', '-X', '-U', 'postgres', '-d', 'runasmidja', '-Atc',
                      'SELECT count(*) FROM fixture_v02 WHERE id=2').stdout.strip()
     require(present == '1', 'Restart lost database data')
     smoke()

@@ -1,0 +1,27 @@
+schema = 1
+version = "0.10.1"
+baseline = "v0.10.0"
+baseline_commit = "dcbc6a11c318385639835a306b64e53532b8fe39"
+assessor = "eldryoth"
+reviewer = "eldryoth"
+artifacts = ["sbom/runasmidja.cdx.json", "sbom/workflow-tooling.cdx.json", "sbom/images/probe.cdx.json", "sbom/images/probe-base.cdx.json", "sbom/images/wolfi-base.cdx.json", "sbom/images/postgres.cdx.json", "sbom/images/openbao.cdx.json", "sbom/images/valkey.cdx.json"]
+
+[targets]
+linux = "scripts/checks.sh"
+bare-metal = "scripts/check_no_std.sh (thumbv7em-none-eabihf)"
+wasm = "scripts/check_no_std.sh (wasm32-unknown-unknown)"
+release-gate = "python3 -m unittest discover -s scripts -p 'test_release*.py'"
+optimized = "PYTHONOPTIMIZE=2 .local/check-tools/bin/python3 -m unittest discover -s scripts"
+supply = "cargo deny check && cargo audit --deny warnings"
+workflow = "python3 scripts/check_github_policy.py"
+build-bounds = "python3 scripts/build_sandbox.py --qualify"
+log-bounds = "python3 scripts/qualification_bounds.py"
+strict-admission = "python3 scripts/image_gate.py (require complete scans and expected OpenBao rejection only)"
+native-probe = "python3 scripts/smoke_probe.py"
+container-probe = "python3 scripts/smoke_probe.py --container"
+wolfi-probe = "python3 scripts/qualify_probe_wolfi.py"
+services = "RUNASMIDJA_STACK_ID=v0101-qualified python3 scripts/stack_qualification.py"
+drift = "RUNASMIDJA_STACK_ID=v0101-qualified python3 scripts/qualification_drift.py"
+build-identity = "RUNASMIDJA_STACK_ID=v0101-qualified python3 scripts/qualify_build_identity.py"
+public-build = "scripts/qualify_public_build.sh"
+freshness = "python3 scripts/check_freshness.py"

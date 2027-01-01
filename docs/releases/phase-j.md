@@ -430,7 +430,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Run independent vectors, malformed corpora, interoperability and browser/native conformance. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Run independent vectors, malformed corpora, interoperability and browser/native conformance. Distinguish inspection, signature validity, chain trust and policy acceptance for each key type. Preserve historical parsing without enabling obsolete operational signers. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Every advertised algorithm/format is tested; a successful parse, a valid signature and a trusted identity remain distinct states. All public-key/format/argument/target rows and trust-negative suites pass; browser backend limitations and relevant timing risks have qualified dispositions. Run format/algorithm vectors, malformed keys and trust-confusion cases; parsing, validity and trust remain distinct. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

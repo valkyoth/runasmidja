@@ -40,7 +40,12 @@ def violations(source, name):
 
 def check(root):
     errors = []
-    for path in (root / 'scripts').glob('*.py'):
-        if not path.name.startswith('test_'):
-            errors.extend(violations(path.read_text(), path.name))
+    scripts = root / 'scripts'
+    if scripts.is_symlink():
+        return ['Expected a real scripts directory']
+    for path in scripts.glob('*.py'):
+        if path.is_symlink() or not path.is_file():
+            errors.append(f'{path.name}: expected a regular script')
+        elif not path.name.startswith('test_'):
+            errors.extend(violations(path.read_text(encoding='utf-8'), path.name))
     return errors

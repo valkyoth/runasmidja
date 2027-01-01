@@ -158,7 +158,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Suggest candidate reversible transforms and display previews without changing the active recipe. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Suggest candidate reversible transforms and display previews without changing the active recipe. Keep deterministic input analysis local and distinct from optional AI guidance. Never relay detected inputs, suggested arguments or match details to an assistant. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Suggestions require user acceptance; network, secret-revealing or expensive actions are excluded by default. One-step Magic suggestions are deterministic and explain detector/arguments/cost/capabilities; suggestions never execute effects automatically. Run whole-recipe differentials, backwards jumps, nested control, defaults, lossless interchange and work exhaustion. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

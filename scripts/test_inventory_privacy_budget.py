@@ -47,6 +47,7 @@ class PrivacyBudgetTests(unittest.TestCase):
 
     def test_scanner_archive_root_is_supplied_before_publication(self):
         doc = dict(record('probe'), description='/opt/private-archive/input')
+        doc['components'][0]['bom-ref'] = 'fixture'
         with patch.object(gate, 'EVIDENCE', self.root/'private'), \
              patch.object(gate, 'run_bounded', return_value=SimpleNamespace(stdout=json.dumps(doc))):
             with self.assertRaisesRegex(RuntimeError, 'private filesystem'):

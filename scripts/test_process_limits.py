@@ -33,7 +33,7 @@ class ChildTests(unittest.TestCase):
         for code in ("import os; os.write(1,b'x'*8192)",
                      "import os; os.write(1,b'x'*600); os.write(2,b'y'*600)",
                      "import os;\nwhile True: os.write(2,b'x'*65536)"):
-            with self.subTest(code=code), self.assertRaisesRegex(RuntimeError, 'output exceeds'):
+            with self.subTest(code=code), self.assertRaisesRegex(process_limits.OutputLimitExceeded, 'output exceeds'):
                 run_bounded(sys.executable, '-c', code, output_limit=1024, timeout=2)
 
     def test_no_deadlock_when_child_writes_both_pipes_before_reading(self):

@@ -5,19 +5,28 @@ disposable Runasmidja fixtures. It does not authorize production deployment,
 clean-scan claims, public image distribution or removal of scanner findings.
 
 The current fixture uses PostgreSQL 19.0 source on Wolfi, the upstream OpenBao
-2.7.3 static binary on Wolfi and the signed Chainguard Valkey 9.2.1 image.
-PostgreSQL and OpenBao caches have separate v050 directories. The v0.8 fixture keeps session custody on private tmpfs.
+2.7.4 static binary on Wolfi and the signed Chainguard Valkey 9.2.2 image.
+PostgreSQL and OpenBao caches have separate v0101 directories. The v0.8 fixture keeps session custody on private tmpfs.
 PostgreSQL beta/RC ready markers are explicitly rejected without altering data.
 This fresh GA qualification is not a beta-to-GA migration claim.
 
-## December 5 base review
+## 2027-01-01 refresh
 
-The refreshed signed index selects Linux/amd64 leaf
-`sha256:6a3573125ca3bb0e712dd36ec766f6e18a4d30b2f9ebea4cce0a6aef835bbcbd`.
-The extraction source and hash-checked OpenBao 2.7.3 executable are unchanged.
-The final archive scan still reports CVE-2026-116587 in bundled go-jose.
-The renewed policy binds the new base and retains the private development scope.
-The new base and PostgreSQL archive passed strict admission.
+The refreshed signed index selects Linux/amd64 Wolfi leaf
+`sha256:2f447fe747b4c5baaed018bf013a85d0058e488d07f29b8d198dbfa3ec97439c`.
+The [new upstream](https://github.com/openbao/openbao/releases/tag/v2.7.4)
+executable is bound by the [image lock](../deploy/podman/openbao/image.lock.json)
+and the [development policy](../deploy/podman/openbao-development-risk.json).
+The approval date records the existing policy. A pin update is not a new
+maintainer assessment. The previous recipe and review remain at v0.10.0.
+
+The [new runtime inventory](../sbom/images/openbao.cdx.json) contains
+go-jose v4.1.9 and v3.0.5. Its retained HIGH
+[CVE-2026-116587](https://github.com/advisories/GHSA-mgcc-cww5-fp2q)
+affects the v3 component. The strict gate still rejects OpenBao. Only the
+synthetic development profile can proceed. Keep production blocked, monitor
+upstream, and repeat signature, binary, inventory, startup and recovery checks
+after any replacement. A clean v4 component cannot clear a finding in v3.
 
 ## OpenBao boundary
 
@@ -32,8 +41,7 @@ SHA256 and Wolfi leaf. Its status is `accepted-risk-not-clean`. Only affected
 components identified as Go libraries from the pinned upstream binary qualify.
 All findings stay in the SBOM. OS-package findings, mixed/ambiguous components,
 scanner failures, malformed evidence and provenance failures still reject.
-Current retained finding: **CVE-2026-116587 (HIGH)** in bundled go-jose v3/v4.
-This is acceptance of risk, not evidence that the binary is unaffected.
+Acceptance of this risk provides no evidence of non-exploitability.
 
 Build explicitly with `python3 scripts/build_openbao_image.py --development`.
 The fixture selector uses this profile; development admission applies to the validated local OpenBao image across private
@@ -47,7 +55,7 @@ all remaining risk and deployment controls before any production admission.
 The official upstream OpenBao rootfs currently has blocking OS advisories.
 Runtime switching to it is unavailable; historical same-version rollback results
 must not be treated as qualification of these new pins. Expired v0.2.3 UNKNOWN
-not-affected reviews remain historical and do not authorize v0.4 execution.
+not-affected reviews remain historical and do not authorize current execution.
 
 ## Reuse provenance and limits
 

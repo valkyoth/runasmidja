@@ -1,18 +1,18 @@
 """Private test-stack helpers. Child failures never echo secret input/output."""
 import json
 import os
-import socket
 import ssl
 import re
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from strict_json import parse_json
 from process_limits import run_bounded
 from custody import private, read_private, replace_private, durable_unlink, read_owned_regular_bounded
 
 ROOT = Path(__file__).resolve().parent.parent
-INSTANCE = os.environ.get('RUNASMIDJA_STACK_ID', 'v090-services')
+INSTANCE = os.environ.get('RUNASMIDJA_STACK_ID', 'v0101-services')
 if not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,31}', INSTANCE):
     raise RuntimeError('Invalid test stack identifier')
 RUNTIME = Path('/run/user') / str(os.getuid())
@@ -53,8 +53,29 @@ class BaoError(RuntimeError):
         self.status = status
         super().__init__(f'OpenBao request rejected ({status}); response withheld')
 
+def checked_json(raw):
+    """Reject ambiguous credential and authorization fields without echoing them."""
+    try:
+        return parse_json(raw)
+    except (ValueError, RecursionError):
+        raise RuntimeError('Invalid credential document; details withheld') from None
+
+
+def vault_tls():
+    # Some OpenSSL builds open this sink even for a bare SSLContext, while
+    # Python's keylog_filename still reads None. Reject before construction.
+    if 'SSLKEYLOGFILE' in os.environ:
+        raise ValueError('Disable TLS key logging before accessing the vault')
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.minimum_version = ssl.TLSVersion.TLSv1_3
+    context.verify_flags |= ssl.VERIFY_X509_STRICT
+    context.hostname_checks_common_name = False
+    context.load_verify_locations(cadata=read_private(STATE / 'bao.crt'))
+    return context
+
+
 def bao(path, payload=None, token=None, method=None):
-    context = ssl.create_default_context(cafile=STATE / 'bao.crt')
+    context = vault_tls()
     headers = {'Content-Type': 'application/json'}
     if token:
         headers['X-Vault-Token'] = token
@@ -68,30 +89,21 @@ def bao(path, payload=None, token=None, method=None):
             raw = response.read(1024 * 1024 + 1)
             if len(raw) > 1024 * 1024:
                 raise RuntimeError('OpenBao response exceeds test budget')
-            return json.loads(raw) if raw else {}
+            return checked_json(raw) if raw else {}
     except urllib.error.HTTPError as error:
+        error.close()
         raise BaoError(error.code) from None
 
 def valkey(*command, authenticated=True):
-    with socket.create_connection(('127.0.0.1', 16379), timeout=5) as stream:
-        reader = stream.makefile('rb')
-        def send(parts):
-            wire = b'*' + str(len(parts)).encode() + b'\r\n'
-            for value in parts:
-                data = str(value).encode()
-                wire += b'$' + str(len(data)).encode() + b'\r\n' + data + b'\r\n'
-            stream.sendall(wire)
-            line = reader.readline(4096)
-            if line.startswith(b'$'):
-                length = int(line[1:])
-                if length < 0:
-                    return None
-                if length > 65536:
-                    raise RuntimeError('Valkey response exceeds test budget')
-                return reader.read(length + 2)[:-2]
-            return line.rstrip(b'\r\n')
+    from valkey_probe_wire import CacheProbe
+    if authenticated:
+        from stack_vault import runtime_values
+        password = runtime_values()['valkey_password']
+    client = CacheProbe(budget=5)
+    try:
         if authenticated:
-            from stack_vault import runtime_values
-            if send(('AUTH', 'runasmidja', runtime_values()['valkey_password'])) != b'+OK':
+            if client.request('AUTH', 'runasmidja', password) != b'+OK':
                 raise RuntimeError('Valkey authentication failed')
-        return send(command)
+        return client.request(*command)
+    finally:
+        client.close()

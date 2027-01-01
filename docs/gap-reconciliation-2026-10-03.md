@@ -1,5 +1,8 @@
 # Gap Reconciliation and Version Owners
 
+> Historical numbering. The [2027-01-01 review](review-2027-01-01.md#roadmap-decisions)
+> records the later phase P shift and current continuation number.
+
 Status: reviewed planning revision after `bc39671`; no runtime remediation,
 pentest PASS, browser support or performance claim. The submitted gap analysis
 was reviewed and then removed as requested. Its input SHA-256 was

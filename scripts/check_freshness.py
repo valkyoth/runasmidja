@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Fail on upstream drift or unavailable metadata; never auto-admit new code."""
-import json
-import sys
+from strict_json import parse_json
 import re
-import subprocess
 import tomllib
 import urllib.request
 from pathlib import Path
 from process_limits import run_bounded
+from freshness_sources import ci_tools, crate_checksum, local_bindings, tag_commit, check_wheels
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -49,9 +48,9 @@ def postgres_version(document):
     return max(versions, key=order)
 
 def check_openbao_packaging(root):
-    lock = json.loads((root / 'deploy/podman/openbao/image.lock.json').read_text())
-    policy = json.loads((root / 'deploy/podman/image-policy.json').read_text())
-    metadata = json.loads((root / 'docs/upstream-lock.json').read_text())
+    lock = parse_json((root / 'deploy/podman/openbao/image.lock.json').read_text())
+    policy = parse_json((root / 'deploy/podman/image-policy.json').read_text())
+    metadata = parse_json((root / 'docs/upstream-lock.json').read_text())
     if (lock['upstream'] != policy['openbao'] or lock['base'] != policy['wolfi-base'] or
             'v' + lock['version'] != metadata['github_releases']['openbao/openbao']):
         raise RuntimeError('OpenBao packaging pins drifted from monitored upstream/base')
@@ -60,8 +59,8 @@ def check_openbao_packaging(root):
 def github_identity_current():
     from build_identity import GITHUB, REPOSITORY, role
     claims = role('registry')['bound_claims']
-    repo = json.loads(fetch('https://api.github.com/repos/' + REPOSITORY))
-    provider = json.loads(fetch(GITHUB + '/.well-known/openid-configuration'))
+    repo = parse_json(fetch('https://api.github.com/repos/' + REPOSITORY))
+    provider = parse_json(fetch(GITHUB + '/.well-known/openid-configuration'))
     return (repo['full_name'] == REPOSITORY and str(repo['id']) == claims['repository_id']
             and str(repo['owner']['id']) == claims['repository_owner_id']
             and provider['issuer'] == GITHUB and provider['jwks_uri'] == GITHUB + '/.well-known/jwks'
@@ -84,33 +83,38 @@ def main():
     rust = tomllib.loads((ROOT / 'rust-toolchain.toml').read_text())['toolchain']['channel']
     compare('GitHub workload identity metadata', True, github_identity_current)
     compare('Rust stable', rust, lambda: tomllib.loads(fetch('https://static.rust-lang.org/dist/channel-rust-stable.toml').decode())['pkg']['rust']['version'].split()[0])
-    for line in (ROOT / 'scripts/ci-tools.lock').read_text().splitlines():
-        name, version, _digest = line.split()
-        compare(name, version, lambda name=name: crate_version(json.loads(fetch(f'https://crates.io/api/v1/crates/{name}'))))
-    python_pin = re.search(r'^PyYAML==([0-9.]+)', (ROOT / 'scripts/python-tools.lock').read_text(), re.MULTILINE)[1]
-    compare('PyYAML workflow parser', python_pin, lambda: python_release(json.loads(fetch('https://pypi.org/pypi/PyYAML/json'))))
-    metadata = json.loads((ROOT / 'docs/upstream-lock.json').read_text())
+    metadata = parse_json((ROOT / 'docs/upstream-lock.json').read_text())
+    tags = local_bindings(ROOT, metadata)
+    for name, (version, digest) in ci_tools((ROOT / 'scripts/ci-tools.lock').read_text()).items():
+        def latest_crate(name=name):
+            data = parse_json(fetch(f'https://crates.io/api/v1/crates/{name}'))
+            latest = crate_version(data)
+            return latest, crate_checksum(data, latest)
+        compare(name + ' version and checksum', (version, digest), latest_crate)
+    lock = (ROOT / 'scripts/python-tools.lock').read_text()
+    python_pin = re.search(r'^PyYAML==([0-9.]+)', lock, re.MULTILINE)[1]
+    def latest_python():
+        data = parse_json(fetch('https://pypi.org/pypi/PyYAML/json'))
+        return python_release(data), check_wheels(lock, data)
+    compare('PyYAML workflow parser and wheel set', (python_pin, True), latest_python)
+    for repo, commit in metadata['github_commits'].items():
+        compare(repo + ' tagged commit', commit, lambda repo=repo: tag_commit(fetch, repo, metadata['github_releases'][repo]))
     for repo, version in metadata['github_releases'].items():
-        compare(repo, version, lambda repo=repo: json.loads(fetch(f'https://api.github.com/repos/{repo}/releases/latest'))['tag_name'])
-    compare('OpenBao SDK (planned adapter)', metadata['openbao_sdk'], lambda: crate_version(json.loads(fetch('https://crates.io/api/v1/crates/openbao-sdk'))))
+        compare(repo, version, lambda repo=repo: parse_json(fetch(f'https://api.github.com/repos/{repo}/releases/latest'))['tag_name'])
+    compare('OpenBao SDK (planned adapter)', metadata['openbao_sdk'], lambda: crate_version(parse_json(fetch('https://crates.io/api/v1/crates/openbao-sdk'))))
     compare('PostgreSQL 19 release', metadata['postgres'], lambda: postgres_version(fetch('https://www.postgresql.org/ftp/source/').decode()))
-    source = json.loads((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
+    source = parse_json((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
     compare('PostgreSQL source checksum', source['sha256'], lambda: fetch(source['checksum_source']).decode().split()[0])
-    base = json.loads((ROOT / 'deploy/podman/image-policy.json').read_text())['wolfi-base']['index']
-    compare('Wolfi base index', base.split('@')[1], lambda: run_bounded('skopeo', 'inspect', '--no-tags',
-        '--format', '{{.Digest}}', 'docker://cgr.dev/chainguard/wolfi-base:latest').stdout.strip())
-    probe = json.loads((ROOT / 'deploy/podman/probe/image.lock.json').read_text())['probe-base']['index']
-    compare('Wolfi static probe index', probe.split('@')[1], lambda: run_bounded('skopeo', 'inspect', '--no-tags',
-        '--format', '{{.Digest}}', 'docker://cgr.dev/chainguard/static:latest').stdout.strip())
-    valkey = json.loads((ROOT / 'deploy/podman/image-policy.json').read_text())['valkey']['index']
-    compare('Wolfi Valkey index', valkey.split('@')[1], lambda: run_bounded('skopeo', 'inspect', '--no-tags',
-        '--format', '{{.Digest}}', 'docker://cgr.dev/chainguard/valkey:latest').stdout.strip())
+    for name, (tag, expected) in tags.items():
+        compare(name + ' image index', expected, lambda tag=tag: run_bounded(
+            'skopeo', 'inspect', '--no-tags', '--format', '{{.Digest}}', 'docker://' + tag).stdout.strip())
     for repo, version in metadata.get('optional_github_releases', {}).items():
-        compare(repo + ' (optional, not admitted)', version, lambda repo=repo: json.loads(fetch(f'https://api.github.com/repos/{repo}/releases/latest'))['tag_name'])
-    workspace = json.loads(__import__('subprocess').check_output(['cargo', 'metadata', '--locked', '--offline', '--format-version', '1'], cwd=ROOT))
+        compare(repo + ' (optional, not admitted)', version, lambda repo=repo: parse_json(fetch(f'https://api.github.com/repos/{repo}/releases/latest'))['tag_name'])
+    workspace = parse_json(run_bounded('cargo', 'metadata', '--locked', '--offline', '--all-features', '--format-version', '1',
+                                       '--manifest-path', str(ROOT / 'Cargo.toml'), output_limit=4 * 1024 * 1024).stdout)
     for package in workspace['packages']:
         if package['source'] is not None:
-            compare(package['name'], package['version'], lambda name=package['name']: crate_version(json.loads(fetch(f'https://crates.io/api/v1/crates/{name}'))))
+            compare(package['name'], package['version'], lambda name=package['name']: crate_version(parse_json(fetch(f'https://crates.io/api/v1/crates/{name}'))))
     if issues:
         raise SystemExit('\n'.join(issues))
 

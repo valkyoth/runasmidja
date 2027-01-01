@@ -57,7 +57,7 @@ class ImageTests(unittest.TestCase):
         policy = {**POLICY, 'valkey': rule}
         sig = json.dumps([{'critical': {'image': {'docker-manifest-digest': digest}}}])
         for contents, valid in ((raw, True), (raw + ' ', False), (raw.replace('amd64', 'arm64'), False)):
-            with patch.object(image_gate, 'run_bounded', side_effect=[SimpleNamespace(stdout=sig), SimpleNamespace(stdout=contents)]) as command:
+            with patch.object(image_gate, 'run_bounded', side_effect=[SimpleNamespace(stdout=sig), SimpleNamespace(stdout=contents.encode())]) as command:
                 if valid:
                     self.assertEqual(image_gate.provenance('valkey', WOLFI, policy, 'cosign'), 'signed-index')
                     self.assertIn(rule['identity'], command.call_args_list[0].args)
@@ -129,11 +129,20 @@ class WireTests(unittest.TestCase):
         return value
 
     def test_resp_reply_types_and_bounds(self):
-        for data, expected in ((b'+OK\r\n', b'+OK'), (b'-NOPERM denied\r\n', b'-NOPERM denied'),
-                               (b':1\r\n', b':1'), (b'$-1\r\n', None), (b'$3\r\nabc\r\n', b'abc')):
-            self.assertEqual(self.probe(data).request('PING'), expected)
+        for verb, data, expected in (('AUTH', b'+OK\r\n', b'+OK'), ('GET', b'-NOPERM denied\r\n', b'-NOPERM denied'),
+                                     ('DEL', b':1\r\n', b':1'), ('GET', b'$-1\r\n', None), ('GET', b'$3\r\nabc\r\n', b'abc')):
+            self.assertEqual(self.probe(data).request(verb), expected)
         for data in (b'+bad\n', b'$65537\r\n', b'$-2\r\n', b'$3\r\nabcXX', b'$5\r\nab', b'*1\r\n', b'x'*4097):
-            with self.subTest(data=data[:20]), self.assertRaises(RuntimeError): self.probe(data).request('PING')
+            with self.subTest(data=data[:20]), self.assertRaises(RuntimeError): self.probe(data).request('GET')
+
+    def test_command_bound_response_types_and_canonical_lengths(self):
+        for verb, data in [('AUTH', b'$3\r\n+OK\r\n'), ('SET', b'$7\r\n-NOPERM\r\n'),
+                           ('DEL', b'$2\r\n:1\r\n'), ('PTTL', b'$3\r\n:-2\r\n'),
+                           ('PING', b'+PONG\nextra\r\n'), ('GET', b'+OK\r\n'),
+                           ('GET', b'$01\r\nx\r\n'), ('GET', b'$+1\r\nx\r\n'),
+                           ('GET', b'$1_0\r\n1234567890\r\n'), ('DEL', b':-0\r\n')]:
+            with self.subTest(verb=verb, data=data), self.assertRaises(RuntimeError):
+                self.probe(data).request(verb)
 
     def test_fragmented_replies_and_total_deadline(self):
         probe = self.probe(b'$3\r\nabc\r\n')

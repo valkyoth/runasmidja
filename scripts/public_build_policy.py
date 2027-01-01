@@ -1,4 +1,5 @@
 """Public hosted checks have no project credential or workload identity grants."""
+import json
 import re
 import subprocess
 import tomllib
@@ -29,6 +30,26 @@ def public_workflow(data):
             raise ValueError('Unexpected public job authority or runner')
 
 
+def public_actions(data, checkout):
+    """Only the monitored checkout may execute under the current public profile."""
+    jobs = data['jobs']
+    if len(jobs) != 1 or not re.fullmatch('[a-f0-9]{40}', checkout):
+        raise ValueError('Unexpected workflow topology or checkout commit')
+    job = next(iter(jobs.values()))
+    steps = job.get('steps', [])
+    if 'container' in job or 'services' in job or len(steps) < 3:
+        raise ValueError('Public bootstrap must run directly on the reviewed runner')
+    first = steps[0]
+    inputs = first.get('with', {})
+    if (set(first) != {'uses', 'with'} or first['uses'] != 'actions/checkout@' + checkout
+            or set(inputs) - {'persist-credentials', 'fetch-depth'} or inputs.get('persist-credentials') != 'false'
+            or inputs.get('fetch-depth', '1') not in ('0', '1', '2')
+            or steps[1] != {'run': 'scripts/install_python_tools.sh'}
+            or steps[2] != {'run': '.local/check-tools/bin/python3 scripts/workflow_policy.py'}
+            or any(any(key.lower() == 'uses' for key in step) for step in steps[1:])):
+        raise ValueError('Public workflow action or bootstrap drift')
+
+
 def cargo_file(path):
     if path.name in ('credentials', 'credentials.toml'):
         raise ValueError('Cargo credential file in source')
@@ -44,9 +65,12 @@ def cargo_file(path):
 
 
 def check(root):
+    checkout = json.loads((root / 'docs/upstream-lock.json').read_bytes())['github_commits']['actions/checkout']
     for path in (root / '.github/workflows').iterdir():
         if path.suffix in ('.yaml', '.yml'):
-            public_workflow(load(path))
+            data = load(path)
+            public_workflow(data)
+            public_actions(data, checkout)
     # Includes staged files; no credential content is written to diagnostics.
     names = subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).split(b'\0')
     for name in filter(None, names):

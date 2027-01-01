@@ -15,8 +15,8 @@ def scanner_worker(folder, service, image, serial, fault, started, entered, rele
         entered.set()
         if not release.wait(15): raise RuntimeError('test scanner deadline')
         if fault is True: raise RuntimeError('scanner operational failure')
-        return SimpleNamespace(stdout=json.dumps({'bomFormat':'CycloneDX', 'serialNumber':serial,
-            'components':[{'name':'fixture'}]}))
+        return SimpleNamespace(stdout=json.dumps({'bomFormat':'CycloneDX', 'specVersion': '1.7', 'serialNumber':serial,
+            'components':[{'name':'fixture','bom-ref':'os','type':'library'}]}))
     with patch.object(gate,'EVIDENCE',Path(folder)), patch.object(gate,'run_bounded',side_effect=scanner):
         started.set()
         try:
@@ -137,7 +137,7 @@ class EvidenceTests(unittest.TestCase):
                     self.assertEqual(tx.read(path),self.record())
 
     def test_probe_annotation_publishes_atomically_and_rejects_colliding_reference(self):
-        report={'bomFormat':'CycloneDX','components':[{'name':'fixture','bom-ref':'os'}]}
+        report={'bomFormat':'CycloneDX', 'specVersion':'1.7', 'components':[{'name':'fixture','bom-ref':'os','type':'library'}]}
         component={'name':'runasmidja-server','bom-ref':'probe','hashes':[{'alg':'SHA-256','content':'a'*64}]}
         with tempfile.TemporaryDirectory() as folder, patch.object(gate,'EVIDENCE',Path(folder)), \
              patch.object(gate,'run_bounded',return_value=SimpleNamespace(stdout=json.dumps(report))):
@@ -172,8 +172,11 @@ class EvidenceTests(unittest.TestCase):
     def test_qualification_is_image_and_content_bound(self):
         import probe_image
         with tempfile.TemporaryDirectory() as folder, patch.object(probe_image,'EVIDENCE',Path(folder)), \
-             patch('check_release.source_digest',return_value='source'):
-            a=probe_image.evidence('a','binary','archive'); b=probe_image.evidence('b','binary','archive')
+             patch.object(probe_image, 'probe_inputs', return_value='source'):
+            with self.assertRaises(RuntimeError):
+                probe_image.evidence('a', 'binary', 'archive', 'changed')
+            a = probe_image.evidence('a', 'binary', 'archive', 'source')
+            b = probe_image.evidence('b', 'binary', 'archive', 'source')
             self.assertNotEqual(a,b)
             with evidence.evidence_transaction(Path(folder),'probe','a') as tx:
                 self.assertEqual(tx.read(a,'qualification')['image'],'a')

@@ -12,6 +12,7 @@ from stack_vault import runtime_values
 from smoke_probe import require
 from valkey_image import selected_image, rules
 from valkey_probe_wire import CacheProbe
+from valkey_smoke import denied
 
 
 def configuration(info, image):
@@ -59,13 +60,13 @@ def memory_and_denials():
     prefix = 'runasmidja:qualification:' + str(uuid.uuid4()) + ':'
     count = 1536
     try:
-        require(client.request('AUTH', 'runasmidja', 'invalid-public-negative-fixture').startswith(b'-WRONGPASS'),
+        require(denied(client.request('AUTH', 'runasmidja', 'invalid-public-negative-fixture'), b'-WRONGPASS'),
                 'Valkey accepted wrong credentials')
         password = runtime_values()['valkey_password']
         require(client.request('AUTH', 'runasmidja', password) == b'+OK', 'Valkey scoped authentication failed')
         for command in (('CONFIG', 'GET', '*'), ('ACL', 'LIST'), ('INFO',), ('FLUSHALL',), ('SAVE',),
                         ('SET', 'foreign:qualification', 'denied'), ('GET', 'foreign:qualification')):
-            require(client.request(*command).startswith(b'-NOPERM'), 'Valkey ACL denial failed')
+            require(denied(client.request(*command), b'-NOPERM'), 'Valkey ACL denial failed')
         payload = b'x' * 65500
         for index in range(count):
             require(client.request('SET', prefix + str(index), payload) == b'+OK', 'Bounded cache fill failed')

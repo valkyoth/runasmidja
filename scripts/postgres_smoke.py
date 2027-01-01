@@ -31,6 +31,21 @@ def session(container, role, password, statements, *, allowed=(0,)):
                   allowed=allowed, timeout=15)
 
 
+def verify_authentication(container):
+    """Check selected immutable file, ordered rules and verifier scheme before provisioning."""
+    result = podman('exec', container, 'psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1',
+                    '-U', 'postgres', '-d', 'runasmidja', '-c', 'SHOW hba_file',
+                    '-c', 'SHOW password_encryption',
+                    '-c', """SELECT type, database, user_name, address, auth_method,
+                            (error IS NULL AND options IS NULL)
+                            FROM pg_hba_file_rules ORDER BY rule_number""", timeout=15)
+    if result.stdout.splitlines() != [
+            '/etc/runasmidja-pg-hba.conf', 'scram-sha-256',
+            'local|{all}|{postgres}||peer|t',
+            'host|{runasmidja}|{postgres,runasmidja}|all|scram-sha-256|t']:
+        raise RuntimeError('Unexpected PostgreSQL authentication policy')
+
+
 def verify_publication(container):
     ports = podman('port', container).stdout.splitlines()
     if ports != ['5432/tcp -> 127.0.0.1:15432']:
@@ -49,7 +64,8 @@ def qualify(container, values):
     denied = session(container, 'runasmidja', password, ('SELECT rolpassword FROM pg_authid LIMIT 0',), allowed=(0, 1))
     if denied.returncode != 1 or denied.stderr.removeprefix('Password: ').strip() != 'ERROR:  42501':
         raise RuntimeError('Expected PostgreSQL insufficient privilege denial')
-    wrong = session(container, 'runasmidja', '0' * 64 if password != '0' * 64 else '1' * 64,
-                    ('SELECT current_user',), allowed=(0, 2))
-    if wrong.returncode != 2 or 'password authentication failed for user "runasmidja"' not in wrong.stderr:
-        raise RuntimeError('Expected PostgreSQL password authentication denial')
+    for role, actual in (('runasmidja', password), ('postgres', values['postgres_admin_password'])):
+        wrong = session(container, role, '0' * 64 if actual != '0' * 64 else '1' * 64,
+                        ('SELECT current_user',), allowed=(0, 2))
+        if wrong.returncode != 2 or f'password authentication failed for user "{role}"' not in wrong.stderr:
+            raise RuntimeError('Expected PostgreSQL password authentication denial')

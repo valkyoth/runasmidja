@@ -1,19 +1,22 @@
 # Supply Chain and Toolchain Policy
 
-Pin Rust 1.100.1 and check current stable weekly and before toolchain changes.
+Pin Rust 1.101.0 and check current stable weekly and before toolchain changes.
 Latest upstream does not imply silently executing or admitting an update.
 Review release/advisory notes and test the affected matrices before changing
 pins; update rust-version/toolchain/CI/docs together. No older MSRV is promised.
 
-Weekly freshness checks query official Rust distribution metadata, crates.io
-stable non-yanked versions, upstream action/service releases and the planned
-OpenBao SDK. Registry failure is an unavailable check, never a successful current
-result. Dependabot independently watches Cargo and Actions. PostgreSQL beta/RC/GA
-status is checked against the official source-release directory; add a tested upgrade
-pass rather than replacing a beta image in place.
+Weekly and pre-update checks use the Rust distribution channel, non-yanked
+crates.io releases, action and service releases, tagged commits, PyPI wheels
+and advisory metadata, PostgreSQL 19 source checksums and image index digests.
+They compare published Cargo tool hashes with the install lock, the parser's
+wheel lock with both runtime and SBOM versions, and image discovery with the
+actual source and build recipes. A missing upstream response fails the check.
+Dependabot independently watches Cargo and Actions. The planned openbao-sdk
+adapter, optional Meilisearch and CyberChef reference are monitored without
+installing them. See the [January review](review-2027-01-01.md).
 
 Security tools use exact versions and reviewed crate archive SHA-256 hashes from
-Brynja. Installation verifies those hashes, extracts the exact bounded archive,
+crates.io. Installation verifies those hashes, extracts the exact bounded archive,
 fetches locked dependencies and installs offline with `--path` from those bytes.
 The project root is never fetched again from a registry after verification.
 Action uses are full commits, credentials are not persisted and workflow tokens
@@ -21,8 +24,9 @@ are read-only. Remote container images are immutable digests with reviewed tag m
 
 Fixture execution uses `scripts/image_gate.py` admission logic: exact-image
 Trivy vulnerability scans and OS/language/native CycloneDX inventories, plus
-reviewed publisher policy. Cosign/Trivy use reviewed official artifact hashes;
-Trivy's Sigstore release bundle is verified against its GitHub workflow identity
+reviewed publisher policy. Cosign/Trivy use reviewed official artifact hashes.
+At the v0.10.1 update the previously trusted Cosign verified the new Cosign
+release bundle before installation. The local installer verifies Trivy's Sigstore release bundle against its GitHub workflow identity
 and issuer. Both tool releases are included in freshness checks.
 OpenBao's signed release index must authorize the exact Linux/amd64 leaf.
 The maintainer approved unsigned-image exceptions only for the exact official
@@ -35,14 +39,16 @@ Chainguard index, GitHub workflow identity/issuer and Linux/amd64 leaf. Its publ
 Wolfi starter includes a shell and shared libraries; retain their upstream
 inventory and notices rather than claiming a shell-free image. Every startup
 scans either selected profile; no scan or provenance fallback is allowed.
-Its authorized replacement builds pinned official source on a Wolfi platform
+The current PostgreSQL image builds pinned official source on a Wolfi platform
 leaf authenticated through the signed Chainguard index. Signed APK packages are
 resolved at build time; builds are not bit-for-bit reproducibility claims.
 The local receipt binds the reviewed recipe and scanned archive's config and
 every layer to the executed immutable image ID. It is not cryptographic publisher
 identity for a distributed image. The build context excludes all project secrets.
-See the [recipe](../deploy/podman/postgres/README.md); private-build/release signing
-and portable artifact attestation remain v0.9 and later distribution owners.
+See the [recipe](../deploy/podman/postgres/README.md). Local v0.9 credential
+tests use a synthetic issuer. Actual private releases and portable artifact
+attestation retain independent evidence requirements. Future signing changes
+must meet the [migration policy](POST_QUANTUM.md).
 
 Strict UNKNOWN/HIGH/CRITICAL admission includes unfixed findings. An UNKNOWN
 finding can pass strict admission only with an exact-image/module/version,

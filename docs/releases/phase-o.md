@@ -206,7 +206,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Document and test coordinated metadata/artifact backups, schema recovery and corruption detection. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Document and test coordinated metadata/artifact backups, schema recovery and corruption detection. Inventory protected and historical plaintext exports, keys and retention. Restore under the current policy and exercise key migration without re-enabling a retired write suite. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Restore drills actually read and execute restored recipes/artifacts instead of only checking backup file existence. Restore coordinated metadata/artifacts/Bao state then authorize/read/execute representative recipes; corrupt/incomplete backups fail and retained data policy is explicit. Use real database backends and operational cutover, crash/restore/rollback, revocation and data-integrity drills. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
@@ -238,7 +238,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Bind trusted reviewed assessment to exact source, toolchain, artifact/pack/model/SBOM hashes, required target evidence and signing/provenance identities. Implement rejection gates distinct from local report metadata, remote CodeQL Default settings and publication authority. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Bind trusted reviewed assessment to exact source, toolchain, artifact/pack/model/SBOM hashes, required target evidence and signing/provenance identities. Implement rejection gates distinct from local report metadata, remote CodeQL Default settings and publication authority. Bind signer role, suite, key epoch and threshold to each signed asset. Test revocation and manifest substitution before adding the independent dual-signature proof. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Tampered/substituted artifact, stale SBOM, forged/untrusted PASS, missing target/CI evidence and bad signature/issuer/source bindings reject. Independent clean builds verify manifests; secrets come from OpenBao and no test creates a real assessment PASS or publication authorization. Use real database backends and operational cutover, crash/restore/rollback, revocation and data-integrity drills. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

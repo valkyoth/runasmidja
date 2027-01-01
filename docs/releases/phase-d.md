@@ -30,7 +30,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Add drag/drop with keyboard alternatives, undo/redo, duplicate, disable, reorder and parameter validation. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Add drag/drop with keyboard alternatives, undo/redo, duplicate, disable, reorder and parameter validation. Support explicit draft preview and reversible edits bound to the workspace revision. Model drafts and imported recipes never enter automatic preview. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Editing preserves stable node identities and annotations; purely visual movement does not rerun processing. Undo/redo/reorder/disable/import edits preserve one IR and semantic revisions; secret parameters/history are redacted and imports remain inert. Run real Chromium/Firefox/WebKit workflows with keyboard use, hostile output, quota failure and no optional browser APIs. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
@@ -142,7 +142,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Add breakpoints, single-step, node diagnostics, intermediate inspection and cancellation status. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Add breakpoints, single-step, node diagnostics, intermediate inspection and cancellation status. Identify the first differing step with aligned local views, exact offsets when available and a safe recovery action. Redact sensitive details by default. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Viewing a preview does not prematurely terminate a full output stream or leak a secret artifact into history. Breakpoints/single-step/cached steps preserve ordering and generation; inspection caps and sensitivity rules prevent history/preview leakage. Run real Chromium/Firefox/WebKit workflows with keyboard use, hostile output, quota failure and no optional browser APIs. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
@@ -190,7 +190,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Add folders/tags, favourites, search, revision history and exportable local workspaces. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Add folders/tags, favourites, search, revision history and exportable local workspaces. Give recipes optional, explicitly saved synthetic examples with expected results. Provide local export preview and deletion with no cloud or account dependency. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Persistence is opt-in for sensitive data; recipe export omits secrets and bulk inputs by default. Opt-in local recipe saves survive transaction completion and migration; payload literals/secrets are rejected/redacted and default runs persist nothing. Recipe documents may contain payload literals and secret parameters: inspect/redact/reject them at serialization, not just metadata projection. Run real Chromium/Firefox/WebKit workflows with keyboard use, hostile output, quota failure and no optional browser APIs. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
@@ -222,7 +222,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Cache versioned app assets and selected operation packs; provide a complete offline distribution option. Qualify the signed immutable offline/local-only distribution with independent pre-launch signature/manifest verification and a network-disabled host. Bundle verified UI/worker/Wasm/packs/models/fonts; reject untrusted signer, tampered assets and hidden update/service-worker/CDN fallback. Hosted-origin trust is never replaced by same-page hash verification. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Cache versioned app assets and selected operation packs; provide a complete offline distribution option. Qualify the signed immutable offline/local-only distribution with independent pre-launch signature/manifest verification and a network-disabled host. Bundle verified UI/worker/Wasm/packs/models/fonts; reject untrusted signer, tampered assets and hidden update/service-worker/CDN fallback. Hosted-origin trust is never replaced by same-page hash verification. Version independent root sets, signer roles, policy epoch and anti-rollback metadata now. Support more than one required signature per manifest. Do not trust a verifier supplied only by the origin. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Offline operation availability is visible; service-worker upgrades cannot mix incompatible engine and pack revisions. A selected complete offline pack set runs with networking disabled; integrity/versions/licenses agree and no model/font/CDN request escapes. Run real Chromium/Firefox/WebKit workflows with keyboard use, hostile output, quota failure and no optional browser APIs. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

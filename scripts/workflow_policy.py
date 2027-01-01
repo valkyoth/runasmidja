@@ -133,7 +133,10 @@ def check(root):
 
 
 if __name__ == '__main__':
-    errors = check(Path(__file__).resolve().parent.parent)
+    from public_build_policy import check as check_public
+    root = Path(__file__).resolve().parent.parent
+    errors = check(root)
     if errors:
         raise SystemExit('\n'.join(errors))
-    print('Workflow reference policy: PASS')
+    check_public(root)
+    print('Workflow references, approved action and public build policy: PASS')

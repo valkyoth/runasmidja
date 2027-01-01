@@ -7,7 +7,7 @@ def service_args(service):
     identity = f'{os.getuid()}:{os.getgid()}'
     if service == 'openbao':
         return ['-p', '127.0.0.1:18200:8200',
-                '--userns', 'keep-id', '--user', identity, '--cap-drop', 'ALL',
+                '--userns', 'keep-id', '--user', identity, '--cap-drop', 'ALL', '--read-only',
                 '-v', f'{STATE}/bao-config:/config:ro,Z', '-v', f'{STATE}/bao-data:/data:Z',
                 '--tmpfs', '/audit:rw,noexec,nosuid,nodev,size=16777216,mode=1777']
     if service == 'postgres':
@@ -57,8 +57,9 @@ def container_profile(service, image, image_id, info, labels):
     host = info['HostConfig']
     require(host['Memory'] == 512 * 1024**2 and host['CpuQuota'] == host['CpuPeriod'] == 100000
             and host['PidsLimit'] == 128 and host['Privileged'] is False
-            and host['ReadonlyRootfs'] is (service != 'openbao')
+            and host['ReadonlyRootfs'] is True
             and host['SecurityOpt'] == ['no-new-privileges'])
+    require(not info.get('EffectiveCaps') and not info.get('BoundingCaps'))
     require(set(info['NetworkSettings']['Networks']) == {NETWORK})
     address, port, target = args[args.index('-p') + 1].split(':')
     require(host['PortBindings'] == {target + '/tcp': [{'HostIp': address, 'HostPort': port}]})

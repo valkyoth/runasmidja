@@ -24,6 +24,22 @@ def postgres():
 
 
 class FixtureProfileTests(unittest.TestCase):
+    def test_vault_writes_only_to_explicit_runtime_mounts(self):
+        args = service_args('openbao')
+        self.assertIn('--read-only', args)
+        info = postgres()
+        info['Config']['CreateCommand'] = ['podman', *launch('openbao', IMAGE, [], args)]
+        info['HostConfig']['PortBindings'] = {'8200/tcp': [{'HostIp': '127.0.0.1', 'HostPort': '18200'}]}
+        info['Mounts'] = [{'Destination': '/data', 'Type': 'bind', 'Source': str(STATE / 'bao-data'), 'RW': True},
+                          {'Destination': '/config', 'Type': 'bind', 'Source': str(STATE / 'bao-config'), 'RW': False}]
+        container_profile('openbao', IMAGE, IMAGE, info, [])
+        for field in ('EffectiveCaps', 'BoundingCaps'):
+            with self.assertRaises(RuntimeError):
+                container_profile('openbao', IMAGE, IMAGE, {**info, field: ['CAP_CHOWN']}, [])
+        info['HostConfig']['ReadonlyRootfs'] = False
+        with self.assertRaises(RuntimeError):
+            container_profile('openbao', IMAGE, IMAGE, info, [])
+
     def validate(self, info):
         container_profile('postgres', IMAGE, IMAGE, info, [])
 

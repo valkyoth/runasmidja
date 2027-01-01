@@ -1,7 +1,9 @@
 """Verified public Wolfi assembly for the existing static development probe."""
+import hashlib
 import json
 import os
 import shutil
+import tomllib
 from pathlib import Path
 from image_gate import ROOT, EVIDENCE, provenance, scan, tool
 from image_archive import verify as verify_archive
@@ -14,6 +16,7 @@ from image_evidence import evidence_transaction
 
 RECIPE = ROOT / 'deploy/podman/probe'
 BINARY = ROOT / 'target/x86_64-unknown-linux-musl/release/runasmidja-server'
+VERSION = tomllib.loads((ROOT / 'Cargo.toml').read_text())['workspace']['package']['version']
 MAX_BINARY = 16 * 1024 * 1024
 
 
@@ -35,7 +38,8 @@ def build(state):
     if not scan('probe-base', base, scanner)[0]:
         raise RuntimeError('Probe base vulnerability gate rejected')
     run_bounded('cargo', 'build', '--locked', '-p', 'runasmidja-server', '--release',
-                '--target', 'x86_64-unknown-linux-musl', timeout=180)
+                '--target', 'x86_64-unknown-linux-musl', '--manifest-path', str(ROOT / 'Cargo.toml'),
+                '--target-dir', str(ROOT / 'target'), timeout=180)
     digest = bounded_hash(BINARY, MAX_BINARY)
     context = state / 'context'; context.mkdir(mode=0o700)
     shutil.copyfile(BINARY, context / 'runasmidja-server')
@@ -54,7 +58,7 @@ def build(state):
     guarded_archive(run_bounded, save_bounded_archive, image, archive)
     binding = archive_binding(archive, image)
     component = {'type': 'application', 'name': 'runasmidja-server',
-        'version': '0.10.0', 'bom-ref': 'runasmidja-static-probe',
+        'version': VERSION, 'bom-ref': 'runasmidja-static-probe',
         'hashes': [{'alg': 'SHA-256', 'content': digest}],
         'licenses': [{'license': {'id': 'EUPL-1.2'}}],
         'properties': [{'name': 'runasmidja:inventory-origin',
@@ -67,12 +71,28 @@ def build(state):
     return image, digest, binding
 
 
-def evidence(image, binary, archive):
+INPUTS = (
+    'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'crates/runasmidja-server/Cargo.toml',
+    'crates/runasmidja-server/src/main.rs', 'crates/runasmidja-server/src/probe.rs',
+    'crates/runasmidja-server/src/deadline.rs', 'deploy/podman/probe/Containerfile',
+    'deploy/podman/probe/image.lock.json', 'scripts/probe_image.py', 'scripts/probe_runtime.py',
+    'scripts/qualify_probe_wolfi.py', 'scripts/smoke_probe.py',
+)
+
+
+def probe_inputs(root=ROOT):
+    """Only explicit local inputs. Release source identity comes from committed Git blobs."""
+    manifest = {name: bounded_hash(root / name, 1_048_576) for name in INPUTS}
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+
+
+def evidence(image, binary, archive, inputs):
     """Write nonsecret evidence only after the caller completes actual qualification."""
-    from check_release import source_digest
-    record = {'schema': 1, 'profile': 'linux/amd64 Wolfi development probe',
+    if probe_inputs() != inputs:
+        raise RuntimeError('Probe inputs changed during qualification')
+    record = {'schema': 2, 'profile': 'linux/amd64 Wolfi development probe',
         'image': image, 'binary_sha256': binary, 'archive_sha256': archive,
-        'source_sha256': source_digest(), 'version': '0.10.0',
-        'trust': 'local build/test custody; not distributed publisher signing'}
+        'probe_inputs_sha256': inputs, 'version': VERSION,
+        'trust': 'local build/test custody only'}
     with evidence_transaction(EVIDENCE, 'probe', image) as transaction:
         return transaction.publish(record, kind='qualification')

@@ -16,6 +16,27 @@ IMAGES = {key: POLICY[key]['image'] for key in ('openbao', 'postgres', 'valkey')
 
 
 class ImageTests(unittest.TestCase):
+    def test_untrusted_or_ambiguous_scanner_output_is_never_published(self):
+        item = {'type': 'library', 'name': 'fixture', 'bom-ref': 'one'}
+        base = {'bomFormat': 'CycloneDX', 'specVersion': '1.7', 'components': [item]}
+        raw = json.dumps(base)
+        invalid = [raw.encode('utf-16'), raw.encode()[:-1] + b',"note":"\xff"}',
+                   raw[:-1] + ',"vulnerabilities":[{"id":"high"}],"vulnerabilities":[]}',
+                   raw[:-1] + ',"nested":{"a":1,"a":2}}', raw[:-1] + ',"value":1e9999}']
+        for fields in ({'specVersion': 'new'}, {'components': [item, item]},
+                       {'components': [{**item, 'bom-ref': ' '}]}, {'vulnerabilities': {}}):
+            invalid.append(json.dumps({**base, **fields}))
+        for advisory in ([], {'id': ''}, {'id': 'X', 'ratings': {}}, {'id': 'X', 'ratings': [False]},
+                         {'id': 'X', 'affects': [{}]}, {'id': 'X', 'affects': [{'ref': 'other'}]}):
+            invalid.append(json.dumps({**base, 'vulnerabilities': [advisory]}))
+        with tempfile.TemporaryDirectory() as folder, patch.object(gate, 'EVIDENCE', Path(folder)):
+            for data in invalid:
+                with self.subTest(data=data), patch.object(gate, 'run_bounded', return_value=SimpleNamespace(stdout=data)) as scan:
+                    with self.assertRaises(RuntimeError):
+                        gate.scan('valkey', 'image', 'scanner')
+                    self.assertTrue(scan.call_args.kwargs['binary'])
+            self.assertFalse(list(Path(folder).glob('*.cdx.json')))
+
     def test_candidate_scan_requires_no_final_receipt_and_rejects_changed_bytes(self):
         import postgres_image
         from test_postgres_image import archive
@@ -24,11 +45,15 @@ class ImageTests(unittest.TestCase):
              patch.object(postgres_image, 'fingerprint', return_value='recipe'):
             path = Path(folder) / 'candidate.tar'
             identity = archive(path)
-            report = json.dumps({'bomFormat': 'CycloneDX', 'components': [{'name': 'fixture'}]})
+            report = json.dumps({'bomFormat': 'CycloneDX', 'specVersion': '1.7', 'components': [{'name': 'fixture', 'type': 'library', 'bom-ref': 'fixture'}]})
             result = SimpleNamespace(returncode=0, stdout=report)
             with patch.object(gate, 'run_bounded', return_value=result):
                 self.assertEqual(gate.scan('postgres', identity, 'trivy', archive=path, candidate_recipe='recipe')[:2], (True, 0))
             self.assertFalse((Path(folder) / 'receipt.json').exists())
+            collision = report.replace('"bom-ref": "fixture"', '"bom-ref": "runasmidja-postgresql-source"')
+            with patch.object(gate, 'run_bounded', return_value=SimpleNamespace(stdout=collision)), \
+                 self.assertRaisesRegex(RuntimeError, 'conflicts'):
+                gate.scan('postgres', identity, 'trivy', archive=path, candidate_recipe='recipe')
             def changed(*args, **kwargs):
                 with path.open('ab') as output: output.write(b'changed')
                 return result
@@ -38,8 +63,8 @@ class ImageTests(unittest.TestCase):
     def test_real_scanner_nonzero_exit_rejects_even_a_reviewed_report(self):
         import sys
         review = json.loads((gate.ROOT / 'deploy/podman/advisory-reviews.json').read_text())[0]
-        report = {'bomFormat': 'CycloneDX',
-            'components': [{'bom-ref': 'module', 'name': review['module'], 'version': review['version']}],
+        report = {'bomFormat': 'CycloneDX', 'specVersion': '1.7',
+            'components': [{'type': 'library', 'bom-ref': 'module', 'name': review['module'], 'version': review['version']}],
             'vulnerabilities': [{'id': review['id'], 'affects': [{'ref': 'module'}]}]}
         with tempfile.TemporaryDirectory() as folder, patch.object(gate, 'EVIDENCE', Path(folder)):
             scanner = Path(folder) / 'scanner'
@@ -56,8 +81,8 @@ class ImageTests(unittest.TestCase):
 
     def test_unknown_advisory_requires_bound_review_and_is_retained(self):
         review = json.loads((gate.ROOT / 'deploy/podman/advisory-reviews.json').read_text())[0]
-        report = {'bomFormat': 'CycloneDX',
-            'components': [{'bom-ref': 'module', 'name': review['module'], 'version': review['version']}],
+        report = {'bomFormat': 'CycloneDX', 'specVersion': '1.7',
+            'components': [{'type': 'library', 'bom-ref': 'module', 'name': review['module'], 'version': review['version']}],
             'metadata': {'component': {'name': '/home/fixture/private/image.tar'}},
             'vulnerabilities': [{'id': review['id'], 'ratings': [{}], 'affects': [{'ref': 'module'}]}]}
         with tempfile.TemporaryDirectory() as folder, patch.object(gate, 'EVIDENCE', Path(folder)), \
@@ -105,12 +130,12 @@ class ImageTests(unittest.TestCase):
         rule = {**POLICY['openbao'], 'index': 'ghcr.io/openbao/openbao@' + digest}
         policy = {**POLICY, 'openbao': rule}
         signature = json.dumps([{'critical': {'image': {'docker-manifest-digest': digest}}}])
-        with patch.object(gate, 'run_bounded', side_effect=[SimpleNamespace(stdout=signature), SimpleNamespace(stdout=raw)]) as call:
+        with patch.object(gate, 'run_bounded', side_effect=[SimpleNamespace(stdout=signature), SimpleNamespace(stdout=raw.encode())]) as call:
             self.assertEqual(gate.provenance('openbao', IMAGES['openbao'], policy, 'cosign'), 'signed-index')
             self.assertIn(rule['identity'], call.call_args_list[0].args)
             self.assertIn(rule['issuer'], call.call_args_list[0].args)
         for altered in (raw + ' ', raw.replace('amd64', 'arm64')):
-            with patch.object(gate, 'run_bounded', side_effect=[SimpleNamespace(stdout=signature), SimpleNamespace(stdout=altered)]):
+            with patch.object(gate, 'run_bounded', side_effect=[SimpleNamespace(stdout=signature), SimpleNamespace(stdout=altered.encode())]):
                 with self.assertRaises(RuntimeError):
                     gate.provenance('openbao', IMAGES['openbao'], policy, 'cosign')
         with patch.object(gate, 'run_bounded', return_value=SimpleNamespace(stdout='[]')):
@@ -118,11 +143,11 @@ class ImageTests(unittest.TestCase):
                 gate.provenance('openbao', IMAGES['openbao'], policy, 'cosign')
 
     def test_vulnerable_return_code_ratings_and_missing_inventory_block(self):
-        base = {'bomFormat': 'CycloneDX', 'components': [{'name': 'fixture'}]}
+        base = {'bomFormat': 'CycloneDX', 'specVersion': '1.7', 'components': [{'name': 'fixture', 'type': 'library', 'bom-ref': 'fixture'}]}
         with tempfile.TemporaryDirectory() as folder, patch.object(gate, 'EVIDENCE', Path(folder)), \
              patch.dict(gate.os.environ, {'TRIVY_IGNORE_UNFIXED': 'true', 'TRIVY_VEX': 'fixture-vex'}):
             for code, report, clean in ((0, base, True),
-                    (0, {**base, 'vulnerabilities': [{'ratings': [{'severity': 'critical'}]}]}, False)):
+                    (0, {**base, 'vulnerabilities': [{'id': 'example', 'ratings': [{'severity': 'critical'}]}]}, False)):
                 with patch.object(gate, 'run_bounded', return_value=SimpleNamespace(returncode=code, stdout=json.dumps(report))) as call:
                     self.assertEqual(gate.scan('postgres', IMAGES['postgres'], 'trivy')[0], clean)
                     self.assertIn('--ignore-unfixed=false', call.call_args.args)
@@ -137,7 +162,7 @@ class ImageTests(unittest.TestCase):
     def test_preserves_all_three_sboms_then_rejects_any_unclean_image(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(gate, 'EVIDENCE', Path(folder)), \
              patch.object(gate, 'tool'), patch.object(gate, 'provenance'), \
-             patch('postgres_image.validate_image', return_value=Path(folder) / 'image.tar'), \
+             patch('postgres_image.STATE', Path(folder)), patch('postgres_image.validate_image', return_value=Path(folder) / 'image.tar'), \
              patch.object(gate, 'scan', side_effect=[(True, 0), (False, 3), (True, 0)]) as scans:
             with self.assertRaisesRegex(RuntimeError, 'postgres'):
                 gate.verify_images(IMAGES)

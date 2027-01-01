@@ -11,8 +11,12 @@ and release plans are authoritative when a source-bundle version differs.
 
 ```mermaid
 flowchart TD
-  UI[Online Rust web UI] --> Local[Browser worker client]
-  UI --> Remote[Explicit remote API client]
+  UI[Local-only web origin] --> Local[Browser worker client]
+  UI --> Guide[Local catalogue and case comparison]
+  Pack[Optional isolated model] --> Check[Validate untrusted proposals]
+  Check --> Draft[Review and apply draft]
+  Draft --> UI
+  Hosted[Separate explicit remote origin] --> Remote[Remote API client]
   Local --> App[Portable application contract]
   Remote --> HTTP[Replaceable HTTP adapter]
   HTTP --> App
@@ -28,6 +32,12 @@ flowchart TD
   Search --> Repository[Repository metadata search]
   Search --> Meili[Optional Meilisearch adapter]
 ```
+
+The local origin has no remote API client. A remote session starts from
+an explicit, separately reviewed transfer. An optional model sees only the
+user-approved question and bounded public context. It has no path to the
+engine, secrets or remote client. The user must run an applied draft
+separately. See [guided recipes](GUIDED_RECIPES.md).
 
 Core types never expose database rows, Tokio handles, framework requests,
 browser objects or provider-owned TLS types. Browser/native execution shares
@@ -74,6 +84,14 @@ Raw transformed data cannot become trusted application HTML. Active document
 previews receive isolated origins/sandbox policies and no ambient credentials.
 Offline bundles include selected packs/models; no hidden third-party CDN fetch.
 
+## Cryptographic boundaries
+
+Version every security purpose separately from recipe compatibility. The
+[post-quantum migration plan](POST_QUANTUM.md) covers transport, signing,
+stored objects and backup recovery. Keep provider support, negotiated
+key establishment, verified identity and object policy as separate evidence.
+A classic-only dependency is visible even if the public TLS hop is hybrid.
+
 ## Services
 
 PostgreSQL 19.0 is the development baseline, with private runtime/migration
@@ -81,13 +99,15 @@ roles and portable repository methods. Durable metadata is separate from bulk
 artifacts. Real MySQL conformance and bidirectional logical migration prove the
 seam before 1.0; an in-memory fake cannot supply that proof.
 
-OpenBao 2.7.3 is the required source for every project-operated initialization,
+OpenBao 2.7.4 is the required source for every project-operated initialization,
 runtime, private-build and release secret. Public Rust builds need no credentials.
 The current dev harness initializes it over TLS, with declarative audit, KV v2,
 separate provisioning/runtime AppRoles and confirmed root revocation. The v0.2
 fixture issues service passwords inside OpenBao before consumers start, preserves
 vault versions across retry and retains legacy data in a separate profile.
-Persistent private delivery remains a qualification gap owned by v0.8. Early application-contract passes admit the current
+The v0.8 fixture introduced separate short-lived delivery files on session
+tmpfs. Persistent application custody, encrypted service transport and
+recovery remain open. Early application-contract passes admit the current
 stable openbao-sdk crate and qualify SecretRef/rotation. Runtime processes
 never receive recovery shares/root privileges. Production TLS, identity,
 renewal, rotation, dynamic DB leases, audit failure and recovery custody require
@@ -96,7 +116,7 @@ Vault startup trust and independent recovery custody are the minimal explicit
 bootstrap boundary; they cannot depend solely on a sealed vault. Follow
 [secret lifecycle](SECRETS_POLICY.md) for scoped delivery and failure behavior.
 
-Valkey 9.2.1 is optional cache acceleration, with scoped ACLs, TTL and byte limits.
+Valkey 9.2.2 is optional cache acceleration, with scoped ACLs, TTL and byte limits.
 Only completed deterministic nonsensitive results or bounded metadata are eligible.
 Cache identity includes semantic/provider/data revisions and canonical framing;
 it is partition-independent and workspace scoped. Permission checks use

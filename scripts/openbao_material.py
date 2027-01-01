@@ -1,5 +1,6 @@
 """Copy only the hash-pinned static executable from a verified upstream image."""
 import json
+import re
 import struct
 import uuid
 from pathlib import Path
@@ -34,10 +35,17 @@ def copied_binary(image, path, expected):
     identity = podman(run_bounded, 'create', '--name', 'runasmidja-bao-material-' + owner,
         '--label', key + '=' + owner, '--network', 'none', '--read-only',
         '--cap-drop', 'ALL', image).stdout.strip()
+    if not re.fullmatch(r'[0-9a-f]{64}', identity):
+        raise RuntimeError('Invalid material container identity')
+
     def owned():
-        info = json.loads(podman(run_bounded, 'inspect', identity).stdout)[0]
+        inspected = json.loads(podman(run_bounded, 'container', 'inspect', identity).stdout)
+        if not isinstance(inspected, list) or len(inspected) != 1:
+            raise RuntimeError('Ambiguous material container inspection')
+        info = inspected[0]
         actual = podman(run_bounded, 'image', 'inspect', image, '--format', '{{.Id}}').stdout.strip()
-        if (info['Id'] != identity or info['Config'].get('Labels', {}).get(key) != owner or
+        if (not re.fullmatch(r'(?:sha256:)?[0-9a-f]{64}', actual) or info['Id'] != identity or
+                info['Config'].get('Labels', {}).get(key) != owner or
                 info['Image'].removeprefix('sha256:') != actual.removeprefix('sha256:')):
             raise RuntimeError('OpenBao material container ownership/image mismatch')
     try:

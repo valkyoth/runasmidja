@@ -6,23 +6,28 @@ import shutil
 import urllib.request
 import re
 import os
-from pathlib import Path
+from openbao_lock import artifact_lock
 from image_gate import ROOT, EVIDENCE, tool, provenance, scan
 from process_limits import run_bounded
 from podman_guard import podman, require_rootless
 from custody import replace_private, read_private
-from postgres_image import fingerprint, candidate_receipt, commit_candidate, bounded_hash
+from postgres_image import STATE, cached_image, fingerprint, candidate_receipt, commit_candidate, bounded_hash
 from build_sandbox import sandbox
 from custody import sync_parent
 
-STATE = ROOT / '.local/postgres-wolfi-v050'
 PINS = json.loads((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
 SOURCE_URL, SOURCE_SHA = PINS['url'], PINS['sha256']
 
 
-def build():
+def build(if_missing=False):
     require_rootless(run_bounded)
-    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with artifact_lock(STATE, exclusive=True):
+        if not if_missing or not (STATE / 'receipt.json').exists():
+            _build_locked()
+        return cached_image()
+
+
+def _build_locked():
     EVIDENCE.mkdir(mode=0o700, parents=True, exist_ok=True)
     policy = json.loads((ROOT / 'deploy/podman/image-policy.json').read_text())
     base = policy['wolfi-base']['image']
@@ -42,7 +47,7 @@ def build():
         sync_parent(source)
     if bounded_hash(source, 30_000_000) != SOURCE_SHA:
         raise RuntimeError('PostgreSQL cached source digest rejected')
-    for name in ('Containerfile', 'entrypoint.sh', '.containerignore'):
+    for name in ('Containerfile', 'entrypoint.sh', 'fixture-hba.conf', '.containerignore'):
         shutil.copyfile(ROOT / 'deploy/podman/postgres' / name, STATE / name)
     result = sandbox(started)
     replace_private(STATE / 'sandbox.log', result.stdout + result.stderr, limit=1024 * 1024)

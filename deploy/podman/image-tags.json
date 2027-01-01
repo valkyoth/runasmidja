@@ -1,5 +1,6 @@
 {
-  "postgres": "docker.io/library/postgres:19beta4",
-  "openbao": "ghcr.io/openbao/openbao:2.7.1",
-  "valkey": "docker.io/valkey/valkey:9.1.2-alpine"
+  "openbao": "ghcr.io/openbao/openbao:2.7.4",
+  "valkey": "cgr.dev/chainguard/valkey:latest",
+  "wolfi-base": "cgr.dev/chainguard/wolfi-base:latest",
+  "probe-base": "cgr.dev/chainguard/static:latest"
 }

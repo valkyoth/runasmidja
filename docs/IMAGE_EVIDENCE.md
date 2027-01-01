@@ -5,6 +5,16 @@ binding, finding evaluation and publication form one transaction. Different
 services may run concurrently. When an artifact cache lock is needed, acquire
 it **before** the evidence lock; evidence code must not acquire artifact locks.
 
+PostgreSQL and OpenBao use separate shared locks for readers and exclusive
+locks for builders. A reader keeps its validated receipt and archive together
+through the scan. Tool installation stages both verified binaries under the
+install lock and replaces each file atomically. Consumers still check hashes.
+
+Scanner output is bounded before parsing. Reject duplicate JSON keys,
+non-finite numbers, invalid UTF-8, unknown inventory structure, missing or
+duplicate component references and advisory references to absent components.
+A finding cannot replace an operational success signal.
+
 Completed scans return `ScanResult(clean, blocking, snapshot)` and print the
 snapshot filename. Blocking vulnerability findings still retain their inventory;
 operational failures return no successful result. A snapshot is named:
@@ -21,6 +31,9 @@ subsequent modification. Snapshot retention is local, not distributed attestatio
 Probe first-party inventory is included in the scan transaction, not appended to
 a shared output afterward. Reference collisions are rejected. Probe qualification
 records use the same lock and image/content-keyed `.qualification.json` files.
+The local probe input hash covers the declared manifests, sources, recipe
+and harness before and after the build. Use the independent
+[committed source hash](RELEASE_EVIDENCE.md) for a release assessment.
 
 ## Retention budget and maintenance
 

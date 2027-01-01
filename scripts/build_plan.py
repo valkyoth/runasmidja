@@ -2,6 +2,7 @@
 """Render Runasmidja release handoffs from reviewed source plus service passes."""
 import json
 from pathlib import Path
+from plan_readiness import PHASES, PASSES, EARLY
 from plan_hardening import (ADDITIONS, PUBLICATION_PREREQUISITES, SOURCE_CONTEXT,
     order_source, strengthen_foundation)
 
@@ -97,7 +98,7 @@ EXTRAS = {
 74: [
 ('Service TLS deployment policy', 'Qualify native PostgreSQL/Valkey/OpenBao TLS, certificate identity, trust roots and private service networks independently of local fixture shortcuts.', 'Wrong names, unknown roots, expired certificates, missing TLS and unauthorized service clients fail; deployment never publishes administrative endpoints.'),
 ('OpenBao production recovery custody', 'Separate production recovery shares, initial bootstrap identity and app credentials; automate operational configuration and rehearse restore and rotation.', 'Independent custody/recovery, audit-disk failure, snapshot restore and expired bootstrap identity are tested; one-share local test material is rejected in production.'),
-('PostgreSQL beta-to-GA upgrade drill', 'When available admit PostgreSQL 19 GA after upstream review; rehearse dump/restore or documented upgrade from the beta baseline.', 'Restore and repository/authorization fixtures pass on pinned GA; no beta data directory is reused blindly; rollback is executable and 1.0 uses GA.'),
+('PostgreSQL beta-to-GA upgrade drill', 'PostgreSQL 19 GA is already admitted for fresh fixtures. Use a disposable historical beta export to rehearse restore into the current reviewed GA patch. Keep the old data directory isolated.', 'Restore and repository/authorization fixtures pass on pinned GA; no beta data directory is reused blindly; rollback is executable and 1.0 uses GA.'),
 ],
 211: [
 ('Shared-collection search integration', 'Extend the already-qualified repository and Meilisearch search projections to server collections, sharing and revision policies through the same SearchService contract.', 'Both backends pass collection-sharing, inherited/revoked grants, revision edits, stale-index and recovery tests; names/tags remain an approved projection and secret-bearing collection metadata is excluded.'),
@@ -108,6 +109,7 @@ EXTRAS = {
 }
 
 PHASE_VERIFY = {
+    **{phase: details[1] for phase, details in PHASES.items()},
 'Z': 'Exercise real services, startup failure, authorization denials, restart and redacted diagnostics.',
 'A': 'Exercise browser/native boundary, malformed contracts, stale worker generations and absence of payload network traffic.',
 'B': 'Run independent/reference vectors, malformed/empty inputs, each argument variant and exhaustive short-input chunk partitions.',
@@ -141,13 +143,20 @@ def build():
         rows.append(dict(version=f'0.{number}.0', title=title, deliverable=deliverable,
             acceptance=acceptance, phase=phase, source_version=source, narrow=narrow,
             strict_verification=strict[source] if source else '',
-            status='planned', depends_on=[] if number == 1 else [f'0.{number-1}.0']))
+            status='tagged' if number <= 10 else 'planned', depends_on=[] if number == 1 else [f'0.{number-1}.0']))
         if source in SOURCE_CONTEXT:
             rows[-1]['scope_context'] = SOURCE_CONTEXT[source]
     for title, deliverable, acceptance in strengthen_foundation(EXTRAS[0]):
         add(title, deliverable, acceptance, 'Z')
     for item in order_source(baseline['releases']):
         minor = int(item['version'].split('.')[1])
+        if item['version'] == '0.226.0':
+            for owner, phase, title, goal, work, tests in PASSES:
+                if (owner != len(rows) + 1 or phase not in PHASES
+                        or not all(isinstance(s, str) and s.strip() for s in (title, goal, work, tests))):
+                    raise ValueError('Missing or inconsistent readiness pass')
+                add(title, work, tests, phase)
+                rows[-1]['goal'] = goal
         topics = SPLITS.get(minor)
         if topics:
             for topic in topics:
@@ -182,16 +191,32 @@ def build():
     ga = next(row for row in rows if row['source_version'] == '0.240.0')
     ga['scope_context'] = ('The retained reference acceptance mentions 0.241.0 as historical reference numbering. '
         f'Actual additional Runasmidja passes start at v{continuation}; do not reuse historical reference versions.')
+    for number, (title, context) in EARLY.items():
+        row = rows[number - 1]
+        if row['title'] != title or not context.strip():
+            raise ValueError('Owner drift at ' + row['version'] + ': ' + title)
+        row['scope_context'] = (row.get('scope_context', '') + ' ' + context).strip()
+    if len(by_title) != len(rows) or len({r['source_version'] for r in rows if r['source_version']}) != len(strict):
+        raise ValueError('Duplicate owner or incomplete reference coverage')
+    # The minor dependency graph stays linear. Patches are separately assessed.
+    for number, patch in [(3, '0.2.3'), (11, '0.10.1')]:
+        rows[number - 1]['baseline_patch'] = patch
     plans = DOCS / 'releases'; plans.mkdir(exist_ok=True)
     data_dir = DOCS / 'roadmap'; data_dir.mkdir(exist_ok=True)
-    index = ['# Runasmidja Release Plan To 1.0.0', '', 'Status: roadmap contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 tagged; v0.6.0 tagged; v0.7.0 tagged; v0.8.0 tagged. v0.9.0 tagged. v0.10.0 release evidence trust contract candidate.',
-             'The authorized Wolfi/PostgreSQL fixture passes scans and real qualification; see the',
-             '[assessment](../security/pentest/v0.2.0.md).', '',
+    index = ['# Runasmidja Release Plan To 1.0.0', '',
+        'Signed releases run through [v0.10.0](../security/pentest/v0.10.0.md). '
+        'The [v0.10.1 maintenance candidate](releases/v0.10.1-scope.md) awaits its own assessment. '
+        'After acceptance, v0.11.0 covers service lifecycle and the official Fluxheim Wolfi health fixture.', '',
         f'{len(rows)} small pre-1.0 passes, starting at 0.1.0 and ending at {rows[-1]["version"]}. Add further minors whenever inventory, provider work or qualification needs a smaller pass. Version 1.0.0 is the first serious production release.', '',
         'The supplied 240-release bundle is preserved under [reference](reference/workbench-plan/README.md). Runasmidja adds operational services and splits multi-provider/algorithm work; source-version mappings preserve every original workstream. Nothing in this plan claims an implementation or a completed pentest.', '',
         f'If mandatory gaps remain after {rows[-1]["version"]}, actual additional passes start at **v{continuation}**. Historical reference continuation numbers remain preserved as provenance, not actual version assignments.', '',
+        '## Using the workbench', '',
+        'Start with the v0.14.0 synthetic example and v0.41.0 usable alpha. The '
+        '[guided recipe plan](GUIDED_RECIPES.md) adds step comparisons, local regression cases and optional '
+        'offline help. An AI model is never required to run recipes. The [post-quantum migration plan](POST_QUANTUM.md) '
+        'assigns early decisions and per-purpose evidence before scope freeze.', '',
         '## Setup and scope rules', '',
-        '- Run Rust 1.99.0 initially; review official stable, crate, tool, action and service metadata weekly and before changes.',
+        '- Use the reviewed stable in `rust-toolchain.toml`. Check official stable, crate, tool, action and service metadata weekly and before changes.',
         '- Before each pass, write its exact API/operation/argument scope, target profile, numeric resource ceilings and test IDs. One new algorithm, dialect, persistent contract or trust boundary per pass.',
         '- All code files stay at or below 500 lines; focused crates and independently tested adapters preserve no_std and future Vef/Brynja extraction.',
         '- OpenBao is the source for every project-operated initialization, runtime, build and release secret; consumers start only after scoped retrieval. Minimal vault bootstrap/recovery trust has separate custody; public Rust builds and browser-local user inputs require no vault.',
@@ -207,29 +232,40 @@ def build():
         'The [browser security profiles](BROWSER_SECURITY_PROFILES.md) define origin-compromise limits, separate local-only/remote applications and independently verified signed offline artifacts with network-disabled execution. Explicit seed/privacy/workbench/loader/offline/server/packaging owners qualify document/worker CSP, Trusted Types, COOP/COEP/CORP, framing and permissions; no browser enforcement is claimed by the foundation.', '',
         'Run `scripts/checks.sh`, current dependency/license/advisory checks, freshness, applicable browser/reference/service/fuzz/fault suites and artifact SBOM generation. Update threat controls, limitations, parity evidence, CHANGELOG and release notes. Every numbered minor, patch, RC and 1.0 needs its own exact-source pentest, remediation and clean retesting before tagging; passing tests alone do not authorize a PASS report.', '',
         'The [release runbook](RELEASE_RUNBOOK.md) and [version policy](VERSIONING_POLICY.md) define the handoff. Build and verify locally, commit completed candidates as needed, and stop for the maintainer’s pentest. Finalize acceptance only after green. The maintainer pushes; repeat GitHub fixes and affected pentest retests until green. Tag and push the version tag only when explicitly requested; distribution publication needs separate authorization.', '',
-        'The [search design](SEARCH_DESIGN.md) and [secret lifecycle](SECRETS_POLICY.md) define required trust boundaries. The current bounded pass is [v0.10.0 release evidence trust contract](releases/v0.10.0-scope.md). The released [v0.2.0 fixture](releases/v0.2.0-scope.md) issues database/cache passwords in OpenBao; the legacy v0.1 fixture is retained unchanged. Private publishing and deployment require operational qualification.', '',
-        'The [container and Fluxheim plan](CONTAINER_DEPLOYMENT_PLAN.md) proposes compatible v0.2.1-v0.2.3 image follow-ups, without renumbering the minor workstreams. Fluxheim Wolfi proxy qualification is required at v0.11.0 (health fixture), v0.12.0 (freshness), v0.129.0/v0.130.0/v0.133.0 (actual deployment/TLS/security) and v0.366.0/RC/1.0 (exact artifacts). Meilisearch preferred-base admission remains v0.115.0. v0.2.1/v0.2.2/v0.2.3 are signed and tagged.', '',
+        'The [search design](SEARCH_DESIGN.md) and [secret lifecycle](SECRETS_POLICY.md) define required trust boundaries. The released [v0.2.0 fixture](releases/v0.2.0-scope.md) issues database/cache passwords in OpenBao; the legacy v0.1 fixture is retained unchanged. Private publishing and deployment require operational qualification.', '',
+        'The [container and Fluxheim plan](CONTAINER_DEPLOYMENT_PLAN.md) records the v0.2.1–v0.2.3 image follow-ups, without renumbering the minor workstreams. Fluxheim Wolfi proxy qualification is required at v0.11.0 (health fixture), v0.12.0 (freshness), v0.129.0/v0.130.0/v0.133.0 (actual deployment/TLS/security) and v0.366.0/RC/1.0 (exact artifacts). Meilisearch preferred-base admission remains v0.115.0. v0.2.1/v0.2.2/v0.2.3 are signed and tagged.', '',
         'The [2026-10-03 planning revision](plan-revision-2026-10-03.md) records moved owners and qualification limits. Unpublished version assignments changed; the supplied source-version mapping remains intact.', '',
         'The [gap reconciliation](gap-reconciliation-2026-10-03.md), [execution contracts](EXECUTION_CONTRACTS.md), [browser/performance policy](BROWSER_PERFORMANCE.md), [storage/host policy](STORAGE_HOST_CONTRACTS.md) and [strict gates](VERIFICATION_GATES.md) add reviewed requirements; no runtime remediation is claimed by this plan.', '',
         '## Per-version handoffs', '', '| Phase | Versions | Detailed handoffs |', '| --- | --- | --- |']
-    for phase in ['Z'] + [p['id'] for p in baseline['phases']]:
+    phases = {'Z': 'Repository and service foundation', **{p['id']: p['title'] for p in baseline['phases']},
+              **{name: details[0] for name, details in PHASES.items()}}
+    for phase in dict.fromkeys(row['phase'] for row in rows):
         group = [row for row in rows if row['phase'] == phase]
         filename = f'phase-{phase.lower()}.md'
-        title = 'Repository and service foundation' if phase == 'Z' else next(p['title'] for p in baseline['phases'] if p['id'] == phase)
-        text = [f'# Phase {phase}: {title}', '', 'Status: planned. Requirements below are additive to the [common gates](../RELEASE_PLAN.md).', '',
+        title = phases[phase]
+        status = ('Signed through v0.10.0. See the [v0.10.1 patch scope](v0.10.1-scope.md)'
+                  if phase == 'Z' else 'Status: planned')
+        text = [f'# Phase {phase}: {title}', '', status + '. Requirements below are additive to the [common gates](../RELEASE_PLAN.md).', '',
             'Verification checklists apply only to introduced or retained behavior in the reviewed bounded scope. Record absent later capabilities as pending with numbered owners; contract fixtures never attest their runtime PASS. A prerequisite needed by this pass must be implemented and verified first, rather than deferred. Every future owner still owes its full acceptance before exposure/1.0.', '']
         for row in group:
             version = row['version']
-            predecessor = ', '.join(row['depends_on']) or 'empty initialized repository'
+            predecessor = row.get('baseline_patch') or ', '.join(row['depends_on']) or 'empty initialized repository'
+            if version == '0.11.0':
+                predecessor += ' after its signed release'
+            milestone = ('tagged. [Assessment](../../security/pentest/v' + version + '.md)'
+                         if row['status'] == 'tagged' else 'planned')
+            stop = (f'v{version} was tagged after its scoped review. The linked report defines the assessed boundary.'
+                    if row['status'] == 'tagged' else
+                    f'v{version} implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.')
             prerequisite_note = (' Required qualified prerequisites: ' + ', '.join(row['prerequisites']) +
                 '; PostgreSQL minimal lease/fencing implementation must already pass.') if row.get('prerequisites') else ''
-            text += [f'## v{version} — {row["title"]}', '', '**Status:** planned.', '',
+            text += [f'## v{version} — {row["title"]}', '', f'**Status:** {milestone}.', '',
                 f'**Setup:** baseline {predecessor}; verify current upstream sources and record a bounded scope manifest before coding.' + prerequisite_note, '',
-                f'**Goal:** {row["title"]}.', '',
+                '**Goal:** ' + row.get('goal', row['title'] + '.'), '',
                 f'**Scope:** one reviewable pass in this workstream. ' + (f'Source bundle owner {row["source_version"]}; implement only the named topic. Retained family acceptance/strict gates apply to this topic; other algorithms remain with their mapped owners. The source workstream closes only when every mapped owner qualifies.' if row['narrow'] else 'Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.'), '',
                 '**Deliverables:** ' + ' '.join(filter(None, [row['deliverable'].replace('workbench-', 'runasmidja-'), row.get('scope_context')])) + ' Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.', '',
                 '**Verification:** ' + ' '.join(filter(None, [row['acceptance'], row['strict_verification'], PHASE_VERIFY[phase]])) + ' Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.', '',
-                f'**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. v{version} implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.', '']
+                f'**Exit criteria:** the scoped deliverables and verification pass, all required gaps have numbered owners, and security/doc/evidence deltas are reviewed. {stop}', '']
         (plans / filename).write_text('\n'.join(text))
         # One record per line keeps data assets compact and reviewable.
         (data_dir / f'phase-{phase.lower()}.json').write_text('[\n' + ',\n'.join('  ' + json.dumps(row) for row in group) + '\n]\n')
@@ -238,7 +274,7 @@ def build():
         '### v1.0.0-rc.1', '', '**Status:** planned.', '', '**Setup:** every required pre-1.0 inventory row and qualification result is closed; PostgreSQL 19 GA, current OpenBao/Valkey, optional Meilisearch and exact artifacts are pinned. Both search profiles and OpenBao secret-source/initialization/build/recovery gates are qualified.', '',
         '**Goal:** qualify the first complete production candidate.', '', '**Scope:** freeze features; substantial missing work returns to new 0.x releases.', '',
         '**Deliverables:** complete website/API, offline operation packs, five parity matrices, SBOM/notices, signed artifact manifests, deployment/recovery instructions and independent consumer examples.', '',
-        '**Verification:** actual supported browsers/native hosts; independent security assessment; auth/SSRF/cache/plugin/failure tests; real PostgreSQL/MySQL migration proof; backup/restore; Vef/Brynja seam tests; privacy and accessibility.', '',
+        '**Verification:** actual supported browsers/native hosts; independent security assessment; auth/SSRF/cache/plugin/failure tests; real PostgreSQL/MySQL migration proof; backup/restore; Vef/Brynja seam tests, privacy and accessibility. Verify each claimed cryptographic profile and recovery path. Confirm default use without a model and qualification of every optional pack in the release.', '',
         '**Exit criteria:** exact artifacts pass the complete acceptance contract with no required gaps or exploitable critical/high findings. v1.0.0-rc.1 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.', '',
         '### v1.0.0-rc.N', '', '**Status:** planned as needed.', '', '**Setup:** preceding candidate and individually scoped blocking fixes.', '',
         '**Goal:** qualify remediated candidate artifacts.', '', '**Scope:** compatible fixes and artifact regeneration; missing features receive 0.x owners.', '',
@@ -251,12 +287,16 @@ def build():
         '**Deliverables:** supported distributions, maintenance policy, full operation/API docs, production security/recovery guides and release notes.', '',
         '**Verification:** verify all operation/argument/recipe/UI/target rows, both search profiles with live authorization, OpenBao-sourced project secrets from initialization through release, exact distribution provenance, current security findings and executed deployment/upgrade/recovery procedures.', '',
         '**Exit criteria:** all required functionality and evidence pass; no beta database or unsupported production claim remains. v1.0.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.', '',
-        '## After 1.0', '', '1.1: Linux/Windows/BSD/macOS desktop preview. 1.2: qualified desktop stable. 1.3: Android/iOS preview. 1.4: qualified mobile stable. Aesynx receives a separate conditional adapter/GUI milestone once runnable APIs exist. Each platform needs its own compile, runtime, filesystem/secret-storage, accessibility, packaging and update-security evidence. API compatibility survives independent client release versions.', '']
+        '## After 1.0', '',
+        'Conditional v1.5.0–v1.7.0 [remote assistance passes](GUIDED_RECIPES.md#conditional-remote-assistance) '
+        'require independent approval and a separate application. Local-only deployments never need them.', '', '1.1: Linux/Windows/BSD/macOS desktop preview. 1.2: qualified desktop stable. 1.3: Android/iOS preview. 1.4: qualified mobile stable. Aesynx receives a separate conditional adapter/GUI milestone once runnable APIs exist. Each platform needs its own compile, runtime, filesystem/secret-storage, accessibility, packaging and update-security evidence. API compatibility survives independent client release versions.', '']
     (DOCS / 'RELEASE_PLAN.md').write_text('\n'.join(index))
     (DOCS / 'VERSION_PLAN.md').write_text('# Runasmidja Version Plan\n\nThe authoritative [release plan](RELEASE_PLAN.md) links every detailed handoff.\n\n' +
         f'Pre-1.0: 0.1.0 through {rows[-1]["version"]}, then actual further passes starting at v{continuation} as required. RCs and 1.0 are evidence gates, not dates.\n\n' +
         'The [phase data](roadmap/phase-z.json) and remaining phase files preserve source-version mappings, predecessors, original acceptance and additive strict verification. Regenerate with `python3 scripts/build_plan.py`; every original baseline release has at least one mapped owner.\n\n' +
-        'Current version owners and reviewed scheduling corrections are recorded in the [gap reconciliation](gap-reconciliation-2026-10-03.md). The preserved reference and earlier evidence/revisions keep their original version numbers.\n')
+        'Signed through v0.10.0. The v0.10.1 maintenance candidate precedes v0.11.0. Compatible patch releases retain separate scopes and assessments.\n\n' +
+        'Owners through v0.371.0 are unchanged. [O2](releases/phase-o2.md) covers v0.372.0–v0.378.0 migration checks. [O3](releases/phase-o3.md) covers v0.379.0–v0.385.0 guidance and optional assistance. [P](releases/phase-p.md) moves from v0.372.0–v0.386.0 to v0.386.0–v0.400.0.\n\n' +
+        'The [earlier gap reconciliation](gap-reconciliation-2026-10-03.md) retains its historical numbering. See the [review](review-2027-01-01.md) for updated owners.\n')
     print(f'Rendered {len(rows)} pre-1.0 milestones, through {rows[-1]["version"]}')
 
 if __name__ == '__main__':

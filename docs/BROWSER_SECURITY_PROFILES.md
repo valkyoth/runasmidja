@@ -20,6 +20,13 @@ because transforms run locally. The high-assurance profile below needs an
 independently verified artifact and a separately enforced network-disabled host.
 It cannot promise classification accreditation or protect a compromised host.
 
+The [optional model](GUIDED_RECIPES.md) starts in the verified offline
+profile only. It needs an isolated, capability-limited host. A same-origin
+worker alone cannot isolate it from application storage or network authority.
+The manual guide remains available if isolation or device limits fail.
+Model downloads never occur while processing. Signing roots and offline
+freshness follow the [post-quantum transition policy](POST_QUANTUM.md).
+
 ## Separate profiles
 
 | Profile | Code custody and capabilities | Confidentiality limits |

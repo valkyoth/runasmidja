@@ -1,6 +1,12 @@
 # Workflow reference admission
 
-Version owner: v0.3.0; candidate, maintainer pentest PASS; GitHub/tag pending.
+v0.3.0 introduced structural admission. The current public profile is narrower
+than the general syntax checker below. v0.10.1 runs both checks at bootstrap.
+Each workflow uses one hosted job, read-only contents and exactly one monitored
+checkout action pinned to a full commit, with credential persistence off.
+Installing the hash-locked parser and running the local policy are the next
+two steps. Further action calls, job containers, service containers and
+reusable jobs are rejected. No advanced CodeQL workflow is authorized.
 
 ## Checked references
 
@@ -10,7 +16,7 @@ service images. Quoted/escaped keys, quoted values, flow collections and block
 scalars are parsed before checking. Comments, names, inputs, environment values
 and shell text are not misidentified as action references.
 
-| Reference | Admitted profile |
+| Reference | General syntax before public profile restrictions |
 | --- | --- |
 | Remote action | `owner/repository[/path]@` followed by exactly 40 lowercase hexadecimal commit characters |
 | Remote reusable workflow | `owner/repository/.github/workflows/file.yml@commit` (or `.yaml`), same commit rule |
@@ -25,8 +31,7 @@ Local path segments may not traverse, encode separators, contain Git refs or cro
 symlinks. Referenced local files are parsed recursively, including currently unused
 policy entries; cycles reject. The policy's empty local tables intentionally admit
 no local action/workflow in the shipping configuration. To add one, review its
-code, add its exact path and rationale in `.github/workflow-policy.toml`, and run
-the gate. Review changes to that code on every commit; the allowlist is not a
+code, update the public profile with targeted tests, record its exact path and rationale in `.github/workflow-policy.toml`, and run the gate. Review changes to that code on every commit; the allowlist is not a
 signature or independent approval attestation.
 
 The official `github/codeql-action` repository (case-insensitive) is rejected at
@@ -49,7 +54,7 @@ drift fail closed. No network calls or workflow execution occur during admission
 
 ## Tooling and maintenance
 
-PyYAML **6.0.4**, MIT license, is a development/checking dependency only. The separate `sbom/workflow-tooling.cdx.json` records its tooling scope. Rust and
+PyYAML **6.0.5**, MIT license, is a development/checking dependency only. The separate `sbom/workflow-tooling.cdx.json` records its tooling scope. Rust and
 production/container dependency graphs are unchanged. Its exact upstream wheel
 hashes are retained in `scripts/python-tools.lock`; no source build or transitive
 package is admitted by installation. `scripts/install_python_tools.sh` installs
@@ -70,7 +75,7 @@ Upstream references reviewed on 2026-10-04:
 
 - [GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) defines executable step/job reference positions and workflow file locations.
 - [PyYAML documentation](https://pyyaml.org/wiki/PyYAMLDocumentation) describes event/node parsing APIs and loader behavior.
-- [Official PyPI metadata](https://pypi.org/pypi/PyYAML/6.0.4/json) supplies the version, MIT metadata, wheel hashes and published vulnerability inventory.
+- [Official PyPI metadata](https://pypi.org/pypi/PyYAML/6.0.5/json) supplies the version, MIT metadata, wheel hashes and published vulnerability inventory.
 
 ## Trust limits and deferred owners
 
@@ -82,9 +87,9 @@ must review those immutable inputs, including transitive references and CodeQL
 behavior, before admission. Shell commands, checkout changes and deliberately
 malicious edits to policy/checker/CI remain trusted-review boundaries. Local
 reference validation assumes the checked repository content is what the runner
-checks out and executes. Job permissions, event/OIDC trust, credentials and secret
-delivery have later owners, notably v0.9.0. Feature/target graph hardening stays
-v0.4.0. Local Docker/JavaScript actions and alternate local path syntaxes need a
+checks out and executes. v0.9.0 covers synthetic job identity and private credential delivery.
+A live GitHub token exchange is required before activating any private release
+job. v0.4.0 introduced feature and target graph admission. Local Docker/JavaScript actions and alternate local path syntaxes need a
 separate reviewed extension; they are not silently admitted.
 
 No service build/scan job is added to GitHub CI. Container reference tests are

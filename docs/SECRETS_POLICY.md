@@ -5,6 +5,11 @@ temporary service delivery. The [scope and inventory](releases/v0.8.0-scope.md)
 describe lifetimes, interruption handling and recovery limits. Production
 custody and rotation retain separate qualification. The [v0.9 build identity fixture](releases/v0.9.0-scope.md) exercises four purpose-specific grants against local OpenBao.
 
+v0.10.1 restricts the fixture client to its private anchor and TLS 1.3.
+It rejects key logging, duplicate fields, unexpected policies and lifetimes,
+unavailable secret versions and repeated credentials. Check the [service
+runbook](local-stack.md) for maximum lifetimes and recovery limits.
+
 ## Source and scope
 
 OpenBao is the authoritative source for all project-operated secrets, from first
@@ -22,6 +27,7 @@ credentials as well as production credentials.
 | Runtime adapters/workers | Database leases, cache/search reader/writer keys, artifact-store access, external API/identity-provider credentials |
 | Application security | Session/JWT signing, encryption/wrapping keys, webhook credentials, service TLS private keys and certificate issuance |
 | Developer/Rust setup/build | Private registry/source credentials, authenticated tool downloads and any secret-bearing bootstrap configuration |
+| Optional assistance | Local guidance requires no credentials. Any future authorized remote connector uses a separate short-lived server grant. The model receives no credentials, references or tool access |
 | CI/release/deployment | Publishing tokens, signing identities/keys, deployment credentials, backup encryption/access and renewal grants |
 
 Public rustup downloads, ordinary Cargo builds and checks need no secrets and
@@ -36,6 +42,13 @@ explicitly authorizes a supported remote capability. This rule never silently
 uploads user data to OpenBao. Future saved user secret references need a separate
 consented, workspace-scoped lifecycle. Account password verifiers belong to the
 qualified identity subsystem; they are not plaintext project credentials.
+
+Keep a separate [migration inventory](POST_QUANTUM.md) for vault transport,
+authentication, seal and recovery, export formats and each signing or wrapping
+role. Only use algorithms supported by the qualified service and trusted client.
+Unsupported roles remain unavailable. A key upgrade must account for prior
+backups and copies. Follow the [assistant isolation rules](GUIDED_RECIPES.md)
+for chat privacy and consent.
 
 ## Bootstrap trust and custody
 

@@ -1,6 +1,16 @@
 """Real service tests, including unauthorized paths and cache key isolation."""
-from stack_common import STATE, NAMES, bao, read_private
+from stack_common import STATE, NAMES, BaoError, bao, read_private
 from stack_vault import identity, provisioning_values, read_version, KEYS
+
+
+def require_denied(path, payload, token):
+    try:
+        bao(path, payload, token)
+    except BaoError as error:
+        if error.status == 403:
+            return
+        raise
+    raise RuntimeError('AppRole exceeded read-only scope')
 
 
 def smoke():
@@ -23,30 +33,12 @@ def smoke():
         data = read_version('runtime', token, KEYS[1:])
         if data['database_password'] != password:
             raise RuntimeError('Secret provisioning mismatch')
-        try:
-            bao('sys/mounts', token=token)
-        except RuntimeError as error:
-            if '(403)' not in str(error):
-                raise
-        else:
-            raise RuntimeError('AppRole must not manage mounts')
-        try:
-            bao('runasmidja/data/provisioning', token=token)
-        except RuntimeError as error:
-            if '(403)' not in str(error):
-                raise
-        else:
-            raise RuntimeError('AppRole read escaped runtime secret path')
+        require_denied('sys/mounts', None, token)
+        require_denied('runasmidja/data/provisioning', None, token)
     from valkey_smoke import qualify as qualify_valkey
     qualify_valkey(data['valkey_password'])
     with identity('provision') as token:
         for path, payload in (('sys/mounts', None), ('runasmidja/data/runtime', None), ('sys/tools/random', {'bytes': 32, 'format': 'hex'}),
                               ('runasmidja/data/provisioning', {'data': {}})):
-            try:
-                bao(path, payload, token)
-            except RuntimeError as error:
-                if '(403)' not in str(error):
-                    raise
-            else:
-                raise RuntimeError('Provisioning identity exceeded read-only scope')
+            require_denied(path, payload, token)
     print('PostgreSQL transaction/role, OpenBao scoped reads/denials, Valkey auth/ACL/countdown/expiration: PASS')

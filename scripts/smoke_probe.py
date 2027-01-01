@@ -4,25 +4,45 @@ import argparse
 import os
 import re
 import selectors
+import shutil
 import socket
 import subprocess
+import tempfile
 import time
+import uuid
 from pathlib import Path
 from process_limits import run_bounded
 from podman_guard import podman, require_rootless
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = 'runasmidja-test-probe'
+HEALTH = b'GET /healthz HTTP/1.1\r\nHost: localhost\r\n\r\n'
+REJECTED = (
+    b'POST /healthz HTTP/1.1\r\nHost: localhost\r\n\r\n',
+    b'GET /api/v1/operations HTTP/1.1\r\nHost: localhost\r\n\r\n',
+    b'GET / HTTP/1.1\r\nHost: localhost\r\n\r\n',
+    b'GET /healthz HTTP/1.1\r\n\r\n',
+    HEALTH[:-2] + b'Host: duplicate\r\n\r\n',
+    HEALTH[:-2] + b'X: \x00\r\n\r\n',
+    HEALTH[:-2] + b'Content-Length: 1\r\n\r\n',
+    HEALTH[:-2] + b'Transfer-Encoding: chunked\r\n\r\n',
+)
+SUCCESS = (b'HTTP/1.1 200 OK\r\nContent-Length: 3\r\nContent-Type: text/plain\r\n'
+           b'X-Content-Type-Options: nosniff\r\nCache-Control: no-store\r\nConnection: close\r\n\r\nok\n')
+FAILURE = b'HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'
 
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
 
 def request(port, content):
+    deadline = time.monotonic() + 5
     with socket.create_connection(('127.0.0.1', port), timeout=5) as stream:
         stream.sendall(content)
         reply = bytearray()
         while True:
+            remaining = deadline - time.monotonic()
+            require(remaining > 0, 'probe response deadline exceeded')
+            stream.settimeout(remaining)
             part = stream.recv(4097 - len(reply))
             if not part:
                 return bytes(reply)
@@ -33,21 +53,38 @@ def verify(port):
     deadline = time.monotonic() + 20
     while True:
         try:
-            reply = request(port, b'GET /healthz HTTP/1.1\r\nHost: localhost\r\n\r\n')
+            reply = request(port, HEALTH)
             break
         except OSError:
             if time.monotonic() > deadline:
                 raise
             time.sleep(0.1)
-    require(reply.startswith(b'HTTP/1.1 200 OK\r\n') and reply.endswith(b'ok\n'),
-            'health probe returned an invalid response')
-    for content in (b'POST /healthz HTTP/1.1\r\n\r\n', b'GET /api/v1/operations HTTP/1.1\r\n\r\n', b'GET / HTTP/1.1\r\n\r\n'):
-        require(request(port, content).startswith(b'HTTP/1.1 400 Bad Request\r\n'),
-                'health probe accepted a forbidden route')
+    require(reply == SUCCESS, 'health probe returned an invalid response')
+    for content in REJECTED:
+        require(request(port, content) == FAILURE, 'health probe accepted a forbidden route or invalid header')
 
-def container_user(name):
-    user = podman(run_bounded, 'inspect', '--format', '{{.Config.User}}', name).stdout.strip()
-    require(user == '65532:65532', 'container is not running as the expected user')
+def scratch_smoke():
+    from probe_image import BINARY, MAX_BINARY
+    from postgres_image import bounded_hash
+    from probe_runtime import qualify
+    require_rootless(run_bounded)
+    subprocess.run(['cargo', 'build', '--locked', '-p', 'runasmidja-server', '--release',
+                    '--target', 'x86_64-unknown-linux-musl', '--target-dir', str(ROOT / 'target')],
+                   cwd=ROOT, timeout=180, check=True)
+    digest = bounded_hash(BINARY, MAX_BINARY)
+    with tempfile.TemporaryDirectory() as folder:
+        state = Path(folder)
+        context = state / 'context'
+        binary = context / BINARY.relative_to(ROOT)
+        binary.parent.mkdir(parents=True)
+        shutil.copy(BINARY, binary)
+        shutil.copyfile(ROOT / 'Containerfile', context / 'Containerfile')
+        require(bounded_hash(binary, MAX_BINARY) == digest, 'Scratch executable changed during staging')
+        podman(run_bounded, 'build', '--network', 'none', '--pull=never', '--http-proxy=false',
+               '--iidfile', str(state / 'image.id'), str(context))
+        image = (state / 'image.id').read_text().strip()
+        require(re.fullmatch(r'sha256:[0-9a-f]{64}', image), 'Invalid scratch image identity')
+        qualify(image, digest, state, str(uuid.uuid4()), scratch=True)
 
 def ready_port(process, timeout=5):
     deadline = time.monotonic() + timeout
@@ -95,21 +132,11 @@ def main():
     parser.add_argument('--container', action='store_true')
     args = parser.parse_args()
     if args.container:
-        require_rootless(run_bounded)
-        subprocess.run(['cargo', 'build', '--locked', '-p', 'runasmidja-server', '--release', '--target', 'x86_64-unknown-linux-musl'], cwd=ROOT, check=True)
-        podman(run_bounded, 'build', '--network', 'none', '-t', 'localhost/runasmidja:foundation', '-f', str(ROOT / 'Containerfile'), str(ROOT))
-        # No replacement of an existing name; only remove a container created by this run.
-        podman(run_bounded, 'run', '-d', '--name', NAME, '--init', '--read-only', '--cap-drop', 'ALL',
-            '--security-opt', 'no-new-privileges', '--memory', '32m', '--pids-limit', '16',
-            '-p', '127.0.0.1:18082:18080', 'localhost/runasmidja:foundation')
-        try:
-            container_user(NAME)
-            verify(18082)
-        finally:
-            podman(run_bounded, 'rm', '-f', NAME)
+        scratch_smoke()
         print('Scratch/non-root/read-only container health and rejected routes: PASS')
     else:
-        subprocess.run(['cargo', 'build', '--locked', '-p', 'runasmidja-server'], cwd=ROOT, check=True)
+        subprocess.run(['cargo', 'build', '--locked', '-p', 'runasmidja-server', '--target-dir', str(ROOT / 'target')],
+                       cwd=ROOT, timeout=180, check=True)
         native_smoke(ROOT / 'target/debug/runasmidja-server')
         print('Native loopback health and rejected routes: PASS')
 

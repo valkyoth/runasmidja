@@ -3,7 +3,9 @@
 Runasmidja is security-sensitive data-transformation software. Inputs, imported
 recipes, crypto, rendering, secrets, caching, database access, HTTP/TLS, plugins,
 workers and supply-chain changes require threat review and executable tests.
-The foundations through v0.7.0 are signed and tagged. The PostgreSQL 19 GA
+Signed releases run through [v0.10.0](security/pentest/v0.10.0.md).
+The [v0.10.1 candidate](docs/review-2027-01-01.md) awaits its own
+[assessment](security/pentest/v0.10.1.md). The PostgreSQL 19 GA
 fixture qualification passed its [scoped security assessment](security/pentest/v0.6.0.md).
 The v0.7.0 Valkey expiry [assessment](security/pentest/v0.7.0.md) records a scoped PASS.
 The [signed v0.9.0 release](docs/releases/v0.9.0-scope.md) covers build and release identities in the private fixture.
@@ -11,6 +13,11 @@ The [v0.8.0 assessment](security/pentest/v0.8.0.md) covers disposable fixture se
 The [development image policy](docs/DEVELOPMENT_IMAGE_POLICY.md) accepts only
 upstream bundled-Go-library findings for the private synthetic OpenBao fixture;
 it retains affected findings and does not change production release requirements.
+
+**Production remains blocked.** The current disposable OpenBao image retains
+CVE-2026-116587 in go-jose v3.0.5. Keep real secrets and workloads out of
+the test fixture. The [post-quantum migration](docs/POST_QUANTUM.md) and
+[optional assistant](docs/GUIDED_RECIPES.md) are design work only.
 
 Runasmidja targets a normal public website. Review findings against its actual
 supported behavior, exploitability and trust boundaries, and choose controls

@@ -1,5 +1,8 @@
 # Security Controls
 
+Signed history runs through v0.10.0. The [current review](review-2027-01-01.md)
+records automated and live checks. v0.10.1 still needs a maintainer pentest.
+
 | Control | Status | Enforcement/evidence |
 | --- | --- | --- |
 | Portable default graph | Implemented | Five always-no_std crates, bare-metal/Wasm checks, no external runtime crates |
@@ -7,7 +10,7 @@
 | Code size | Implemented | scripts/check_repository.py, rejection tests, hard 500-line limit |
 | Integer overflow | Implemented | Release overflow-checks, abort policy |
 | Dependency/source/license policy | Configured | deny.toml, Cargo.lock, audit gate |
-| CI action provenance | Live SHA enforcement enabled; maintainer accepted v0.3.0 | Platform `sha_pinning_required=true` verified 2026-12-04; read-only live policy checker; full commit pins and weekly Actions Dependabot; reusable workflow coverage remains repository checks/review |
+| CI action provenance | Live SHA enforcement enabled; maintainer accepted v0.3.0 | Platform `sha_pinning_required=true` verified 2027-01-01; read-only live policy checker; full commit pins and weekly Actions Dependabot; reusable workflow coverage remains repository checks/review |
 | Tool provenance/freshness | Configured | Exact archive SHA-256 and versions; live freshness workflow |
 | Verified tool compilation | Implemented; maintainer retest accepted | CI compiles exact verified archive offline; corrupt/offline/traversal regressions |
 | Wolfi static probe qualification | Implemented; maintainer accepted v0.2.1 | Signed base/platform, exact archive/executable binding, live kernel limits/capabilities, owned cleanup; native/scratch regressions |
@@ -24,14 +27,19 @@
 | OpenBao source for all project secrets | Implemented for v0.2 fixture passwords; wider policy pending | Vault-first random/KV issuance and scoped reads; v0.8 startup delivery qualified in the disposable fixture, v0.9 qualifies local build/release identity; see [policy](SECRETS_POLICY.md) |
 | Search optionality and live authorization | Planned | Early SearchService, repository/Meilisearch profiles, metadata allowlist, outbox and current-authority rechecks; see [design](SEARCH_DESIGN.md) |
 | PostgreSQL/Valkey test controls | Implemented harness | Runtime DB role, cache ACL/prefix/TTL/memory, loopback ports |
-| Release metadata readiness | v0.10.0 candidate | Scoped identities, target observations, single-parent lineage, Git tree binding and per-inventory SHA-256; maintainer review required. [Contract](RELEASE_EVIDENCE.md) |
+| Release metadata readiness | Released v0.10.0 | Scoped identities, target observations, single-parent lineage, Git tree binding and per-inventory SHA-256; maintainer review required. [Contract](RELEASE_EVIDENCE.md) |
 | Workflow reference admission | Released v0.3.0; maintainer pentest PASS | Bounded structural YAML for both suffixes, remote commits, container digests and reviewed recursive local references; [policy and limits](WORKFLOW_POLICY.md) |
-| Portable graph enforcement hardening | Implemented v0.4.0 candidate; pentest PASS for the disposable foundation | Reviewed dependency/feature profiles, independent/joint compiler consumers, real negative fixtures; [limits](CARGO_POLICY.md) |
-| Fixture ownership/drift | Implemented v0.5 candidate, maintainer pentest PASS | Project/service/instance labels before network/volume/container reuse and stop; pinned image ID checked. Expected launch settings and effective mounts/limits/ports/network checked; network and volume identities retained privately. Host administration remains trusted |
+| Portable graph enforcement hardening | Released v0.4.0 for the disposable foundation | Reviewed dependency/feature profiles, independent/joint compiler consumers, real negative fixtures; [limits](CARGO_POLICY.md) |
+| Fixture ownership/drift | Released v0.5.0 | Project/service/instance labels before network/volume/container reuse and stop; pinned image ID checked. Expected launch settings and effective mounts/limits/ports/network checked; network and volume identities retained privately. Host administration remains trusted |
 | Wolfi Valkey fixture | Implemented; v0.2.2 maintainer accepted | Exact version/base, auth/ACL/key denials, real eviction, kernel restrictions, outage/restart/nonpersistence and preserved-instance-only official rollback; nonzero host/container UID and selected-engine rootless enforcement |
-| Valkey expiry evidence | v0.7.0 candidate | Prefix-scoped PTTL, decreasing positive lifetime, missing-key and nil GET witnesses on the same connection |
+| Valkey expiry evidence | Released v0.7.0 | Prefix-scoped PTTL, decreasing positive lifetime, missing-key and nil GET witnesses on the same connection |
+| Probe parsing and custody | v0.10.1 candidate | One connection deadline, strict health request shape and exact replies, owned scratch and Wolfi processes |
+| Vault and database | v0.10.1 candidate | Private TLS 1.3 trust, no key logging, policy and grant bounds, immutable PostgreSQL authentication rules, 20 denial profiles |
+| Evidence integrity | v0.10.1 candidate | Bounded strict JSON, unique scan references, archive locks, Cargo graph comparison and explicit review fields |
+| Cryptographic transition | Planned | [Post-quantum inventory, policies, interoperability and restore](POST_QUANTUM.md) |
+| Recipe guidance | Planned | [Local manual path, isolated optional inference and draft-only proposals](GUIDED_RECIPES.md) |
 | Product security controls | Planned | Browser, API, recipe, worker, provider and recovery milestones |
-| Smoke evidence integrity | Implemented; maintainer retest accepted | Optimization-safe checks, actual child's announced ephemeral port, bounded/flushed readiness and pre/post liveness; 34 Python tests plus optimized actual probes |
+| Smoke evidence integrity | Implemented; maintainer retest accepted | Optimization-safe checks, actual child's announced ephemeral port, bounded/flushed readiness and pre/post liveness and optimized actual probes |
 | Browser origin-compromise boundary | Design remediation; runtime planned | Separate local/remote origins, independently verified signed offline/network-disabled profile and exact document/worker headers with [versioned owners](BROWSER_SECURITY_PROFILES.md) |
 
 A configured workflow is not evidence that GitHub settings or remote CI passed.
@@ -59,5 +67,6 @@ strict JSON/Unicode, resource budgets and known-path detection have tested
 remediation. This is bounded fixture/evidence assurance, not production approval;
 see [assessment](../security/pentest/v0.2.3.md). GitHub passed and v0.2.3 is signed/tagged.
 
-The v0.4 candidate adds [reviewed Cargo graphs and compiler consumers](CARGO_POLICY.md).
-Its maintainer pentest passed for the disposable foundation; fixture ownership/drift is implemented in the v0.5.0 candidate.
+The [Cargo gates](CARGO_POLICY.md) and [fixture checks](local-stack.md#v05-fixture-checks)
+have separate evidence. Production deployment, live GitHub private roles and
+artifact-provenance qualification remain pending.

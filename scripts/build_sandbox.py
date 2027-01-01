@@ -10,9 +10,9 @@ from process_limits import run_bounded
 from podman_guard import require_rootless, unshare
 from custody import private, replace_private
 from stream_archive import save_bounded_archive
+from postgres_image import STATE
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE = ROOT / '.local/postgres-wolfi-v050'
 STORAGE = 3 * 1024 ** 3
 MEMORY = 5 * 1024 ** 3
 BUILD_LIMITS = ['--memory', '2g', '--memory-swap', '2g', '--cpu-period', '100000',
@@ -124,7 +124,9 @@ if __name__ == '__main__':
         provenance('wolfi-base', base, policy, tool('cosign'))
         if not scan('wolfi-base', base, tool('trivy'))[0]:
             raise SystemExit('Build resource probe image not admitted')
-        result = sandbox('public-resource-qualification', qualify=True)
+        from openbao_lock import artifact_lock
+        with artifact_lock(STATE, exclusive=True):
+            result = sandbox('public-resource-qualification', qualify=True)
         print(result.stdout)
         if result.returncode:
             raise SystemExit('Build containment qualification failed; diagnostics withheld')

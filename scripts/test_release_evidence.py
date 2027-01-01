@@ -43,7 +43,8 @@ native = "fixture-test"
 """)
         self.write('Cargo.toml', '[workspace.package]\nversion = "0.10.0"\n')
         self.write('release-notes/v0.10.0.md', 'Fixture only')
-        self.write(ARTIFACT, '{"bomFormat":"CycloneDX"}\n')
+        self.write(ARTIFACT, '{"bomFormat":"CycloneDX","specVersion":"1.5",'
+                   '"components":[{"name":"test","type":"library"}]}\n')
         self.commit('candidate')
         self.candidate = self.git('rev-parse', 'HEAD')
         digest = source_tree_sha256(self.root, self.candidate)
@@ -102,6 +103,12 @@ native = "PASS: fixture target completed"
     def test_review_omissions_conflicts_and_substitution(self):
         for old, new in [
             ('Status: PASS', 'Status: PASS\nStatus: NOT RUN'),
+            ('Status: PASS', 'Status: PASS\n status: NOT RUN'),
+            ('## Results', '## Results\n\n  status : NOT RUN'),
+            ('## Findings', '## Findings\n\n  unresolved HIGH: 1'),
+            ('Status: PASS', '~~~\nStatus: PASS'),
+            ('## Results', '<!--\n## Results'),
+            ('## Results', '    ```\n## Results'),
             ('Unresolved high: 0', 'Unresolved high: 01'),
             ('Unresolved low: 0', 'Unresolved low: unknown'),
             ('## Results\n\nSynthetic review fixture only.', '## Results'),
@@ -139,6 +146,21 @@ native = "PASS: fixture target completed"
         (self.root / ARTIFACT).symlink_to('/unavailable')
         self.commit('symlink')
         with self.assertRaisesRegex(ValueError, 'regular evidence'):
+            check(VERSION, self.root, describe=True)
+
+    def test_hashing_garbage_or_ambiguous_inventory_is_not_evidence(self):
+        good = (self.root / ARTIFACT).read_text()
+        for data in ('not JSON', '{}', good.replace('"1.5"', '"unknown"'),
+                     good.replace('"test"', '""'), good.replace('{"bomFormat"', '{"bomFormat":"bad","bomFormat"')):
+            self.write(ARTIFACT, data)
+            self.commit('invalid inventory')
+            with self.assertRaisesRegex(ValueError, 'Invalid committed inventory'):
+                check(VERSION, self.root, describe=True)
+        other = 'sbom/images/valkey.cdx.json'
+        self.write(SCOPE, (self.root / SCOPE).read_text().replace(ARTIFACT, other))
+        self.write(other, good.replace('{"bomFormat"', '{"metadata":{"component":{"name":"runasmidja/postgres@image"}},"bomFormat"'))
+        self.commit('service mismatch')
+        with self.assertRaisesRegex(ValueError, 'Invalid committed inventory'):
             check(VERSION, self.root, describe=True)
 
     def test_missing_assessment_mixed_commit_merge_and_moved_baseline(self):

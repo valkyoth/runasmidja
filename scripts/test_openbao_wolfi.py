@@ -40,15 +40,17 @@ class MaterialTests(unittest.TestCase):
 
     def test_material_copy_failure_cleans_only_owned_image(self):
         owner = 'test-owner'; identity = 'a'*64
-        info = {'Id': identity, 'Image': 'sha256:abc', 'Config': {'Labels': {'io.runasmidja.openbao-material': owner}}}
-        for fault in ('copy', 'hash', 'ownership', 'success'):
+        info = {'Id': identity, 'Image': 'sha256:' + 'b'*64, 'Config': {'Labels': {'io.runasmidja.openbao-material': owner}}}
+        for fault in ('copy', 'hash', 'ownership', 'short-id', 'ambiguous', 'short-image', 'wrong-image', 'success'):
             calls = []
             def command(_run, *args, **kwargs):
                 calls.append(args)
-                if args[0] == 'create': return SimpleNamespace(stdout=identity)
-                if args[0] == 'inspect':
+                if args[0] == 'create': return SimpleNamespace(stdout='a' if fault == 'short-id' else identity)
+                if args[:2] == ('container', 'inspect'):
+                    if fault == 'ambiguous': return SimpleNamespace(stdout=json.dumps([info, info]))
                     return SimpleNamespace(stdout=json.dumps([{**info, 'Id': 'wrong'} if fault == 'ownership' else info]))
-                if args[:2] == ('image', 'inspect'): return SimpleNamespace(stdout='abc')
+                if args[:2] == ('image', 'inspect'):
+                    return SimpleNamespace(stdout={'short-image': 'b', 'wrong-image': 'c'*64}.get(fault, 'b'*64))
                 if args[0] == 'cp' and fault == 'copy': raise RuntimeError('copy failed')
                 return SimpleNamespace(stdout='')
             with patch.object(material.uuid, 'uuid4', return_value=owner), patch.object(material, 'podman', side_effect=command), \
@@ -56,7 +58,9 @@ class MaterialTests(unittest.TestCase):
                 if fault == 'success': material.copied_binary('image', Path('/unused'), 'hash')
                 else:
                     with self.assertRaises(RuntimeError): material.copied_binary('image', Path('/unused'), 'hash')
-            self.assertEqual(any(c[0] == 'rm' for c in calls), fault != 'ownership')
+            self.assertEqual(any(c[0] == 'rm' for c in calls), fault in ('copy', 'hash', 'success'))
+            if fault == 'short-id':
+                self.assertEqual(len(calls), 1)
 
 
 class CustodyTests(unittest.TestCase):
@@ -125,11 +129,12 @@ class AuditTests(unittest.TestCase):
     def test_full_audit_requires_server_refusal_then_recovers_and_cleans(self):
         @contextmanager
         def identity(_role): yield 'fixture-token'
-        for fault in ('fill', 'accepted', 'wrong-status', 'changed', 'success'):
+        for fault in ('fill', 'unrelated', 'accepted', 'wrong-status', 'changed', 'success'):
             with self.subTest(fault=fault), patch.object(qualify, 'owned', return_value={'Id':'owned'}), \
                  patch.object(qualify, 'runtime_values', return_value={'key':'value'}), \
                  patch.object(qualify, 'identity', identity), \
-                 patch.object(qualify, 'podman', return_value=SimpleNamespace(returncode=0 if fault=='fill' else 1)) as run, \
+                 patch.object(qualify, 'podman', return_value=SimpleNamespace(returncode=0 if fault=='fill' else 1,
+                      stderr='unrelated' if fault=='unrelated' else 'No space left on device')) as run, \
                  patch.object(qualify, 'read_version') as read:
                 read.side_effect = [({'key':'value'} if fault=='accepted' else qualify.BaoError(403 if fault=='wrong-status' else 500)),
                                     {'key':'changed' if fault=='changed' else 'value'}]

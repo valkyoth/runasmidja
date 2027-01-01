@@ -25,15 +25,26 @@ socket-only temporary server, then starts the final server after setup completes
 The image runs UID/GID 999 with a read-only root, no capabilities and mapped
 rootless host ownership. The database volume remains writable; socket/temp
 directories are bounded namespace-private sticky tmpfs mounts.
-`qualification_postgres.py` verifies actual UTF8/C.UTF-8, runtime package absence
-and 14 fail-closed startup profiles. Full stack qualification calls it too.
+The fixed [authentication file](fixture-hba.conf) is copied into the read-only
+image and selected with PostgreSQL's [startup setting](https://www.postgresql.org/docs/19/runtime-config-file-locations.html).
+Only local peer access as postgres and SCRAM logins to runasmidja as the two
+fixture roles are allowed. The client checks the selected path, verifier
+setting and ordered [file rules](https://www.postgresql.org/docs/19/view-pg-hba-file-rules.html).
+Those rules describe file contents. Separate positive and incorrect-password
+tests exercise the running server for both roles. Retained control records must
+be regular files of the exact size with one line ending.
+
+`qualification_postgres.py` verifies authentication policy, UTF8/C.UTF-8,
+runtime package absence and 20 fail-closed startup profiles. Full stack qualification calls it too.
 ICU/readline and unqualified optional integrations are outside this profile.
 
 Use `python3 scripts/build_postgres_image.py` to build/scan, or ordinary
 `stack.py up` to build a missing image and validate it. The image gate requires
 the current recipe fingerprint, local owner-only receipt, immutable image ID,
 archive/config/layer SHA-256 binding and a current scan before execution.
-No signing secret is created: public-source builds need none. Local receipts
+Public-source builds need no signing secret. Each builder holds the exclusive
+cache lock through publication. Readers hold the shared lock through archive
+validation and scanning. Keep the `artifact.lock` inode in place. Local receipts
 trust the host user; they are not cryptographically authenticated release
 provenance. Production signing/build identity retains its later owner.
 
@@ -81,7 +92,7 @@ Trivy's OS scan does not automatically analyze advisories for compiled C source.
 PostgreSQL upstream security/release review remains a separate requirement.
 The [security information](https://www.postgresql.org/support/security/) and
 [PostgreSQL 19 release notes](https://www.postgresql.org/docs/19/release-19.html)
-were reviewed on 2026-12-04. This uses GA source in a fresh volume; retained
+were reviewed on 2027-01-01. This uses GA source in a fresh volume; retained
 beta/RC volumes are rejected and never upgraded in place. Real data migration
 and production qualification retain their separate roadmap owners.
 The GA entrypoint is adapted from Pawalyze; see [reuse provenance](../../../docs/DEVELOPMENT_IMAGE_POLICY.md).

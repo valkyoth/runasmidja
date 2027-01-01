@@ -62,7 +62,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Run selected operations against alternate providers behind stable semantic descriptors. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Run selected operations against alternate providers behind stable semantic descriptors. Test changing providers without changing wire identity. Unsupported required suites must fail closed before output or private material leaves the owning adapter. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Replacement requires byte/behavior conformance and security review; provider identity participates where it affects reproducibility. Swap a real qualified provider and rerun shared independent vectors/error/resource/secret suites; mock compilation alone cannot claim interchangeability. Run alternate adapter/provider contracts, plugin hostile imports/memory/work tests and default builds without sibling directories. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
@@ -206,7 +206,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Test inbound/outbound TLS and database TLS connectors with alternate/mock providers for future Brynja integration. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Test inbound/outbound TLS and database TLS connectors with alternate/mock providers for future Brynja integration. Require equivalent group enforcement, peer authentication, key updates and resumption policy from every replacement, including a future Brynja adapter. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Trust, hostname verification, ALPN, timeouts and errors remain explicit; browser-owned TLS is documented as outside this seam. Alternate native and database TLS providers pass real identity/trust/ALPN/mTLS/negotiation negatives; browser TLS is explicitly outside replacement scope. Run alternate adapter/provider contracts, plugin hostile imports/memory/work tests and default builds without sibling directories. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

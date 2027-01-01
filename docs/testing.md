@@ -5,20 +5,22 @@ rustdoc, no_std bare-metal/Wasm compilation, repository gates and adversarial
 Python gate fixtures. No skip silently counts as a pass. Tests validate observable
 behavior and failure boundaries rather than copying implementation internals.
 
-Run real service smoke tests with `python3 scripts/stack.py up` and `smoke`, then
-repeat after idempotent start and stop/restart. Run the probe locally and in the
-provided container test script. This tests foundation behavior; it cannot prove
-future product features.
+Use the [current qualification sequence](../release-notes/v0.10.1.md) and
+[scope](releases/v0.10.1-scope.toml). The first run of the dedicated
+identity fixture exercises an empty state and interrupted bootstrap. A
+subsequent run checks retained state only. The smoke tests verify PostgreSQL
+role and password denial, Valkey ACLs and measured expiry, scoped OpenBao
+access, outage recovery and credential disclosure. The full qualification
+also checks the immutable database authentication policy, 20 initialization
+denials, actual kernel limits, memory eviction and audited failure recovery.
+Private build tests use a local issuer. Live GitHub exchange, production
+rotation and migration from earlier custody are still open.
 
-The v0.2 candidate has unit regressions in `test_stack.py` and actual cold-start,
-seal/outage/denied/bad-CA, partial-retry, root-revoked restart, version/persistence
-and redacted metadata/log/audit checks in `stack_qualification.py`. First-run
-empty-state evidence is reported separately from repeated retained-state runs.
-`python3 -O -m unittest discover -s scripts -p 'test_*.py'` verifies optimized
-Python behavior. Minimum ownership gates protect fixture reuse/stop; complete
-fingerprints/races remain v0.5. Persistent delivery/legacy migration are v0.8;
-rotation, tmpfs cleanup and private-build/CI wrong-claim/fork denials require
-later qualification. Public Rust builds remain secret-free.
+Run the suite under optimization as well. The command
+`PYTHONOPTIMIZE=2 .local/check-tools/bin/python3 -m unittest discover -s scripts`
+must enforce the same checks. See [current evidence](review-2027-01-01.md).
+
+## Earlier qualification history
 
 The submitted v0.2 review adds actual verified-archive/offline Cargo install
 regressions, adversarial child floods/pipe deadlock/timeouts, safe bounded audit
@@ -26,14 +28,14 @@ reads/retention, fsync faults and exact-image signature/inventory/scan denials.
 `qualification_bounds.py` verifies and scans the exact signed Wolfi base image before its isolated real
 Podman ENOSPC/log-rotation/capture/reuse test and cleans up only its captured
 owned container. That test does not qualify the whole three-service stack.
-The authorized Wolfi/PostgreSQL source build passes scans and full remediated
-service qualification. `qualification_postgres.py` additionally exercises 12
+The authorized Wolfi/PostgreSQL source build passed scans and full remediated
+service qualification. `qualification_postgres.py` originally exercised 12
 real initialization denials without altering rejected fixture data, verifies
 UTF8/C.UTF-8 and excludes compiler/Perl/gosu runtime packages. Archive regressions
 bind config/platform/every layer to the image that runs and reject receipt/input
 drift, unsafe members and tampering. The original PostgreSQL image remains
 rejected; its historical scan is retained. The maintainer accepted the final
-retest; GitHub remains pending. See the
+retest and v0.2.0 was released. See the
 [assessment](../security/pentest/v0.2.0.md).
 
 The second review adds binary archive flood/EOF/deadline/stderr/exit and fsync/

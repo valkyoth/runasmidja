@@ -9,8 +9,8 @@
     "identity_regex": "^https://github\\.com/aquasecurity/trivy/\\.github/workflows/(reusable-)?release\\.yaml@refs/tags/v0\\.77\\.0$"
   },
   "cosign": {
-    "version": "3.1.6",
-    "url": "https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64",
-    "binary_sha256": "318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6"
+    "version": "3.1.7",
+    "url": "https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64",
+    "binary_sha256": "51c91de4d1a42872db0067b48518175e8cb08f6c1d53c21bdc8cb1c552f53afe"
   }
 }

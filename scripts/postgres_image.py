@@ -5,12 +5,14 @@ import os
 import stat
 import re
 from pathlib import Path
+from contextlib import contextmanager
+from openbao_lock import artifact_lock
 from custody import read_private, replace_private, durable_unlink, sync_parent
 from process_limits import run_bounded
 from podman_guard import podman, require_rootless
 
 ROOT = Path(__file__).resolve().parent.parent
-STATE = ROOT / '.local/postgres-wolfi-v050'
+STATE = ROOT / '.local/postgres-wolfi-v0101'
 MARKER = 'local:postgres-wolfi'
 
 
@@ -30,8 +32,10 @@ def fingerprint():
     if pins['base'] != policy['image']:
         raise RuntimeError('Build base differs from reviewed publisher policy')
     files = {name: bounded_hash(recipe / name, 64 * 1024) for name in
-             ('Containerfile', 'entrypoint.sh', '.containerignore', 'source.lock.json')}
-    for name in ('build_postgres_image.py', 'build_sandbox.py', 'podman_guard.py', 'stream_archive.py', 'process_limits.py', 'custody.py'):
+             ('Containerfile', 'entrypoint.sh', 'fixture-hba.conf', '.containerignore', 'source.lock.json')}
+    for name in ('build_postgres_image.py', 'build_sandbox.py', 'postgres_image.py',
+                 'openbao_lock.py', 'image_archive.py', 'podman_guard.py',
+                 'stream_archive.py', 'process_limits.py', 'custody.py'):
         files[name] = bounded_hash(ROOT / 'scripts' / name, 64 * 1024)
     files['base_provenance'] = policy
     return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
@@ -91,13 +95,28 @@ def validate_image(image, *, require_local=True):
     return STATE / 'image.tar'
 
 
+@contextmanager
+def artifact(image):
+    """Keep the archive and its validated receipt together for the entire scan."""
+    with artifact_lock(STATE, exclusive=False):
+        yield validate_image(image)
+
+
 def ensure_image():
-    if not (STATE / 'receipt.json').exists():
-        from build_postgres_image import build
-        build()
-    receipt = json.loads(read_private(STATE / 'receipt.json'))
-    validate_image(receipt['image'])
-    return receipt['image']
+    with artifact_lock(STATE, exclusive=False):
+        if (STATE / 'receipt.json').exists():
+            return cached_image()
+    # Never attempt a shared-to-exclusive lock upgrade. A concurrent builder
+    # may finish publishing while we wait, so check again under its lock.
+    from build_postgres_image import build
+    return build(if_missing=True)
+
+
+def cached_image():
+    """Caller holds a shared or exclusive artifact lock."""
+    identity = json.loads(read_private(STATE / 'receipt.json'))['image']
+    validate_image(identity)
+    return identity
 
 
 def fixture_images():

@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.10.0 — candidate
+## 0.10.1 — candidate
+
+Harden the development probe, OpenBao grants, PostgreSQL authentication,
+release evidence and supply-chain checks. Refresh the toolchain and Wolfi
+fixtures. Add post-quantum migration and optional local assistance to the
+roadmap. [Release notes](release-notes/v0.10.1.md).
+
+## 0.10.0 — released
 
 Bind scoped maintainer review metadata to Git source, target observations and artifact digests. [Release notes](release-notes/v0.10.0.md).
 

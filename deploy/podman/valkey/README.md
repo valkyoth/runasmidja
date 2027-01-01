@@ -6,9 +6,9 @@ cache image or requiring paid registry credentials. The
 describes access and packaging; admission uses actual pinned metadata, inventory
 and runtime version rather than potentially stale catalogue examples.
 
-- Version: Valkey 9.2.1 (exact package revision recorded in the current SBOM); Linux/amd64 only.
-- Signed index: `sha256:5d97020106b3310c20b891db78c1bc8af9a8add33a466aa7c131fe7f8b9b0d10`.
-- Platform leaf: `cgr.dev/chainguard/valkey@sha256:6dd1959b29d22dabd1bd99196232656b4cb88ff3619baffbffe582829bd077a3`.
+- Version: Valkey 9.2.2 (exact package revision recorded in the current SBOM); Linux/amd64 only.
+- Signed index: `sha256:2eee561417aa6b08635bdd101bc2a2bea9cee745aa6d18c862c46b64aae3bae9`.
+- Platform leaf: `cgr.dev/chainguard/valkey@sha256:0a9fc68c2b7ad8177fefac10101555aeaa2c524b27c95d69819424a94d9d413d`.
 - Identity: `https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main`.
 - Issuer: `https://token.actions.githubusercontent.com`.
 

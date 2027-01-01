@@ -24,8 +24,15 @@ class PlanTests(unittest.TestCase):
             self.assertEqual(row['version'], f'0.{index}.0')
             self.assertEqual(row['depends_on'], [] if index == 1 else [f'0.{index-1}.0'])
             document = (ROOT / f'docs/releases/phase-{row["phase"].lower()}.md').read_text()
-            self.assertIn(f'v{row["version"]} implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.', document)
-            self.assertEqual(row['status'], 'planned')
+            if index <= 10:
+                self.assertEqual(row['status'], 'tagged')
+                self.assertIn(f'[Assessment](../../security/pentest/v{row["version"]}.md)', document)
+            else:
+                self.assertIn(f'v{row["version"]} implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.', document)
+                self.assertEqual(row['status'], 'planned')
+        self.assertEqual(sum(row['source_version'] is not None for row in rows), 345)
+        self.assertEqual(rows[10]['baseline_patch'], '0.10.1')
+        self.assertEqual(rows[10]['title'], 'Service lifecycle harness')
 
     def test_vault_origin_precedes_credential_consumers(self):
         rows = ordered_rows()
@@ -185,4 +192,52 @@ class PlanTests(unittest.TestCase):
                 contract = ' '.join(str(row.get(key, '')) for key in ('deliverable', 'acceptance', 'scope_context'))
                 for control in controls:
                     self.assertIn(control, contract)
-        self.assertEqual(len(rows), 386)
+        self.assertEqual(len(rows), 400)
+
+    def test_migration_and_guidance_precede_scope_freeze_without_moving_old_owners(self):
+        rows = ordered_rows()
+        def at(number):
+            return rows[number - 1]
+        self.assertEqual(at(371)['title'], 'Integrated service recovery gate')
+        self.assertEqual(at(386)['title'], 'Scope freeze')
+        self.assertEqual(at(400)['title'], 'GA acceptance decision')
+        self.assertEqual(at(400)['source_version'], '0.240.0')
+        for number in range(372, 386):
+            row = at(number)
+            self.assertIsNone(row['source_version'])
+            self.assertEqual(row['phase'], 'O2' if number < 379 else 'O3')
+            for key in ('title', 'goal', 'deliverable', 'acceptance'):
+                self.assertTrue(row[key].strip())
+        for number, proofs in {
+            12: ('cryptographic inventory',), 16: ('purpose', 'policy identifiers'),
+            23: ('lossiness',), 27: ('model messages',), 35: ('FIPS 203', 'FIPS 204'),
+            41: ('synthetic input',), 130: ('hybrid negotiation',), 173: ('operational cryptography',),
+            373: ('ML-KEM-768', 'interoperability'), 374: ('ML-DSA', 'nonexportable'),
+            375: ('X25519MLKEM768', 'resumption'), 376: ('authentication', 'revoked'),
+            377: ('pre-transition backup', 'rolled-back policy'), 378: ('both signatures', 'stripping'),
+            379: ('Imported cases remain inert',), 380: ('No account', 'screen reader'),
+            381: ('allowlisted draft', 'stale generations'), 382: ('zero network fallback', 'hard termination'),
+            383: ('separate Run action', 'never executes'), 384: ('zero unauthorized', 'abstention'),
+            385: ('no-model profile', 'cryptographic minimum'), 396: ('exact release bytes',),
+            400: ('residual classical exposure', 'no-model'),
+        }.items():
+            with self.subTest(version=number):
+                row = at(number)
+                contract = ' '.join(row.get(k, '') for k in ('scope_context', 'acceptance', 'deliverable', 'goal'))
+                for proof in proofs:
+                    self.assertIn(proof, contract)
+
+    def test_bad_readiness_owner_or_missing_gate_cannot_mutate_outputs(self):
+        from shutil import copyfile
+        for field, invalid in ((0, 999), (1, 'missing'), (3, ' '), (4, None), (5, '')):
+            with tempfile.TemporaryDirectory() as folder:
+                docs = Path(folder)
+                source = Path('roadmap-input/reference-verification.json')
+                (docs / source).parent.mkdir()
+                copyfile(ROOT / 'docs' / source, docs / source)
+                passes = [list(row) for row in build_plan.PASSES]
+                passes[-1][field] = invalid
+                with patch.object(build_plan, 'DOCS', docs), patch.object(build_plan, 'PASSES', passes), \
+                     self.assertRaisesRegex(ValueError, 'readiness pass'):
+                    build_plan.build()
+                self.assertFalse((docs / 'releases').exists())

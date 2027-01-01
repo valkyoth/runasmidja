@@ -1,18 +1,20 @@
 # Runasmidja Release Plan To 1.0.0
 
-Status: roadmap contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 tagged; v0.6.0 tagged; v0.7.0 tagged; v0.8.0 tagged. v0.9.0 tagged. v0.10.0 release evidence trust contract candidate.
-The authorized Wolfi/PostgreSQL fixture passes scans and real qualification; see the
-[assessment](../security/pentest/v0.2.0.md).
+Signed releases run through [v0.10.0](../security/pentest/v0.10.0.md). The [v0.10.1 maintenance candidate](releases/v0.10.1-scope.md) awaits its own assessment. After acceptance, v0.11.0 covers service lifecycle and the official Fluxheim Wolfi health fixture.
 
-386 small pre-1.0 passes, starting at 0.1.0 and ending at 0.386.0. Add further minors whenever inventory, provider work or qualification needs a smaller pass. Version 1.0.0 is the first serious production release.
+400 small pre-1.0 passes, starting at 0.1.0 and ending at 0.400.0. Add further minors whenever inventory, provider work or qualification needs a smaller pass. Version 1.0.0 is the first serious production release.
 
 The supplied 240-release bundle is preserved under [reference](reference/workbench-plan/README.md). Runasmidja adds operational services and splits multi-provider/algorithm work; source-version mappings preserve every original workstream. Nothing in this plan claims an implementation or a completed pentest.
 
-If mandatory gaps remain after 0.386.0, actual additional passes start at **v0.387.0**. Historical reference continuation numbers remain preserved as provenance, not actual version assignments.
+If mandatory gaps remain after 0.400.0, actual additional passes start at **v0.401.0**. Historical reference continuation numbers remain preserved as provenance, not actual version assignments.
+
+## Using the workbench
+
+Start with the v0.14.0 synthetic example and v0.41.0 usable alpha. The [guided recipe plan](GUIDED_RECIPES.md) adds step comparisons, local regression cases and optional offline help. An AI model is never required to run recipes. The [post-quantum migration plan](POST_QUANTUM.md) assigns early decisions and per-purpose evidence before scope freeze.
 
 ## Setup and scope rules
 
-- Run Rust 1.99.0 initially; review official stable, crate, tool, action and service metadata weekly and before changes.
+- Use the reviewed stable in `rust-toolchain.toml`. Check official stable, crate, tool, action and service metadata weekly and before changes.
 - Before each pass, write its exact API/operation/argument scope, target profile, numeric resource ceilings and test IDs. One new algorithm, dialect, persistent contract or trust boundary per pass.
 - All code files stay at or below 500 lines; focused crates and independently tested adapters preserve no_std and future Vef/Brynja extraction.
 - OpenBao is the source for every project-operated initialization, runtime, build and release secret; consumers start only after scoped retrieval. Minimal vault bootstrap/recovery trust has separate custody; public Rust builds and browser-local user inputs require no vault.
@@ -33,9 +35,9 @@ Run `scripts/checks.sh`, current dependency/license/advisory checks, freshness, 
 
 The [release runbook](RELEASE_RUNBOOK.md) and [version policy](VERSIONING_POLICY.md) define the handoff. Build and verify locally, commit completed candidates as needed, and stop for the maintainer’s pentest. Finalize acceptance only after green. The maintainer pushes; repeat GitHub fixes and affected pentest retests until green. Tag and push the version tag only when explicitly requested; distribution publication needs separate authorization.
 
-The [search design](SEARCH_DESIGN.md) and [secret lifecycle](SECRETS_POLICY.md) define required trust boundaries. The current bounded pass is [v0.10.0 release evidence trust contract](releases/v0.10.0-scope.md). The released [v0.2.0 fixture](releases/v0.2.0-scope.md) issues database/cache passwords in OpenBao; the legacy v0.1 fixture is retained unchanged. Private publishing and deployment require operational qualification.
+The [search design](SEARCH_DESIGN.md) and [secret lifecycle](SECRETS_POLICY.md) define required trust boundaries. The released [v0.2.0 fixture](releases/v0.2.0-scope.md) issues database/cache passwords in OpenBao; the legacy v0.1 fixture is retained unchanged. Private publishing and deployment require operational qualification.
 
-The [container and Fluxheim plan](CONTAINER_DEPLOYMENT_PLAN.md) proposes compatible v0.2.1-v0.2.3 image follow-ups, without renumbering the minor workstreams. Fluxheim Wolfi proxy qualification is required at v0.11.0 (health fixture), v0.12.0 (freshness), v0.129.0/v0.130.0/v0.133.0 (actual deployment/TLS/security) and v0.366.0/RC/1.0 (exact artifacts). Meilisearch preferred-base admission remains v0.115.0. v0.2.1/v0.2.2/v0.2.3 are signed and tagged.
+The [container and Fluxheim plan](CONTAINER_DEPLOYMENT_PLAN.md) records the v0.2.1–v0.2.3 image follow-ups, without renumbering the minor workstreams. Fluxheim Wolfi proxy qualification is required at v0.11.0 (health fixture), v0.12.0 (freshness), v0.129.0/v0.130.0/v0.133.0 (actual deployment/TLS/security) and v0.366.0/RC/1.0 (exact artifacts). Meilisearch preferred-base admission remains v0.115.0. v0.2.1/v0.2.2/v0.2.3 are signed and tagged.
 
 The [2026-10-03 planning revision](plan-revision-2026-10-03.md) records moved owners and qualification limits. Unpublished version assignments changed; the supplied source-version mapping remains intact.
 
@@ -61,7 +63,9 @@ The [gap reconciliation](gap-reconciliation-2026-10-03.md), [execution contracts
 | M: Complete recipe semantics, Magic and compatibility | 0.323.0–0.337.0 | [Milestones](releases/phase-m.md) |
 | N: Extensibility and replacement-adapter proof | 0.338.0–0.352.0 | [Milestones](releases/phase-n.md) |
 | O: Portability, collaboration and operations | 0.353.0–0.371.0 | [Milestones](releases/phase-o.md) |
-| P: Qualification and general-availability readiness | 0.372.0–0.386.0 | [Milestones](releases/phase-p.md) |
+| O2: Post-quantum migration and trust | 0.372.0–0.378.0 | [Milestones](releases/phase-o2.md) |
+| O3: Guided recipes and optional local assistance | 0.379.0–0.385.0 | [Milestones](releases/phase-o3.md) |
+| P: Qualification and general-availability readiness | 0.386.0–0.400.0 | [Milestones](releases/phase-p.md) |
 
 ## Release candidates and production
 
@@ -77,7 +81,7 @@ The [gap reconciliation](gap-reconciliation-2026-10-03.md), [execution contracts
 
 **Deliverables:** complete website/API, offline operation packs, five parity matrices, SBOM/notices, signed artifact manifests, deployment/recovery instructions and independent consumer examples.
 
-**Verification:** actual supported browsers/native hosts; independent security assessment; auth/SSRF/cache/plugin/failure tests; real PostgreSQL/MySQL migration proof; backup/restore; Vef/Brynja seam tests; privacy and accessibility.
+**Verification:** actual supported browsers/native hosts; independent security assessment; auth/SSRF/cache/plugin/failure tests; real PostgreSQL/MySQL migration proof; backup/restore; Vef/Brynja seam tests, privacy and accessibility. Verify each claimed cryptographic profile and recovery path. Confirm default use without a model and qualification of every optional pack in the release.
 
 **Exit criteria:** exact artifacts pass the complete acceptance contract with no required gaps or exploitable critical/high findings. v1.0.0-rc.1 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
 
@@ -114,5 +118,7 @@ The [gap reconciliation](gap-reconciliation-2026-10-03.md), [execution contracts
 **Exit criteria:** all required functionality and evidence pass; no beta database or unsupported production claim remains. v1.0.0 implementation stop reached. Run the maintainer’s pentest for this exact source candidate before committing new work.
 
 ## After 1.0
+
+Conditional v1.5.0–v1.7.0 [remote assistance passes](GUIDED_RECIPES.md#conditional-remote-assistance) require independent approval and a separate application. Local-only deployments never need them.
 
 1.1: Linux/Windows/BSD/macOS desktop preview. 1.2: qualified desktop stable. 1.3: Android/iOS preview. 1.4: qualified mobile stable. Aesynx receives a separate conditional adapter/GUI milestone once runnable APIs exist. Each platform needs its own compile, runtime, filesystem/secret-storage, accessibility, packaging and update-security evidence. API compatibility survives independent client release versions.

@@ -1,4 +1,4 @@
-"""Owned, ephemeral-port runtime qualification of an exact scanned probe image."""
+"""Owned, ephemeral-port runtime qualification of an exact local probe image."""
 import json
 import re
 from pathlib import Path
@@ -71,7 +71,7 @@ def kernel_limits(info):
         require((group / name).read_text().strip() == value, 'Kernel probe limit drift: ' + name)
 
 
-def qualify(image, digest, state, owner):
+def qualify(image, digest, state, owner, *, scratch=False):
     result = podman(run_bounded, 'create', '--name', 'runasmidja-probe-' + owner,
         '--label', LABEL + '=' + owner, '--read-only', '--cap-drop', 'ALL',
         '--security-opt', 'no-new-privileges', '--memory', '32m', '--memory-swap', '32m',
@@ -84,17 +84,21 @@ def qualify(image, digest, state, owner):
         binary = state / 'copied-executable'
         podman(run_bounded, 'cp', identity + ':/runasmidja-server', str(binary))
         require(bounded_hash(binary, MAX_BINARY) == digest, 'Image executable differs from built executable')
-        os_release = state / 'os-release'
-        podman(run_bounded, 'cp', identity + ':/etc/os-release', str(os_release))
-        require(os_release.stat().st_size < 4096 and 'ID=wolfi' in os_release.read_text().splitlines(),
-                'Probe runtime is not the admitted Wolfi profile')
+        if not scratch:
+            os_release = state / 'os-release'
+            podman(run_bounded, 'cp', identity + ':/etc/os-release', str(os_release))
+            require(os_release.stat().st_size < 4096 and 'ID=wolfi' in os_release.read_text().splitlines(),
+                    'Probe runtime is not the admitted Wolfi profile')
         podman(run_bounded, 'start', identity)
         info = owned(identity, owner)
         configuration(info, image)
         require(info['State']['Running'], 'Probe exited before testing')
         kernel_limits(info)
-        verify(port(info))
-        require(owned(identity, owner)['State']['Running'], 'Probe exited during testing')
+        published = port(info)
+        verify(published)
+        after = owned(identity, owner)
+        require(after['State']['Running'] and after['State']['Pid'] == info['State']['Pid']
+                and port(after) == published, 'Probe changed or exited during testing')
     finally:
         owned(identity, owner)
         podman(run_bounded, 'rm', '-f', identity)

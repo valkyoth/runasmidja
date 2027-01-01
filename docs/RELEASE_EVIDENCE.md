@@ -5,14 +5,14 @@ and reviewer account names, target-to-command mapping and required CycloneDX
 inventory paths. One maintainer may hold both roles. Review this scope in the
 candidate diff against the previous signed tag. The version must match the
 workspace. Historical releases use their tagged checker and historical format.
-[First scope](releases/v0.10.0-scope.toml)
+See the [initial scope](releases/v0.10.0-scope.toml) and the [current scope](releases/v0.10.1-scope.toml).
 
 ## Candidate
 
 On the clean, committed candidate run
 
 ```sh
-python3 scripts/check_release.py --describe 0.10.0
+python3 scripts/check_release.py --describe 0.10.1
 python3 -m unittest discover -s scripts -p 'test_release*.py'
 ```
 
@@ -23,7 +23,11 @@ and a NUL byte. In raw pathname byte order, append the ASCII Git mode, full
 raw path and raw blob contents. Prefix each field with its byte length as an
 unsigned 64-bit big-endian integer. Symlinks contribute their stored target
 bytes. Gitlinks are rejected. The inventory digests cover the
-raw committed file bytes. Both commands can be run without credentials.
+raw committed file bytes. The checker bounds Git output, inventory size and
+aggregate bytes. It parses the required artifacts as unambiguous UTF-8
+CycloneDX and checks image service names before hashing. Neither identity nor
+structure proves current scanner results. Compare the exact snapshots and
+check provenance separately. Both commands can be run without credentials.
 
 ## Maintainer acceptance
 
@@ -34,7 +38,7 @@ commit, source SHA256 and unresolved count for each of critical, high, medium
 and low. Critical and high counts must be zero within the approved scope.
 Describe accepted risks, impact and ownership explicitly.
 
-Put the status, hashes and severity counts before the first section. End the report with a single fenced TOML block after reviewing the evidence. Keep other sections in plain Markdown. Use the
+Put the status, hashes and severity counts before the first section. End the report with a single fenced TOML block after reviewing the evidence. Use unique level-two headings and plain Markdown for the required sections. Additional fences and HTML comments are rejected. Use the
 following fields. Only the maintainer's affirmative decision supports PASS.
 
 | Field | Required contents |
@@ -47,7 +51,7 @@ following fields. Only the maintainer's affirmative decision supports PASS.
 | artifacts | Table mapping every quoted scope path to its SHA-256 from the reviewed candidate |
 
 Commit only the permanent report as a direct, single-parent child of the
-candidate. Run `python3 scripts/check_release.py 0.10.0` on that clean commit.
+candidate. Run `python3 scripts/check_release.py 0.10.1` on that clean commit.
 Changing a mode, source file, scope or target requires rechecking the affected
 evidence. The new review must identify the new candidate.
 

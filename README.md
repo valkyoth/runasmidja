@@ -1,6 +1,6 @@
 <p align="center">
   <b>Runasmidja — Decode. Transform. Understand.</b><br>
-  A security-first Rust data-transformation workbench with a portable no_std engine.
+  A local-first data transformation workbench in development with a portable Rust core.
 </p>
 
 <div align="center">
@@ -18,46 +18,64 @@
 
 # Runasmidja
 
-Runasmidja is planned as a modern online CyberChef-style website and API.
-The same Rust engine will execute in a browser worker and native hosts.
-Browser processing is the default; saving, sharing, server execution and
-external network operations are distinct explicit actions.
+Runasmidja will let you decode data, build a sequence of transformations and
+see what changed at each step. The website will run ordinary recipes in a
+browser worker without an account. Saving, sharing, server execution and
+external network access each need a separate decision.
 
-Signed release **v0.9.0** qualifies local build and release credential delivery.
-The **v0.10.0 candidate** binds the maintainer's scoped review to the source,
-target results and inventory hashes. To inspect the current candidate, run
-`python3 scripts/check_release.py --describe 0.10.0`. See the
-[review procedure](docs/RELEASE_EVIDENCE.md) and [assessment](security/pentest/v0.10.0.md).
+**Today the only HTTP endpoint is a development health probe.** The workspace
+also provides portable Rust scaffolding, disposable Linux services and local
+security checks. The browser workbench and transformation engine are planned.
 
-GitHub checks code and dependencies; CodeQL uses Default setup. Container builds,
+The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
+The [v0.10.1 candidate](release-notes/v0.10.1.md) updates the toolchain and
+hardens the probe, service credentials, image admission and release checks.
+Its [maintainer assessment](security/pentest/v0.10.1.md) is pending.
+Run `python3 scripts/check_release.py --describe 0.10.1` on the clean
+candidate to print the exact source and inventory hashes. See the
+[review results](docs/review-2027-01-01.md) and
+[assessment procedure](docs/RELEASE_EVIDENCE.md).
+
+GitHub checks code and dependencies with CodeQL Default setup. Container builds,
 image scans and real service tests run locally before pushing. See the
 [verification split](docs/RELEASE_RUNBOOK.md#local-pre-push-and-github-checks).
 
-The [release plan](docs/RELEASE_PLAN.md) defines 386 small pre-1.0 passes,
-through `0.386.0`, with further versions whenever needed. `1.0.0` is the first
-serious production release with complete declared website/API functionality.
-Desktop/mobile GUIs follow afterward.
-The [gap reconciliation](docs/gap-reconciliation-2026-10-03.md) adds verified
-prerequisite owners and stronger acceptance while preserving all 240 reference
-workstreams. These are planned controls, not implemented remediation.
+## Where the project is going
+
+- **Learn by example.** The first browser example targets v0.14.0. The v0.41.0
+  alpha should let a visitor run, edit and repair a short recipe. Later
+  [guided recipes](docs/GUIDED_RECIPES.md) add reproducible test cases, step
+  comparisons and optional local AI suggestions. Reviewing a suggestion,
+  applying it and running it are separate actions. No model is required.
+- **Plan for long-lived data.** The [post-quantum migration plan](docs/POST_QUANTUM.md)
+  covers connections, identities, backups and signed releases. The current
+  foundation has no qualified post-quantum protection.
+- **Ship in small steps.** The [roadmap](docs/RELEASE_PLAN.md) covers 400
+  minor passes through `0.400.0`, preserving all 240 original workstreams.
+  v0.11.0 covers service lifecycle and the official Fluxheim Wolfi proxy.
+  v1.0.0 is the first production website/API release. Desktop and mobile
+  clients follow later.
 
 ## Development
 
-Rust **1.100.1**, edition 2024; EUPL-1.2. Weekly automation checks stable Rust,
+Rust **1.101.0**, edition 2024, EUPL-1.2. Weekly automation checks stable Rust,
 crates, security tools, the pinned tooling-only PyYAML parser, GitHub Actions and
 service upstream releases. Python checks use the private `.local/check-tools`
-environment; no Rust/runtime dependency is added. See [workflow policy](docs/WORKFLOW_POLICY.md).
+environment. All six Rust packages use only first-party dependencies. See [workflow policy](docs/WORKFLOW_POLICY.md).
 
 ```sh
-rustup target add --toolchain 1.100.1 thumbv7em-none-eabihf wasm32-unknown-unknown
+rustup target add --toolchain 1.101.0 thumbv7em-none-eabihf wasm32-unknown-unknown
 scripts/install_python_tools.sh
 scripts/checks.sh
 cargo run -p runasmidja-server -- 18080
 ```
 
-The development probe binds loopback and serves only `GET /healthz`.
-It is disposable test infrastructure and will be replaced by a qualified HTTP
-adapter. It is not the planned public API.
+In a second terminal run `curl --fail http://127.0.0.1:18080/healthz`.
+The development probe accepts only a narrow HTTP/1.1 subset. Keep it on
+loopback and stop it with Ctrl+C. The future public API needs a separate HTTP
+adapter. To run the service checks below, use Linux with rootless Podman,
+the [documented prerequisites](docs/local-stack.md) and TLS key logging
+disabled. Vault access refuses a set `SSLKEYLOGFILE`.
 
 ```sh
 python3 scripts/install_image_tools.py
@@ -66,11 +84,10 @@ python3 scripts/stack.py smoke
 python3 scripts/stack.py stop
 ```
 
-Dependencies run in rootless Podman: PostgreSQL **19.0**, OpenBao **2.7.3**
-and Valkey **9.2.1**. PostgreSQL uses pinned official source on Wolfi; OpenBao
-uses its verified upstream static binary on Wolfi; Valkey uses its official
-Chainguard Wolfi image. Private custody lives on login-session tmpfs under `/run/user/<uid>/runasmidja-v090-services`;
-older fixture data is retained separately, without migration.
+The rootless fixture uses PostgreSQL **19.0** built from official source,
+the verified OpenBao **2.7.4** static binary and Chainguard Valkey **9.2.2**
+on Wolfi. Private custody lives on login-session tmpfs under
+`/run/user/<uid>/runasmidja-v0101-services`. Older fixture data stays separate.
 OpenBao initializes over TLS with audit, KV v2, scoped AppRole and revoked root.
 Signatures and exact-image scans precede startup. The maintainer-approved
 [development risk policy](docs/DEVELOPMENT_IMAGE_POLICY.md) retains OpenBao's
@@ -78,11 +95,11 @@ bundled Go advisory as **accepted-risk-not-clean** for synthetic disposable test
 OS-package, scanner and provenance failures still block. This is no production waiver.
 See [local stack](docs/local-stack.md) and [PostgreSQL](deploy/podman/postgres/README.md)/
 [OpenBao](deploy/podman/openbao/README.md) recipes.
-The new fixture obtains database/cache passwords from OpenBao before dependent
-startup, using separate scoped provisioning/runtime identities and version reuse.
-Startup removes the temporary password and ACL delivery files after use. All project-operated secrets, including initialization/private
-build/release credentials, must come through OpenBao; public Rust builds need
-none. See [secret lifecycle](docs/SECRETS_POLICY.md) for bootstrap custody.
+The fixture obtains database and cache passwords from OpenBao on every
+startup and unlinks temporary delivery files after use. Project-operated
+secrets, including private build and release credentials, must come through
+OpenBao. Public Rust builds need none. See [secret lifecycle](docs/SECRETS_POLICY.md)
+for bootstrap custody and recovery limits.
 
 ## Reproduce the build and release credential tests
 
@@ -94,21 +111,36 @@ See the [host prerequisites](docs/local-stack.md).
 ```sh
 (
   set -eu
-  export RUNASMIDJA_STACK_ID=v090-identity
+  export RUNASMIDJA_STACK_ID=v0101-qualified
   python3 scripts/install_image_tools.py
   scripts/qualify_public_build.sh
-  python3 scripts/stack.py up
   trap 'python3 scripts/stack.py stop' EXIT
+  python3 scripts/stack_qualification.py
+  python3 scripts/qualification_drift.py
   python3 scripts/qualify_build_identity.py
 )
 ```
 
 The first test installs the pinned Rust toolchain into a fresh directory and
-runs the workspace tests offline without project credentials. The second test
+runs the workspace tests offline without project credentials. The service
+checks use disposable synthetic data, exercise restart and fault handling,
+and check that a changed CPU quota prevents an unsafe stop. The last test
 uses real OpenBao and locally signed test identities. Success prints
 `Real JWT signature/claims, four purpose policies, Transit signing, expiry, revocation and reacquisition: PASS`.
 It also checks denials with a stopped or sealed vault and scans the fixture
 for leaked credentials. The command exits unsuccessfully if a check fails.
+
+If the login session ends or the test SecretIDs expire, keep old custody
+intact. With ports free, replace the `export` line above with these lines
+to generate and display a new public instance ID. Keep the same ID for all
+commands in that exercise. Never reuse an earlier name after losing its
+session files.
+
+```sh
+suffix=$(python3 -c 'import secrets; print(secrets.token_hex(6))')
+export RUNASMIDJA_STACK_ID="v0101-qualified-$suffix"
+printf 'Test instance %s\n' "$RUNASMIDJA_STACK_ID"
+```
 
 This verifies local credential delivery. Before activating private GitHub
 publishing or deployment, the intended job must also exchange a GitHub-issued
@@ -139,7 +171,7 @@ Every code file has a hard 500-line ceiling.
 [release runbook](docs/RELEASE_RUNBOOK.md),
 [security controls](docs/security-controls.md),
 [dependency policy](docs/supply-chain-security.md),
-[candidate release notes](release-notes/v0.10.0.md),
+[candidate release notes](release-notes/v0.10.1.md),
 [tagged foundation notes](release-notes/v0.1.0.md).
 
 The [original idea](docs/IDEA.md) and [supplied planning bundle](docs/reference/workbench-plan/README.md)
@@ -155,4 +187,4 @@ permissions govern results. See [search design](docs/SEARCH_DESIGN.md).
 
 ## License
 
-European Union Public Licence **1.2**: [LICENSE](LICENSE).
+[European Union Public Licence 1.2](LICENSE).

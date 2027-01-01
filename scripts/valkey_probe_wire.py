@@ -1,11 +1,12 @@
 """Bounded persistent RESP2 connection for local cache qualification, not an SDK."""
+import re
 import socket
 import time
 
 
 class CacheProbe:
-    def __init__(self):
-        self.deadline = time.monotonic() + 180
+    def __init__(self, budget=180):
+        self.deadline = time.monotonic() + budget
         self.stream = socket.create_connection(('127.0.0.1', 16379), timeout=5)
         try:
             self.reader = self.stream.makefile('rb')
@@ -48,11 +49,22 @@ class CacheProbe:
         line = bytearray()
         while len(line) <= 4096 and not line.endswith(b'\r\n'):
             line.extend(self.receive(1))
-        if len(line) > 4096:
+        if len(line) > 4096 or b'\r' in line[:-2] or b'\n' in line[:-2]:
             raise RuntimeError('Cache qualification reply framing rejected')
         line = bytes(line)
-        if line == b'$-1\r\n': return None
+        # A bulk value containing "+OK", "-NOPERM" or ":1" is data. It
+        # cannot establish authentication, authorization or TTL evidence.
+        if line.startswith(b'-'):
+            return line[:-2]
+        expected = {b'GET': b'$', b'PTTL': b':', b'DEL': b':',
+                    b'SET': b'+', b'PING': b'+', b'AUTH': b'+'}
+        if line[:1] != expected.get(chunks[0]):
+            raise RuntimeError('Cache qualification reply type rejected')
+        if line == b'$-1\r\n':
+            return None
         if line.startswith(b'$'):
+            if not re.fullmatch(rb'0|[1-9][0-9]{0,4}', line[1:-2]):
+                raise RuntimeError('Cache qualification bulk size rejected')
             size = int(line[1:-2])
             if not 0 <= size <= 65536:
                 raise RuntimeError('Cache qualification reply exceeds budget')
@@ -60,6 +72,6 @@ class CacheProbe:
             if len(value) != size + 2 or not value.endswith(b'\r\n'):
                 raise RuntimeError('Cache qualification bulk reply truncated')
             return value[:-2]
-        if line[:1] not in (b'+', b'-', b':'):
-            raise RuntimeError('Cache qualification reply type rejected')
+        if line.startswith(b':') and not re.fullmatch(rb'0|-?[1-9][0-9]{0,18}', line[1:-2]):
+            raise RuntimeError('Cache qualification integer rejected')
         return line[:-2]

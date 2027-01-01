@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: EUPL-1.2
-FROM cgr.dev/chainguard/static@sha256:1aaa661860aedb82424919ed9b83fe651bad21555af018c56d09cda75d849091
+FROM cgr.dev/chainguard/static@sha256:61f512761cd07bf508307609981979bfa7888e3b767166a9f6f5e7f1e609b3e0
 COPY --chown=65532:65532 runasmidja-server /runasmidja-server
 USER 65532:65532
 WORKDIR /

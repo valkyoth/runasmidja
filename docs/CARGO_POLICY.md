@@ -1,6 +1,6 @@
 # Cargo feature and target admission
 
-v0.4.0 candidate; maintainer pentest PASS for the disposable foundation. The six first-party crates have no
+The maintainer accepted the v0.4.0 disposable foundation. The six first-party crates have no
 external Rust dependencies. `cargo_policy.py` uses Cargo metadata, not dependency
 counts or Rust comment matching. `docs/cargo-policy.json` explicitly admits each
 package/version/source/path, feature map, full dependency declarations and build
@@ -35,5 +35,13 @@ This is not exhaustive feature-subset enumeration, a general public API AST
 proof, a production browser execution test or a third-party provider audit.
 Mutually exclusive future features need separately reviewed supported matrices.
 Future public provider contracts require explicit type-level fixtures and review.
-Tests cannot assert maintainer pentest PASS. v0.5.0 fixture ownership/drift remains
-next, and source/report metadata authentication retains its later owner.
+v0.10.1 verifies first-party Rust 2024, unique resolved package identities,
+workspace lint inheritance, release overflow checks, panic abort, stripped
+symbols and path trimming. The reviewed release profile has no per-package
+overrides. The Cargo inventory gate matches the workspace, package versions,
+dependency edges, local license expressions and producing tool against the
+reviewed locks. Generation is offline and stages validated bytes before
+replacing the public file.
+
+The [fixture review](review-2027-01-01.md) and [scope checker](RELEASE_EVIDENCE.md)
+cover separate concerns. Tests cannot attest a maintainer pentest.

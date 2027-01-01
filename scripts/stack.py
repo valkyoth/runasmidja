@@ -10,6 +10,7 @@ from stack_resources import infrastructure, owned, preflight, start_container, s
 from fixture_profile import service_args
 from stack_vault import bootstrap, provisioning_values, runtime_values, revoke_root
 from image_gate import verify_images
+from postgres_smoke import verify_authentication
 from postgres_image import fixture_images
 
 
@@ -35,15 +36,13 @@ def up():
     with delivery('postgres', values['postgres_admin_password']):
         start_container('postgres', images['postgres'], service_args('postgres'))
         postgres_id = owned('container', NAMES['postgres'], 'postgres')['Id']
-        wait_for(lambda: podman('exec', postgres_id, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', allowed=(0, 1, 2)).returncode == 0)
-    podman('exec', '--user', 'postgres', postgres_id, 'sh', '-c',
-        "sed -i '/^[[:space:]]*host/s/[[:space:]]trust[[:space:]]*$/ scram-sha-256/' \"$PGDATA/pg_hba.conf\"")
-    podman('exec', postgres_id, 'psql', '-U', 'postgres', '-Atc', 'SELECT pg_reload_conf()')
+        wait_for(lambda: podman('exec', postgres_id, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'runasmidja', allowed=(0, 1, 2)).returncode == 0)
+    verify_authentication(postgres_id)
     password = values['database_password']  # exactly 64 lowercase hex, validated before SQL
     sql = """SELECT 'CREATE ROLE runasmidja LOGIN' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='runasmidja')\\gexec
 GRANT CONNECT ON DATABASE runasmidja TO runasmidja;
 """
-    podman('exec', '-i', postgres_id, 'psql', '-U', 'postgres', '-d', 'runasmidja',
+    podman('exec', '-i', postgres_id, 'psql', '-X', '-U', 'postgres', '-d', 'runasmidja',
         '-v', 'ON_ERROR_STOP=1', data=sql)
     # psql derives the verifier on the client; plaintext is never SQL text.
     podman('exec', '-i', postgres_id, 'psql', '-X', '-U', 'postgres', '-d', 'runasmidja',

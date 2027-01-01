@@ -1,9 +1,10 @@
 """Versioned release metadata from immutable Git objects on the trusted review host."""
 import hashlib
 import re
-import subprocess
 import tomllib
 from release_source import source_tree_sha256
+from process_limits import run_bounded
+from sbom_privacy import parse_public_json, validate_inventory, MAX_PUBLIC_SBOM, MAX_PUBLIC_TOTAL_BYTES
 
 VERSION = r'(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}(?:-rc\.(?:0|[1-9][0-9]{0,5}))?'
 ID = r'[a-z0-9][a-z0-9-]{0,63}'
@@ -17,8 +18,8 @@ def require(condition, message):
 
 
 def git(root, *args):
-    return subprocess.check_output(['git', '--no-replace-objects', *args], cwd=root,
-                                   stderr=subprocess.DEVNULL, timeout=30)
+    return run_bounded('git', '--no-replace-objects', '-C', str(root), *args,
+                       binary=True, timeout=30, output_limit=MAX_PUBLIC_SBOM).stdout
 
 
 def blob(root, commit, path, limit):
@@ -58,8 +59,21 @@ def description(value):
 
 def bindings(root, candidate, scope):
     tree = source_tree_sha256(root, candidate)
-    artifacts = {p: hashlib.sha256(blob(root, candidate, p, 16 * 1024 * 1024)).hexdigest()
-                 for p in scope['artifacts']}
+    artifacts = {}
+    remaining = MAX_PUBLIC_TOTAL_BYTES
+    for path in scope['artifacts']:
+        data = blob(root, candidate, path, min(remaining, MAX_PUBLIC_SBOM))
+        remaining -= len(data)
+        try:
+            inventory = validate_inventory(parse_public_json(data))
+            if path.startswith('sbom/images/'):
+                service = path.removeprefix('sbom/images/').removesuffix('.cdx.json')
+                name = inventory['metadata']['component']['name']
+                require(isinstance(name, str) and name.startswith('runasmidja/' + service + '@')
+                        and name.partition('@')[2].strip(), 'Inventory service mismatch')
+        except (ValueError, KeyError, TypeError, RecursionError, RuntimeError):
+            raise ValueError('Invalid committed inventory: ' + path) from None
+        artifacts[path] = hashlib.sha256(data).hexdigest()
     return tree, artifacts
 
 
@@ -70,9 +84,18 @@ def validate_review(content, scope, candidate, tree, artifacts):
     require(len(parts) == 3 and parts[1].startswith('toml\n') and not parts[2],
             'Expected one final TOML review record')
     narrative, record, _ = parts
+    require(not re.search(r'^[ \t]*(?:`{3,}|~{3,})|<!--|-->', narrative, re.M),
+            'Unexpected fence or hidden assessment text')
     sections = re.split(r'^## ([^\n]+)\n', narrative, flags=re.M)
     header = sections[0]
     headings = sections[1::2]
+    require(all(not line or (index == 0 and line.startswith('# '))
+                or re.fullmatch(r'(?:Status|Reviewed commit|Source SHA256|Unresolved (?:critical|high|medium|low)): .+', line)
+                for index, line in enumerate(header.splitlines())), 'Unexpected assessment header')
+    require(not re.search(r'^[ \t]*(?:Status|Reviewed commit|Source SHA256|Unresolved (?:critical|high|medium|low))[ \t]*:',
+                          narrative[len(header):], re.M | re.I), 'Assessment fields belong in the header')
+    require(set(headings).issubset({'Scope', 'Findings', 'Commands', 'Results', 'Remediation', 'Retest', 'Limitations'})
+            and len(headings) == len(set(headings)), 'Unexpected or duplicate assessment heading')
     for heading in ('Findings', 'Commands', 'Results', 'Remediation', 'Retest', 'Limitations'):
         require(headings.count(heading) == 1 and sections[2 + 2 * headings.index(heading)].strip(),
                 'Missing, empty or duplicate section: ' + heading)

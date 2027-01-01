@@ -113,8 +113,12 @@ class VaultTests(unittest.TestCase):
 
     def test_scoped_token_revoked_even_after_failure(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(vault, 'STATE', Path(folder)):
-            common.private(Path(folder) / 'runtime-role.json', '{"role_id":"role", "secret_id":"sentinel"}')
-            with patch.object(vault, 'bao', side_effect=[{'auth': {'client_token': 'test-token'}}, {}]) as call:
+            common.private(Path(folder) / 'runtime-role.json', json.dumps({
+                'role_id': 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+                'secret_id': '11111111-2222-3333-4444-555555555555'}))
+            auth = {'client_token': 'test-token', 'lease_duration': 900,
+                    'policies': ['runasmidja-runtime'], 'token_policies': ['runasmidja-runtime']}
+            with patch.object(vault, 'bao', side_effect=[{'auth': auth}, {}]) as call:
                 with self.assertRaisesRegex(RuntimeError, 'work failure'):
                     with vault.identity('runtime'):
                         raise RuntimeError('work failure')
@@ -154,7 +158,7 @@ class SequencingTests(unittest.TestCase):
                                  ('verify_images', None),
                                  ('bootstrap', 'fixture'), ('provisioning_values', VALUES),
                                  ('runtime_values', {k: VALUES[k] for k in vault.KEYS[1:]}),
-                                 ('delivery', None), ('revoke_root', None)):
+                                 ('delivery', None), ('verify_authentication', None), ('revoke_root', None)):
                 patches.enter_context(patch.object(stack, name, side_effect=step(name, result)))
             patches.enter_context(patch.object(stack, 'start_container', side_effect=lambda service, *args: events.append('start-' + service)))
             patches.enter_context(patch.object(stack, 'podman', return_value=SimpleNamespace(returncode=0)))
@@ -173,7 +177,14 @@ class SequencingTests(unittest.TestCase):
         for event in ('bootstrap', 'provisioning_values', 'runtime_values', 'delivery'):
             self.assertLess(events.index(event), events.index('start-postgres'))
         self.assertLess(events.index('start-openbao'), events.index('bootstrap'))
+        self.assertLess(events.index('start-postgres'), events.index('verify_authentication'))
+        self.assertLess(events.index('verify_authentication'), events.index('start-valkey'))
         self.assertEqual(events[-1], 'revoke_root')
+
+    def test_authentication_rule_drift_blocks_cache_and_root_success_checkpoint(self):
+        events = self.execute('verify_authentication')
+        self.assertNotIn('start-valkey', events)
+        self.assertNotIn('revoke_root', events)
 
     def test_unavailable_sealed_or_denied_vault_starts_no_consumer(self):
         for failure in ('bootstrap', 'provisioning_values', 'runtime_values', 'delivery', 'preflight', 'verify_images'):
@@ -219,7 +230,7 @@ class CustodyTests(unittest.TestCase):
 
     def test_http_error_never_echoes_body_path_or_token(self):
         error = urllib.error.HTTPError('https://sentinel.invalid', 403, 'sentinel', {}, None)
-        with patch.object(common.ssl, 'create_default_context'), patch.object(common.urllib.request, 'build_opener') as opener:
+        with patch.object(common, 'vault_tls'), patch.object(common.urllib.request, 'build_opener') as opener:
             opener.return_value.open.side_effect = error
             with self.assertRaises(common.BaoError) as caught:
                 common.bao('sentinel-path', {'value': 'sentinel'}, 'sentinel-token')

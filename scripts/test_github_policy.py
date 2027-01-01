@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import check_github_policy as policy
 from workflow_yaml import load
+from public_build_policy import public_actions
 
 ROOT = Path(__file__).resolve().parent.parent
 GOOD = {'enabled': True, 'sha_pinning_required': True, 'allowed_actions': 'all'}
@@ -65,3 +66,24 @@ class GitHubPolicyTests(unittest.TestCase):
                 self.assertEqual(steps[1], {'run': 'scripts/install_python_tools.sh'})
                 self.assertEqual(steps[2], {'run': '.local/check-tools/bin/python3 scripts/workflow_policy.py'})
                 self.assertLessEqual(int(job['timeout-minutes']), 15)
+
+    def test_only_monitored_checkout_can_execute_in_public_workflows(self):
+        from copy import deepcopy
+        data = load(ROOT / '.github/workflows/ci.yml')
+        sha = json.loads((ROOT / 'docs/upstream-lock.json').read_bytes())['github_commits']['actions/checkout']
+        public_actions(data, sha)
+        for change in (
+            lambda jobs, steps: steps.append({'uses': 'unreviewed/action@' + sha}),
+            lambda jobs, steps: steps.append({'Uses': 'actions/upload-artifact@' + sha}),
+            lambda jobs, steps: steps[0].update(uses='actions/checkout@' + '0' * 40),
+            lambda jobs, steps: steps[0]['with'].update(repository='other/project'),
+            lambda jobs, steps: steps[0]['with'].update({'persist-credentials': 'true'}),
+            lambda jobs, steps: steps[0].update({'if': 'false'}),
+            lambda jobs, steps: steps.pop(2),
+            lambda jobs, steps: jobs.update(extra=jobs['checks']),
+            lambda jobs, steps: jobs['checks'].update(services={}),
+        ):
+            jobs = deepcopy(data['jobs'])
+            change(jobs, jobs['checks']['steps'])
+            with self.assertRaises(ValueError):
+                public_actions({'jobs': jobs}, sha)

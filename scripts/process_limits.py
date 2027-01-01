@@ -9,6 +9,10 @@ MAX_INPUT = 64 * 1024
 MAX_OUTPUT = 1024 * 1024
 
 
+class OutputLimitExceeded(RuntimeError):
+    """Distinguish a measured output limit from a failed or timed-out operation."""
+
+
 def _kill_reap(child):
     # An unreaped leader reserves its PID, even when it has already exited.
     # Never signal a possibly recycled group after wait/poll has reaped it.
@@ -68,7 +72,7 @@ def run_bounded(*args, data=None, allowed=(0,), input_limit=MAX_INPUT,
                         continue
                     size += len(chunk)
                     if size > output_limit:
-                        raise RuntimeError('Child aggregate output exceeds budget; content withheld')
+                        raise OutputLimitExceeded('Child aggregate output exceeds budget; content withheld')
                     buffers[name].extend(chunk)
         remaining = deadline - time.monotonic()
         if remaining <= 0:

@@ -3,7 +3,7 @@ import json
 
 from stack_common import INSTANCE, STATE, BaoError, bao, private
 from stack_vault import REVOKE, create_once, read_version
-from build_identity import FIXTURE_INSTANCE, FIXTURE_ISSUER, PURPOSES, TTL, role
+from build_identity import identity_fixture, FIXTURE_ISSUER, PURPOSES, TTL, role
 
 
 def policy(name, path, capability, root):
@@ -23,7 +23,7 @@ def approle(name, policies, root):
 
 
 def configure(root):
-    if INSTANCE != FIXTURE_INSTANCE:
+    if not identity_fixture(INSTANCE):
         raise RuntimeError('Private identity fixture required')
     mounts = bao('sys/mounts', token=root)['data']
     if 'transit/' not in mounts:

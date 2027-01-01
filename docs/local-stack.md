@@ -21,8 +21,9 @@ python3 scripts/stack.py smoke
 python3 scripts/stack.py status
 python3 scripts/stack.py stop
 python3 scripts/stack_qualification.py
+python3 scripts/qualification_drift.py
+python3 scripts/stack.py stop
 python3 scripts/qualification_bounds.py
-python3 scripts/qualification_postgres.py
 python3 scripts/build_sandbox.py --qualify
 ```
 
@@ -53,20 +54,28 @@ do not waive CVEs and must be reviewed again on digest changes. Startup always
 scans, with unfixed findings included and no ignore/VEX filter. Completed scans retain local per-image SBOMs even when findings block admission.
 An operational scanner failure cannot produce fresh valid evidence.
 
-The v0.9 service fixture uses the private login-session tmpfs at
-`/run/user/<uid>/runasmidja-v090-services` and `runasmidja-v090-services-*` containers,
+The v0.10.1 service fixture uses the private login-session tmpfs at
+`/run/user/<uid>/runasmidja-v0101-services` and `runasmidja-v0101-services-*` containers,
 network and PostgreSQL volume. `RUNASMIDJA_STACK_ID` accepts a bounded lowercase
 identifier for a separate test profile; ports stay fixed, so run only one profile
 at a time. Every mutation verifies project/service/instance ownership labels.
 Stop preflights all resources before stopping anything. Reused containers must
-match the digest-pinned image's actual local image ID. Full mount/port/limit
-fingerprints and inspect/mutate race qualification remain v0.5 work.
+match the digest-pinned image's actual local image ID. The fixture compares launch settings, mounts, published ports, network
+membership, privilege settings and limits, and uses captured container IDs.
+The host account, engine and administrators remain trusted.
+
+Only `v0101-qualified` and dedicated names matching
+`v0101-qualified-` followed by 12 lowercase hexadecimal characters enable the
+synthetic issuer and Cargo credential test. The suffix is a public instance
+identifier. Use a fresh name after losing session custody or after expiry.
+No normal service profile needs synthetic signing keys. The [README](../README.md#reproduce-the-build-and-release-credential-tests)
+includes the local commands.
 
 The legacy `.local/stack` and `runasmidja-test-*` fixture is untouched by these
 commands. It must be stopped explicitly before the new profile can use its ports.
 Do not remove its database volume or recovery material. New-profile tests do not
 migrate old data or turn previously locally generated passwords into vault-issued
-credentials. Custody-preserving migration/rekey qualification remains v0.8.
+credentials. v0.8 added temporary delivery for new fixtures. Migration from legacy custody requires a separate drill.
 There is no data reset/remove command. Never discard custody to bypass an error.
 
 The current `upgrade-bounds` entrypoint can recreate verified containers.
@@ -92,7 +101,10 @@ See the [build contract](../deploy/podman/postgres/README.md).
 
 ## OpenBao first
 
-Only OpenBao starts first. The fixture generates its startup TLS key/certificate
+Start with `SSLKEYLOGFILE` unset. The client refuses TLS key logging before
+constructing any vault connection. It uses TLS 1.3, verifies the server name
+against a certificate SAN and loads only the private trust anchor. OpenBao
+starts before other services. The fixture generates its startup TLS key/certificate
 as the enumerated vault trust anchor, validates HTTPS against that certificate,
 initializes persistent PebbleDB with one automated test recovery share and
 requires OpenBao's declarative file audit. Recovery and initial root custody
@@ -119,7 +131,10 @@ its unusability is confirmed. Retry after revocation uses the scoped identities.
 The fixture may automatically unseal its owned vault using its retained local
 share on an explicit `up`. Secret reads against a sealed/unavailable/denied vault
 fail; private password delivery files are never used as a retrieval fallback.
-AppRole SecretIDs expire after 24 hours; tokens are 15 minutes/max 1 hour. Expiry
+Service AppRole SecretIDs expire after 24 hours. Service tokens have a
+15-minute maximum. Developer and local issuer tokens have a 15-second
+maximum. Clients verify the expected policies and lifetime, then revoke
+usable grants even on policy mismatch. Expiry
 fails closed; automatic re-provisioning/renewal belongs to later rotation work.
 The TLS certificate is valid 30 days; renewal is not claimed by this pass.
 
@@ -139,11 +154,16 @@ missing ownership records fail closed. Memory and swap erasure are unqualified.
 
 Private/internal network, loopback-only publications, 512 MiB/1 CPU/128 PID service
 limits and a 64 MiB cache apply. PostgreSQL 19.0 uses SCRAM host authentication
-including localhost; its runtime role is nonadministrative. Valkey's default
+including localhost. The startup command fixes the authentication file in the
+read-only image before opening a listener. The client verifies its path,
+ordered peer/SCRAM rules and password verifier format before creating the
+application role. The runtime role is nonadministrative. Valkey's default
 user is off. The application ACL uses the key pattern `runasmidja:*`.
 Valkey application commands: `GET`, `SET`, `DEL`, `PING`, `PTTL`.
 New containers use 1 MiB k8s-file log rotation; qualification reads only the
-latest 2,000 records with a 1 MiB aggregate capture cap. Child stdin is capped at
+latest 2,000 records with a 1 MiB aggregate capture cap. The separate
+synthetic rotation test allows 2 MiB for a successful flood witness and
+then requires the specific output-limit error with a 128-byte cap. Child stdin is capped at
 64 KiB, stdout/stderr are drained concurrently, and limit/deadline failures
 terminate and reap the child group while its leader remains unreaped. Successful
 reaped children are never signalled again; general process capture does not
@@ -159,9 +179,9 @@ retry reads resync both file and parent before using visible checkpoint data.
 Namespace-private audit/socket/tmp tmpfs directories use sticky mode 1777 for
 the supported Podman mount parser; audit files remain owner-only. PostgreSQL
 runs as UID/GID 999 on a read-only root without capabilities. Its independent
-qualification verifies UTF8/C.UTF-8, no compiler/Perl/gosu runtime and 12 root,
-password/env/symlink/auth/partial/legacy/version/readiness denials with unchanged
-rejected data. These checks run in full local service qualification before pushing.
+qualification verifies UTF8/C.UTF-8, no compiler/Perl/gosu runtime, incorrect password denial for both
+roles and 20 startup denials with the expected error and unchanged test data.
+These include wrong versions, symlinks, extra marker bytes and a FIFO. These checks run in full local service qualification before pushing.
 PostgreSQL/Valkey transport remains plaintext in the disposable local fixture.
 Production TLS, independent encrypted quorum recovery, HA, leased credentials
 and certificate/identity rotation are separate later owners.
@@ -217,7 +237,7 @@ Qualification validates the actual version, nonroot/read-only configuration,
 kernel memory/CPU/PID/capability restrictions, wrong-auth/command/key denials,
 real bounded maxmemory eviction, outage and restart with cache nonpersistence
 and unchanged OpenBao credential versions. It grants no administrative ACL
-commands. Actual TTL/countdown remains v0.7. This is a disposable local fixture,
+commands. v0.7 added the measured countdown and expiry check. This is a disposable local fixture,
 not production cache migration, TLS, high availability or a website feature.
 
 The service fixture rejects real/effective UID 0 and checks the selected Podman
@@ -241,7 +261,7 @@ recreated through ownership/mount-checked maintenance; data is never reset.
 
 ## OpenBao Wolfi profile and same-version rollback (v0.2.3)
 
-The heading is retained for existing links; current v0.4 limitations follow.
+The heading preserves historical links. The current images have independent admission evidence.
 
 Default `RUNASMIDJA_OPENBAO_PROFILE=wolfi` selects the locally admitted static
 upstream executable on Wolfi. `official` selects only the exact signed upstream
@@ -250,15 +270,16 @@ in images.json remain official; `fixture_images()` resolves the selected profile
 and private image receipt before admission. See the
 [recipe, provenance and limits](../deploy/podman/openbao/README.md).
 
-The v0.5 default instance and build caches preserve previous custody unchanged.
+The v0.10.1 fixture and build caches are separate from previous custody.
 Do not point current binaries at old beta volumes or vault state. Use the
 corresponding historical checkout and its still-valid admission policy to operate
-an older retained fixture; current startup defaults to v090-services. Historical
+an older retained fixture; current startup defaults to v0101-services. Historical
 rollback evidence belongs to v0.2.3, not these refreshed images. Current official
 OpenBao rootfs findings block runtime admission, including switching to it.
 The switch helper preflights admission before stopping services. Do not waive
 OS-package findings to obtain a rollback PASS. Its current instance restriction
-includes v050-current, v080-delivery and v090-services; failed or interrupted checkpoints must be retried, not deleted.
+includes v050-current, v080-delivery, v090-services and v0101-services.
+Retry failed or interrupted checkpoints. Preserve custody.
 See the [development-only approval](DEVELOPMENT_IMAGE_POLICY.md).
 
 Full qualification checks actual static executable, Wolfi base, nonroot/capability
@@ -266,11 +287,10 @@ and kernel limits, then fills the disposable audit tmpfs and requires audited
 reads to fail with a server error. Removing only the owned fill file restores
 scoped access. This is finite disposable audit evidence, not durable retention.
 Built-in KV/AppRole and PebbleDB are tested; external plugins are unqualified.
-OpenBao root filesystem remains writable under the existing fixture contract;
-no read-only-root claim is introduced by changing its base.
+The OpenBao root filesystem is read-only. Its private data directory
+and bounded audit tmpfs accept writes. The configuration is mounted read-only.
 
-
-OpenBao artifact caching is protected independently of the per-stack lock:
+PostgreSQL and OpenBao each use a private artifact lock. For both,
 direct and automatic builds share an exclusive global cache lock; receipt and
 archive readers hold shared access through validation/scanning. Competing builds
 wait without modifying each other's candidates. Automatic callers recheck a
@@ -298,5 +318,5 @@ in place when a check fails. The fixture lock covers cooperating callers.
 Preserve state for inspection if creation was interrupted before receipt
 publication. A same-name network or volume with a different identity requires
 explicit recovery. Earlier fixtures retain their own release checkout and state.
-Use the [candidate qualification commands](../release-notes/v0.5.0.md) for the
+Use the [current qualification commands](../release-notes/v0.10.1.md) for the
 real quota drift test and service checks.

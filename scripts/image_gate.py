@@ -4,13 +4,15 @@ import hashlib
 import json
 import os
 import platform
+import re
 import stat
 from pathlib import Path
 from custody import MAX_AUDIT
 from image_evidence import evidence_transaction, ScanResult
 from process_limits import run_bounded
 from advisory_review import BLOCKING_SEVERITIES, disposition
-from sbom_privacy import public_sbom
+from sbom_privacy import public_sbom, validate_inventory
+from strict_json import parse_json
 
 ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / '.local/image-evidence'
@@ -43,9 +45,9 @@ def provenance(service, image, policy, cosign):
         provenance('wolfi-base', lock['base']['image'], upstream, cosign)
         return 'local assembly (verified static upstream binary and signed Wolfi base)'
     if service == 'postgres' and rule.get('method') == 'local-build' and rule.get('image') == 'local:postgres-wolfi':
-        from postgres_image import validate_image
-        validate_image(image)
-        provenance('wolfi-base', policy['wolfi-base']['image'], policy, cosign)
+        from postgres_image import artifact
+        with artifact(image):
+            provenance('wolfi-base', policy['wolfi-base']['image'], policy, cosign)
         return 'local-build (trusted host custody; verified base/source)'
     if rule.get('image') != image or policy.get('platform') != 'linux/amd64':
         raise RuntimeError('Image/platform has no reviewed provenance policy')
@@ -56,17 +58,22 @@ def provenance(service, image, policy, cosign):
         return 'maintainer-exception'
     if service not in ('openbao', 'wolfi-base', 'probe-base', 'valkey') or rule.get('method') != 'signed-index':
         raise RuntimeError('Unsupported image provenance policy')
+    repository, _, digest = image.partition('@')
+    if (not re.fullmatch(r'[a-z0-9.-]+/[a-z0-9./_-]+', repository)
+            or not re.fullmatch(r'sha256:[a-f0-9]{64}', digest)
+            or not re.fullmatch(re.escape(repository) + r'@sha256:[a-f0-9]{64}', rule['index'])):
+        raise RuntimeError('Image and signed index must pin the same repository')
     result = run_bounded(cosign, 'verify', '--certificate-identity', rule['identity'],
-        '--certificate-oidc-issuer', rule['issuer'], rule['index'], timeout=180)
+        '--certificate-oidc-issuer', rule['issuer'], rule['index'], timeout=180, binary=True)
     index_digest = rule['index'].split('@', 1)[1]
-    signatures = json.loads(result.stdout)
+    signatures = parse_json(result.stdout)
     if not signatures or any(item['critical']['image']['docker-manifest-digest'] != index_digest
                              for item in signatures):
         raise RuntimeError('Signature did not bind reviewed index digest')
-    raw = run_bounded('skopeo', 'inspect', '--raw', 'docker://' + rule['index']).stdout
-    if 'sha256:' + hashlib.sha256(raw.encode()).hexdigest() != index_digest:
+    raw = run_bounded('skopeo', 'inspect', '--raw', 'docker://' + rule['index'], binary=True).stdout
+    if 'sha256:' + hashlib.sha256(raw).hexdigest() != index_digest:
         raise RuntimeError('Signed index bytes failed digest verification')
-    selected = [item for item in json.loads(raw)['manifests']
+    selected = [item for item in parse_json(raw)['manifests']
                 if item.get('platform', {}).get('os') == 'linux'
                 and item.get('platform', {}).get('architecture') == 'amd64']
     if len(selected) != 1 or selected[0]['digest'] != image.split('@', 1)[1]:
@@ -78,6 +85,35 @@ def scan(service, image, scanner, archive=None, candidate_recipe=None, archive_c
     # Lock order: artifact cache (when applicable), then evidence service.
     with evidence_transaction(EVIDENCE, service, image) as transaction:
         return _scan(service, image, scanner, archive, candidate_recipe, archive_check, component, transaction)
+
+
+def scanner_inventory(raw):
+    """Reject ambiguous scanner output before interpreting any advisory."""
+    try:
+        report = validate_inventory(parse_json(raw))
+    except (ValueError, RecursionError, RuntimeError):
+        raise RuntimeError('Invalid scanner inventory') from None
+    references = set()
+    for item in report['components']:
+        ref = item.get('bom-ref')
+        if not isinstance(ref, str) or not ref.strip() or ref in references:
+            raise RuntimeError('Ambiguous scanner component')
+        references.add(ref)
+    findings = report.get('vulnerabilities', [])
+    if not isinstance(findings, list):
+        raise RuntimeError('Invalid scanner findings')
+    for finding in findings:
+        if (not isinstance(finding, dict) or not isinstance(finding.get('id'), str)
+                or not finding['id'].strip() or not isinstance(finding.get('ratings', []), list)
+                or not isinstance(finding.get('affects', []), list)):
+            raise RuntimeError('Invalid scanner advisory')
+        for rating in finding.get('ratings', []):
+            if not isinstance(rating, dict) or not isinstance(rating.get('severity', 'unknown'), str):
+                raise RuntimeError('Invalid scanner rating')
+        for item in finding.get('affects', []):
+            if not isinstance(item, dict) or not isinstance(item.get('ref'), str) or item['ref'] not in references:
+                raise RuntimeError('Unknown affected scanner component')
+    return report
 
 
 def _scan(service, image, scanner, archive, candidate_recipe, archive_check, component, transaction):
@@ -96,11 +132,9 @@ def _scan(service, image, scanner, archive, candidate_recipe, archive_check, com
         '--config', '', '--ignorefile', '/dev/null', '--ignore-policy', '', '--ignore-status', '',
         '--vex', '', '--skip-db-update=false', '--disable-telemetry',
         *(['--input', str(archive)] if archive else [image]),
-        allowed=(0,), timeout=900, output_limit=MAX_AUDIT,
+        allowed=(0,), timeout=900, output_limit=MAX_AUDIT, binary=True,
         env={key: value for key, value in os.environ.items() if not key.startswith('TRIVY_')})
-    evidence = json.loads(result.stdout)
-    if evidence.get('bomFormat') != 'CycloneDX' or not evidence.get('components'):
-        raise RuntimeError('Image SBOM is missing dependency inventory')
+    evidence = scanner_inventory(result.stdout)
     if archive:
         if archive_check is not None:
             if archive_check() != before:
@@ -112,6 +146,8 @@ def _scan(service, image, scanner, archive, candidate_recipe, archive_check, com
             from postgres_image import validate_image
             validate_image(image, require_local=False)
     if archive and service == 'postgres':
+        if any(item['bom-ref'] == 'runasmidja-postgresql-source' for item in evidence['components']):
+            raise RuntimeError('PostgreSQL source component conflicts with scanner evidence')
         source = json.loads((ROOT / 'deploy/podman/postgres/source.lock.json').read_text())
         evidence['components'].append({'type': 'application', 'name': 'PostgreSQL',
             'version': source['version'], 'bom-ref': 'runasmidja-postgresql-source',
@@ -160,10 +196,11 @@ def verify_images(images, *, development=False):
             from openbao_image import artifact, binding
             with artifact(image) as (_, archive):
                 result = scan(service, image, scanner, archive=archive,
-                                    archive_check=lambda: binding(archive, image))
+                              archive_check=lambda: binding(archive, image))
         elif policy[service].get('method') == 'local-build':
-            from postgres_image import validate_image
-            result = scan(service, image, scanner, archive=validate_image(image))
+            from postgres_image import artifact
+            with artifact(image) as archive:
+                result = scan(service, image, scanner, archive=archive)
         else:
             result = scan(service, image, scanner)
         clean, count = result[:2]

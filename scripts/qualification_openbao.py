@@ -22,7 +22,8 @@ def audit_full():
         try:
             fill = podman('exec', captured, 'dd', 'if=/dev/zero', 'of=' + path,
                           'bs=1048576', 'count=17', allowed=(0, 1), timeout=30)
-            require(fill.returncode == 1, 'Vault audit tmpfs did not reach ENOSPC')
+            require(fill.returncode == 1 and 'No space left on device' in fill.stderr,
+                    'Vault audit tmpfs did not reach ENOSPC')
             try:
                 read_version('runtime', token, KEYS[1:])
             except BaoError as error:
@@ -48,6 +49,7 @@ def qualify():
     from qualification_valkey import kernel
     kernel(info)  # identical 512 MiB / one CPU / 128 PID fixture limits
     host = info['HostConfig']
+    require(host.get('ReadonlyRootfs') is True, 'Vault root filesystem must be read-only')
     require(host.get('Privileged') is False and 'no-new-privileges' in host.get('SecurityOpt', []), 'Vault privilege drift')
     require(host.get('Memory') == 536870912 and host.get('PidsLimit') == 128 and
             host.get('CpuQuota') == 100000, 'Vault limit drift')

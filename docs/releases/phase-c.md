@@ -222,7 +222,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Record operation revisions, argument redactions, input references, diagnostics and exact reproducibility conditions. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Record operation revisions, argument redactions, input references, diagnostics and exact reproducibility conditions. Version per-step status and safe error identifiers to enable local replay comparisons. Keep sensitive values, lengths and digests out of shareable explanations. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Sensitive arguments stay out of logs; nondeterministic jobs cannot masquerade as reproducible cached results. Provenance preserves exact source/operation revisions and offset availability; debug/event growth is bounded and records exclude payload/secret values. Use tiny budgets, reconverging joins, cancellation at terminal transitions, process crashes and orphaned artifacts. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

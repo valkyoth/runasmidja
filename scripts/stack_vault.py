@@ -2,7 +2,7 @@
 import json
 import re
 from contextlib import contextmanager
-from stack_common import STATE, BaoError, bao, private, read_private, replace_private, wait_for, durable_unlink
+from stack_common import STATE, BaoError, bao, checked_json, private, read_private, replace_private, wait_for, durable_unlink
 
 KEYS = ('postgres_admin_password', 'database_password', 'valkey_password')
 REVOKE = 'path "auth/token/revoke-self" { capabilities = ["update"] }\n'
@@ -10,6 +10,15 @@ POLICIES = {
     'provision': REVOKE + 'path "runasmidja/data/provisioning" { capabilities = ["read"] }',
     'runtime': REVOKE + 'path "runasmidja/data/runtime" { capabilities = ["read"] }',
 }
+SERVICE_TTL = 900
+WORK_TTL = 15
+APPROLES = {
+    'provision': (['runasmidja-provision'], SERVICE_TTL),
+    'runtime': (['runasmidja-runtime'], SERVICE_TTL),
+    'developer': (['work-registry'], WORK_TTL),
+    'fixture-issuer': (['fixture-issuer', 'fixture-verify'], WORK_TTL),
+}
+ROLE_ID = re.compile(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}')
 
 
 def checked_values(data, keys):
@@ -17,13 +26,16 @@ def checked_values(data, keys):
         raise RuntimeError('Vault credential schema mismatch')
     if any(not isinstance(v, str) or not re.fullmatch('[0-9a-f]{64}', v) for v in data.values()):
         raise RuntimeError('Vault credential encoding/size mismatch')
+    if len(set(data.values())) != len(data):
+        raise RuntimeError('Vault credential separation failed')
     return data
 
 
 def read_version(path, token, keys):
     document = bao('runasmidja/data/' + path, token=token)['data']
     meta = document['metadata']
-    if type(meta['version']) is not int or meta['version'] != 1 or meta.get('destroyed') or meta.get('deletion_time'):
+    if (type(meta.get('version')) is not int or meta['version'] != 1
+            or meta.get('destroyed') is not False or meta.get('deletion_time') != ''):
         raise RuntimeError('Fixture credential version changed or unavailable')
     return checked_values(document['data'], keys)
 
@@ -68,13 +80,13 @@ def configure(root):
     for role, policy in POLICIES.items():
         bao('sys/policies/acl/runasmidja-' + role, {'policy': policy}, root, 'PUT')
         bao('auth/approle/role/runasmidja-' + role, {
-            'token_policies': ['runasmidja-' + role], 'token_ttl': '15m',
-            'token_max_ttl': '1h', 'secret_id_ttl': '24h', 'secret_id_num_uses': 0,
+            'token_policies': ['runasmidja-' + role], 'token_ttl': SERVICE_TTL,
+            'token_explicit_max_ttl': SERVICE_TTL, 'secret_id_ttl': '24h', 'secret_id_num_uses': 0,
             'token_no_default_policy': True}, root)
     issue_credentials(root)
     from stack_common import INSTANCE
-    from build_identity import FIXTURE_INSTANCE
-    if INSTANCE == FIXTURE_INSTANCE:
+    from build_identity import identity_fixture
+    if identity_fixture(INSTANCE):
         from build_identity_fixture import configure as configure_build_identity
         configure_build_identity(root)
     for role in POLICIES:
@@ -89,35 +101,46 @@ def configure(root):
     path = STATE / 'references.json'
     if not path.exists():
         private(path, json.dumps(references))
-    elif json.loads(read_private(path)) != references:
+    elif checked_json(read_private(path)) != references:
         raise RuntimeError('Vault credential reference drift')
+
+
+def vault_flag(endpoint, key):
+    record = bao(endpoint)
+    if not isinstance(record, dict) or type(record.get(key)) is not bool:
+        raise RuntimeError('Invalid vault status')
+    return record[key]
 
 
 def bootstrap():
     wait_for(lambda: bao('sys/init'))
     checkpoint = STATE / 'bootstrap.json'
     recovery = STATE / 'recovery.json'
-    if not bao('sys/init')['initialized']:
+    if not vault_flag('sys/init', 'initialized'):
         if checkpoint.exists() or recovery.exists():
             raise RuntimeError('Vault data missing with retained custody; refusing reinitialization')
         result = bao('sys/init', {'secret_shares': 1, 'secret_threshold': 1})
         # Single atomic checkpoint first; interrupted custody never silently resets a vault.
         private(checkpoint, json.dumps(result))
     if checkpoint.exists():
-        result = json.loads(read_private(checkpoint))
+        result = checked_json(read_private(checkpoint))
         if 'keys_base64' in result:
             if not recovery.exists():
                 private(recovery, json.dumps({'keys_base64': result['keys_base64']}))
             replace_private(checkpoint, json.dumps({'root_token': result['root_token']}))
     if not recovery.exists():
         raise RuntimeError('Vault recovery custody missing; refusing reset')
-    status = bao('sys/seal-status')
-    if status['sealed']:
-        key = json.loads(read_private(recovery))['keys_base64'][0]
+    if vault_flag('sys/seal-status', 'sealed'):
+        key = checked_json(read_private(recovery))['keys_base64'][0]
         bao('sys/unseal', {'key': key})
-    if bao('sys/seal-status')['sealed']:
+    if vault_flag('sys/seal-status', 'sealed'):
         raise RuntimeError('Vault remains sealed; dependent startup denied')
-    root = json.loads(read_private(checkpoint)).get('root_token') if checkpoint.exists() else None
+    root = None
+    if checkpoint.exists():
+        record = checked_json(read_private(checkpoint))
+        root = record.get('root_token') if isinstance(record, dict) else None
+        if not isinstance(root, str) or not re.fullmatch(r'[!-~]{1,4096}', root):
+            raise RuntimeError('Missing or invalid bootstrap grant')
     if root:
         try:
             configure(root)
@@ -136,13 +159,33 @@ def bootstrap():
 
 
 @contextmanager
-def identity(role):
-    credentials = json.loads(read_private(STATE / (role + '-role.json')))
-    token = bao('auth/approle/login', credentials)['auth']['client_token']
+def scoped_grant(api, auth, policies, lifetime):
+    """Even a grant rejected for policy or lifetime drift must be revoked."""
+    token = auth.get('client_token') if isinstance(auth, dict) else None
+    if not isinstance(token, str) or not re.fullmatch(r'[!-~]{1,4096}', token):
+        raise RuntimeError('Invalid grant token')
     try:
+        if (auth.get('policies') != policies or auth.get('token_policies') != policies
+                or auth.get('identity_policies') not in (None, [])
+                or type(auth.get('lease_duration')) is not int
+                or not 0 < auth['lease_duration'] <= lifetime):
+            raise RuntimeError('Unexpected grant policy or lifetime')
         yield token
     finally:
-        bao('auth/token/revoke-self', {}, token)
+        api('auth/token/revoke-self', {}, token)
+
+
+@contextmanager
+def identity(role):
+    if role not in APPROLES:
+        raise ValueError('Unknown fixture role')
+    credentials = checked_json(read_private(STATE / (role + '-role.json')))
+    if (not isinstance(credentials, dict) or set(credentials) != {'role_id', 'secret_id'}
+            or not all(isinstance(v, str) and ROLE_ID.fullmatch(v) for v in credentials.values())):
+        raise RuntimeError('Invalid fixture role credentials')
+    auth = bao('auth/approle/login', credentials)['auth']
+    with scoped_grant(bao, auth, *APPROLES[role]) as token:
+        yield token
 
 
 def provisioning_values():

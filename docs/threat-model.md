@@ -21,6 +21,8 @@ plugins and rendered results are untrusted, including when processing locally.
 | OpenBao | Root leakage, broad grants, expiry, bootstrap/audit failure | Scoped AppRole, root revoke, TLS, rotation/recovery and denials |
 | Initialization/build secret supply | Local fallback, CI claim confusion, persistent delivery leaks, sealed-vault dependency cycle | Bao-first provisioning, enumerated startup trust, scoped CI exchange, tmpfs cleanup, source/version provenance |
 | Plugin/media | Ambient origin privileges, runaway code, host-call escape | Separate memory/workers, import allowlist, isolated previews, killability |
+| Optional local assistance | Prompt injection, malicious weights, covert disclosure, stale edits | Verified data-only packs, no ambient input, isolation, independent validation, review and separate execution. Test model absence and manual fallback |
+| Cryptographic migration | Recorded traffic, classical trust roots, silent fallback and restored stale policy | Per-hop negotiated evidence, purpose-bound minima, dual release verification, old-key retirement and mixed-generation restore drills |
 | Supply/release | Stale vulnerable code, mutable actions/images, forged PASS | Hash/version policy, audits/SBOM, exact-source pentest, signed provenance |
 
 No first-party crypto primitive is written to reduce dependency count casually.
@@ -38,10 +40,12 @@ processing makes no classified-data assurance claim. The exact profile/header
 contract and implementation owners are in
 [browser security profiles](BROWSER_SECURITY_PROFILES.md).
 
-Foundation residual limits: health probe is loopback test tooling, not qualified
-HTTP; dev PostgreSQL/Valkey loopback transport is unencrypted; local recovery
-shares and service passwords are held together for disposable tests; 30-day
-self-signed OpenBao certificates and 24-hour AppRole SecretIDs expire. Production
+The [guided recipe](GUIDED_RECIPES.md) and [cryptographic migration](POST_QUANTUM.md)
+controls remain planned. The health probe is serial and repeated connections
+can still occupy it. The fixture uses plaintext PostgreSQL and Valkey on the
+private network. The same local account controls vault recovery and disposable
+service credentials. Self-signed OpenBao certificates expire after 30 days
+and service AppRole SecretIDs after 24 hours. Production
 profiles must reject these shortcuts and implement separate lifecycle gates.
 The v0.2 fixture obtains service passwords from OpenBao before consumer startup.
 The preserved legacy fixture still uses locally generated credentials; it is not

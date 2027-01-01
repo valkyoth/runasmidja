@@ -6,8 +6,8 @@ import signal
 import sys
 import os
 
-from build_identity import FIXTURE_INSTANCE, developer_registry
-from stack_common import INSTANCE
+from build_identity import identity_fixture, developer_registry
+from stack_common import INSTANCE, checked_json
 
 INDEX = 'sparse+https://registry.runasmidja.invalid/index/'
 
@@ -25,7 +25,7 @@ def respond(request):
 
 
 def main():
-    if (INSTANCE != FIXTURE_INSTANCE or sys.argv[1:] != ['--cargo-plugin']
+    if (not identity_fixture(INSTANCE) or sys.argv[1:] != ['--cargo-plugin']
             or not all(stat.S_ISFIFO(os.fstat(fd).st_mode) for fd in (0, 1))):
         raise SystemExit('Private fixture Cargo IPC required')
     signal.alarm(30)
@@ -33,7 +33,7 @@ def main():
     raw = sys.stdin.buffer.readline(8193)
     if len(raw) > 8192 or not raw.endswith(b'\n'):
         raise ValueError('Invalid Cargo request framing')
-    print(json.dumps(respond(json.loads(raw))), flush=True)
+    print(json.dumps(respond(checked_json(raw))), flush=True)
 
 
 if __name__ == '__main__':

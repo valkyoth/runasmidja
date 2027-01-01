@@ -8,7 +8,7 @@ from pathlib import Path
 import time
 from contextlib import contextmanager
 
-from build_identity import FIXTURE_INSTANCE, FIXTURE_ISSUER, PURPOSES, TTL, credential, developer_registry, role, sign, workload
+from build_identity import identity_fixture, FIXTURE_ISSUER, PURPOSES, TTL, credential, developer_registry, role, sign, workload
 from stack_common import INSTANCE, STATE, ROOT, NAMES, BaoError, bao, read_private, podman, wait_for
 from stack_files import fixture_lock
 from stack_vault import identity
@@ -66,7 +66,7 @@ def cargo_handoff(expected):
     from process_limits import run_bounded
     request = {'v': 1, 'kind': 'get', 'operation': 'read', 'registry': {'index-url': INDEX}}
     with tempfile.TemporaryDirectory(dir=STATE) as folder:
-        env = {'PATH': os.defpath, 'RUNASMIDJA_STACK_ID': FIXTURE_INSTANCE,
+        env = {'PATH': os.defpath, 'RUNASMIDJA_STACK_ID': INSTANCE,
                'PYTHONDONTWRITEBYTECODE': '1', 'HOME': folder, 'CARGO_HOME': folder,
                'CARGO_TARGET_DIR': str(Path(folder) / 'target')}
         result = run_bounded(str(ROOT / 'scripts/cargo_registry_credential.py'), '--cargo-plugin',
@@ -112,7 +112,7 @@ def unavailable_and_sealed():
 
 
 def qualify():
-    if INSTANCE != FIXTURE_INSTANCE or (STATE / 'bootstrap.json').exists():
+    if not identity_fixture(INSTANCE) or (STATE / 'bootstrap.json').exists():
         raise RuntimeError('A root-revoked identity fixture is required')
     auth_denials()
     values = {}

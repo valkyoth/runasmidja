@@ -1,10 +1,9 @@
 """Validate public inventory custody, structure, budgets and known host-path privacy."""
-import json
-import math
 import os
 import stat
 from pathlib import Path
 from contextlib import contextmanager
+from strict_json import parse_json as parse_public_json
 from inventory_privacy import reject_private_paths
 
 PUBLIC_SERVICES = frozenset(('openbao', 'postgres', 'probe', 'probe-base', 'valkey', 'wolfi-base'))
@@ -46,45 +45,6 @@ HISTORICAL_IDENTITIES = {
 }
 
 
-def unique_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError('Duplicate JSON key')
-        result[key] = value
-    return result
-
-
-def reject_constant(value):
-    raise ValueError('Non-standard JSON constant')
-
-
-def finite_float(value):
-    parsed = float(value)
-    if not math.isfinite(parsed):
-        raise ValueError('Non-finite JSON number')
-    return parsed
-
-
-def require_unicode_scalars(document):
-    # Iterator frames avoid copying wide objects/arrays into a second worklist.
-    pending = [iter((document,))]
-    while pending:
-        try:
-            value = next(pending[-1])
-        except StopIteration:
-            pending.pop()
-            continue
-        if isinstance(value, str):
-            value.encode('utf-8', errors='strict')
-        elif isinstance(value, dict):
-            pending.append(iter(value.keys()))
-            pending.append(iter(value.values()))
-        elif isinstance(value, list):
-            pending.append(iter(value))
-    return document
-
-
 @contextmanager
 def custody_directory(name, parent=None):
     descriptor = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
@@ -120,15 +80,14 @@ def load_public_json(name, directory, budget=None):
             raise InventoryBudgetExceeded('Public inventory byte limit exceeded')
         if len(content) > MAX_PUBLIC_SBOM:
             raise RuntimeError('Public inventory exceeds size limit')
-    # Text input prevents Python's bytes-based UTF-16/32 autodetection. A UTF-8
-    # BOM is rejected by the JSON decoder, rather than silently stripped.
-    document = json.loads(content.decode('utf-8'), object_pairs_hook=unique_object,
-                          parse_constant=reject_constant, parse_float=finite_float)
-    return require_unicode_scalars(document)
+    return parse_public_json(content)
 
 
 def load_canonical_sbom(name, directory, budget=None):
-    report = load_public_json(name, directory, budget)
+    return validate_inventory(load_public_json(name, directory, budget))
+
+
+def validate_inventory(report):
     if (not isinstance(report, dict) or report.get('bomFormat') != 'CycloneDX' or
             not isinstance(report.get('specVersion'), str) or
             report['specVersion'] not in SUPPORTED_SPEC_VERSIONS or

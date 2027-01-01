@@ -39,7 +39,7 @@ def declarations(root, package):
 
 
 def validate(root, data, policy):
-    if policy.get('schema') != 1 or set(policy) != {'schema', 'packages'}:
+    if type(policy.get('schema')) is not int or policy['schema'] != 1 or set(policy) != {'schema', 'packages'}:
         raise ValueError('Cargo admission policy schema mismatch')
     admitted = policy['packages']
     if not isinstance(admitted, dict) or not 1 <= len(admitted) <= 128:
@@ -47,13 +47,18 @@ def validate(root, data, policy):
     packages = data['packages']
     by_id = {p['id']: p for p in packages}
     keys = {p['id']: p['name'] + '@' + p['version'] for p in packages}
-    if len(by_id) != len(packages) or set(keys.values()) != set(admitted):
+    if len(by_id) != len(packages) or len(admitted) != len(packages) or set(keys.values()) != set(admitted):
         raise ValueError('Cargo graph differs from explicitly reviewed packages')
     workspace = tomllib.loads((Path(root) / 'Cargo.toml').read_text())
     if workspace['workspace'].get('resolver') != '3':
         raise ValueError('workspace must use resolver 3')
     if workspace['workspace'].get('lints', {}).get('rust', {}).get('unsafe_code') != 'forbid':
         raise ValueError('workspace unsafe_code must be forbid')
+    release = workspace.get('profile', {}).get('release', {})
+    if (release.get('overflow-checks') is not True or release.get('panic') != 'abort'
+            or release.get('trim-paths') != 'all' or release.get('strip') != 'symbols'
+            or 'package' in release or 'inherits' in release):
+        raise ValueError('Unreviewed release safety or path-disclosure profile')
     for p in packages:
         rule = admitted[keys[p['id']]]
         if set(rule) != {'profile', 'path', 'source', 'features', 'dependencies', 'build_script'}:
@@ -67,6 +72,8 @@ def validate(root, data, policy):
         if p['source'] != rule['source']:
             raise ValueError('unreviewed package source')
         if p['source'] is None:
+            if p.get('edition') != '2024':
+                raise ValueError('First-party crates must use edition 2024')
             manifest = Path(p['manifest_path'])
             if relative(root, manifest.parent) != rule['path']:
                 raise ValueError('first-party path is outside reviewed ownership')
@@ -91,7 +98,7 @@ def validate(root, data, policy):
                 if PROFILES[admitted[keys[q['id']]]['profile']] > PROFILES[rule['profile']]:
                     raise ValueError('dependency crosses portable profile: ' + p['name'])
     nodes = data.get('resolve', {}).get('nodes', [])
-    if {n['id'] for n in nodes} != set(by_id):
+    if len(nodes) != len(by_id) or {n['id'] for n in nodes} != set(by_id):
         raise ValueError('incomplete resolved Cargo graph')
     for node in nodes:
         p = by_id[node['id']]

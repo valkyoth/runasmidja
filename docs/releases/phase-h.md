@@ -14,7 +14,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Define key/nonce/tag types, randomness injection, algorithm identifiers and capability metadata. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Define key/nonce/tag types, randomness injection, algorithm identifiers and capability metadata. Keep offline analysis operations distinct from operational cryptography. Verify versioned key roles, standard provider APIs, memory ceilings, cleanup and disabled unsupported profiles. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** Raw keys are redacted and excluded from default persistence/cache; no application transport depends on operation-pack crypto. Maintained qualified providers are behind owned contracts; entropy/secret/algorithm policies and feature-isolated legacy versus live security are tested. Run independently sourced crypto vectors, secret-lifecycle and bad-parameter tests; authenticated plaintext stays staged until verification. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 
@@ -574,7 +574,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 **Scope:** one reviewable pass in this workstream. Split independent remaining implementations before starting if the reconciled inventory exceeds this pass.
 
-**Deliverables:** Run independent vectors, malformed inputs, cross-provider comparisons and secret-lifecycle checks. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
+**Deliverables:** Run independent vectors, malformed inputs, cross-provider comparisons and secret-lifecycle checks. Require independent vectors and interoperability for each admitted modern provider. Reject unavailable algorithms without fallback. Migration-specific deployment evidence remains separate. Include descriptor/API documentation, negative fixtures, limitations and release notes for the scoped behavior.
 
 **Verification:** No known high-severity provider issue remains; side-channel claims are limited to evidence and platform capabilities. Every modern algorithm/argument/target has independent vectors, secret-lifecycle and relevant side-channel evidence; no test-only entropy enters production. Run independently sourced crypto vectors, secret-lifecycle and bad-parameter tests; authenticated plaintext stays staged until verification. Apply G0–G6 and applicable G7 from the strict gates. Run common gates and record actual commands, targets and evidence; mocks do not prove a real service/browser/provider capability.
 

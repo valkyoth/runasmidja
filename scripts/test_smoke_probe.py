@@ -11,8 +11,8 @@ from unittest.mock import patch
 import smoke_probe
 
 ROOT = Path(__file__).resolve().parent.parent
-GOOD = b'HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\nok\n'
-BAD = b'HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n'
+GOOD = smoke_probe.SUCCESS
+BAD = smoke_probe.FAILURE
 
 
 class SmokeProbeTests(unittest.TestCase):
@@ -22,22 +22,31 @@ class SmokeProbeTests(unittest.TestCase):
             with self.subTest(message=message), patch.object(smoke_probe, 'request', side_effect=replies):
                 with self.assertRaisesRegex(RuntimeError, message):
                     smoke_probe.verify(1)
-        with patch.object(smoke_probe, 'request', side_effect=[GOOD, BAD, BAD, BAD]):
+        with patch.object(smoke_probe, 'request', side_effect=[GOOD] + [BAD] * len(smoke_probe.REJECTED)):
+            smoke_probe.verify(1)
+
+    def test_status_alone_cannot_satisfy_response_contract(self):
+        for bad in (GOOD.replace(b'no-store', b'public'), GOOD + BAD, GOOD.replace(b'Length: 3', b'Length: 2')):
+            with patch.object(smoke_probe, 'request', return_value=bad), self.assertRaises(RuntimeError):
+                smoke_probe.verify(1)
+        with patch.object(smoke_probe, 'request', side_effect=[GOOD, BAD + b'echo']), self.assertRaises(RuntimeError):
             smoke_probe.verify(1)
 
     def test_container_identity_rejects_root_and_unexpected_users(self):
+        import probe_runtime
+        from test_probe_wolfi import info, IMAGE
         for user in ('0:0', '', '65532:0'):
-            with self.subTest(user=user), patch.object(smoke_probe, 'podman', return_value=SimpleNamespace(stdout=user)):
-                with self.assertRaisesRegex(RuntimeError, 'expected user'):
-                    smoke_probe.container_user('test-container')
-        with patch.object(smoke_probe, 'podman', return_value=SimpleNamespace(stdout='65532:65532\n')):
-            smoke_probe.container_user('test-container')
+            fixture = info()
+            fixture['Config']['User'] = user
+            with self.assertRaisesRegex(RuntimeError, 'user drift'):
+                probe_runtime.configuration(fixture, IMAGE)
+        probe_runtime.configuration(info(), IMAGE)
 
     def test_checks_remain_active_with_optimization(self):
         cases = (
             ("patch.object(smoke_probe, 'request', return_value=b'garbage')", 'smoke_probe.verify(1)', 'invalid response'),
             ("patch.object(smoke_probe, 'request', return_value=" + repr(GOOD) + ')', 'smoke_probe.verify(1)', 'forbidden route'),
-            ("patch.object(smoke_probe, 'podman', return_value=SimpleNamespace(stdout='0:0'))", "smoke_probe.container_user('test')", 'expected user'),
+            ("patch('probe_runtime.inspect', return_value={})", "import probe_runtime; probe_runtime.owned('test', 'owner')", 'ownership mismatch'),
         )
         for mode in ('flag', 'environment'):
             env = os.environ.copy()

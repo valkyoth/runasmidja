@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:01a159bc-4972-4cb4-b57a-b801e63c0fdf",
+  "serialNumber": "urn:uuid:0ad189f7-2232-45f6-bc64-ffe94939ed58",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T11:11:48+00:00",
+    "timestamp": "2027-01-01T12:50:26+00:00",
     "tools": {
       "components": [
         {
@@ -20,18 +20,18 @@
       ]
     },
     "component": {
-      "bom-ref": "pkg:oci/static@sha256:1aaa661860aedb82424919ed9b83fe651bad21555af018c56d09cda75d849091?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fstatic",
+      "bom-ref": "pkg:oci/static@sha256:61f512761cd07bf508307609981979bfa7888e3b767166a9f6f5e7f1e609b3e0?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fstatic",
       "type": "container",
-      "name": "runasmidja/probe-base@cgr.dev/chainguard/static@sha256:1aaa661860aedb82424919ed9b83fe651bad21555af018c56d09cda75d849091",
-      "purl": "pkg:oci/static@sha256:1aaa661860aedb82424919ed9b83fe651bad21555af018c56d09cda75d849091?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fstatic",
+      "name": "runasmidja/probe-base@cgr.dev/chainguard/static@sha256:61f512761cd07bf508307609981979bfa7888e3b767166a9f6f5e7f1e609b3e0",
+      "purl": "pkg:oci/static@sha256:61f512761cd07bf508307609981979bfa7888e3b767166a9f6f5e7f1e609b3e0?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fstatic",
       "properties": [
         {
           "name": "aquasecurity:trivy:DiffID",
-          "value": "sha256:84c47bf7f6857000761d959c609554b8710b56d381cfc9ba513270b7b9852ce1"
+          "value": "sha256:caef6b0d00ea52b6733f865f53f918b2129df455ec9c2f55f33fc402c3d2d1df"
         },
         {
           "name": "aquasecurity:trivy:ImageID",
-          "value": "sha256:da5e962403b6e356ae6ddb347aba65f7c76152c660e1c73bce90e966533078d2"
+          "value": "sha256:bde4be60ee0571492d563606b1e978afc0bffca5ee8eafc74e236c1e034ca091"
         },
         {
           "name": "aquasecurity:trivy:Labels:dev.chainguard.image.title",
@@ -63,11 +63,11 @@
         },
         {
           "name": "aquasecurity:trivy:Reference",
-          "value": "cgr.dev/chainguard/static@sha256:1aaa661860aedb82424919ed9b83fe651bad21555af018c56d09cda75d849091"
+          "value": "cgr.dev/chainguard/static@sha256:61f512761cd07bf508307609981979bfa7888e3b767166a9f6f5e7f1e609b3e0"
         },
         {
           "name": "aquasecurity:trivy:RepoDigest",
-          "value": "cgr.dev/chainguard/static@sha256:1aaa661860aedb82424919ed9b83fe651bad21555af018c56d09cda75d849091"
+          "value": "cgr.dev/chainguard/static@sha256:61f512761cd07bf508307609981979bfa7888e3b767166a9f6f5e7f1e609b3e0"
         },
         {
           "name": "aquasecurity:trivy:SchemaVersion",
@@ -75,14 +75,14 @@
         },
         {
           "name": "aquasecurity:trivy:Size",
-          "value": "2179072"
+          "value": "262656"
         }
       ]
     }
   },
   "components": [
     {
-      "bom-ref": "e358b588-b415-456d-962a-8a0b2b2f4156",
+      "bom-ref": "549be568-0364-4d76-8aab-082cc9ee042e",
       "type": "operating-system",
       "name": "wolfi",
       "version": "20230201",
@@ -127,11 +127,11 @@
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:84c47bf7f6857000761d959c609554b8710b56d381cfc9ba513270b7b9852ce1"
+          "value": "sha256:caef6b0d00ea52b6733f865f53f918b2129df455ec9c2f55f33fc402c3d2d1df"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:c5054c3eb27834a86db116cc0a3fc43e1c85337f4089fa044da468660cc862bb"
+          "value": "sha256:bab2673cd00e70cefc3cc6baef4fec3f0397f62efe156a9ed3a197b8275fb12d"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
@@ -152,59 +152,6 @@
         {
           "name": "aquasecurity:trivy:SrcVersion",
           "value": "20261118-r0"
-        }
-      ]
-    },
-    {
-      "bom-ref": "pkg:apk/wolfi/tzdata@2026f-r1?arch=x86_64&distro=20230201",
-      "type": "library",
-      "supplier": {
-        "name": "wolfi"
-      },
-      "name": "tzdata",
-      "version": "2026f-r1",
-      "hashes": [
-        {
-          "alg": "SHA-1",
-          "content": "71dac6bfab3eaa7f6523ee39472ba7ff3302824f"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "CC-PDDC"
-          }
-        }
-      ],
-      "purl": "pkg:apk/wolfi/tzdata@2026f-r1?arch=x86_64&distro=20230201",
-      "properties": [
-        {
-          "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:84c47bf7f6857000761d959c609554b8710b56d381cfc9ba513270b7b9852ce1"
-        },
-        {
-          "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:c5054c3eb27834a86db116cc0a3fc43e1c85337f4089fa044da468660cc862bb"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgID",
-          "value": "tzdata@2026f-r1"
-        },
-        {
-          "name": "aquasecurity:trivy:PkgType",
-          "value": "wolfi"
-        },
-        {
-          "name": "aquasecurity:trivy:SourcedDigest",
-          "value": "apk-installed-db:sha1:71dac6bfab3eaa7f6523ee39472ba7ff3302824f"
-        },
-        {
-          "name": "aquasecurity:trivy:SrcName",
-          "value": "tzdata"
-        },
-        {
-          "name": "aquasecurity:trivy:SrcVersion",
-          "value": "2026f-r1"
         }
       ]
     },
@@ -233,11 +180,11 @@
       "properties": [
         {
           "name": "aquasecurity:trivy:LayerDiffID",
-          "value": "sha256:84c47bf7f6857000761d959c609554b8710b56d381cfc9ba513270b7b9852ce1"
+          "value": "sha256:caef6b0d00ea52b6733f865f53f918b2129df455ec9c2f55f33fc402c3d2d1df"
         },
         {
           "name": "aquasecurity:trivy:LayerDigest",
-          "value": "sha256:c5054c3eb27834a86db116cc0a3fc43e1c85337f4089fa044da468660cc862bb"
+          "value": "sha256:bab2673cd00e70cefc3cc6baef4fec3f0397f62efe156a9ed3a197b8275fb12d"
         },
         {
           "name": "aquasecurity:trivy:PkgID",
@@ -264,20 +211,10 @@
   ],
   "dependencies": [
     {
-      "ref": "e358b588-b415-456d-962a-8a0b2b2f4156",
-      "dependsOn": [
-        "pkg:apk/wolfi/tzdata@2026f-r1?arch=x86_64&distro=20230201"
-      ]
-    },
-    {
       "ref": "pkg:apk/wolfi/ca-certificates-bundle@20261118-r0?arch=x86_64&distro=20230201",
       "dependsOn": [
         "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201"
       ]
-    },
-    {
-      "ref": "pkg:apk/wolfi/tzdata@2026f-r1?arch=x86_64&distro=20230201",
-      "dependsOn": []
     },
     {
       "ref": "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64&distro=20230201",
@@ -286,9 +223,9 @@
       ]
     },
     {
-      "ref": "pkg:oci/static@sha256:1aaa661860aedb82424919ed9b83fe651bad21555af018c56d09cda75d849091?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fstatic",
+      "ref": "pkg:oci/static@sha256:61f512761cd07bf508307609981979bfa7888e3b767166a9f6f5e7f1e609b3e0?arch=amd64&repository_url=cgr.dev%2Fchainguard%2Fstatic",
       "dependsOn": [
-        "e358b588-b415-456d-962a-8a0b2b2f4156"
+        "549be568-0364-4d76-8aab-082cc9ee042e"
       ]
     }
   ],

@@ -1,8 +1,10 @@
 """Adversarial fixtures for repository gate enforcement."""
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from check_repository import check
 from sbom_privacy import PUBLIC_SERVICES
 
@@ -21,6 +23,57 @@ class RepositoryTests(unittest.TestCase):
             for name in ('Containerfile', 'Dockerfile'):
                 (root / name).write_text('# recipe\n' * 501)
             self.assertEqual(len(check(root)), 2)
+
+    def test_checkout_parent_and_nested_source_names_never_disable_checks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ('work', 'target', '.local', '.cargo-deny-advisory-dbs', '__pycache__'):
+                with self.subTest(parent=name):
+                    root = Path(folder) / name / 'project'
+                    self.canonical_inventories(root)
+                    for ignored in ('.local', '.git', 'target', 'fuzz/target', '.cargo-deny-advisory-dbs'):
+                        output = root / ignored
+                        output.mkdir(parents=True)
+                        (output / 'generated.rs').write_text('// generated\n' * 501)
+                        (output / 'ignored.md').write_text('[missing](absent.md)')
+                    code = root / 'src/target'
+                    code.mkdir(parents=True)
+                    source = code / 'module.rs'
+                    source.write_text('// code\n' * 500)
+                    self.assertEqual(check(root), [])
+                    source.write_text('// code\n' * 501)
+                    (root / 'README.md').write_text('[missing](absent.md)')
+                    self.assertCountEqual(check(root), [
+                        f'{source}: exceeds 500 lines',
+                        f'{root / "README.md"}: missing link absent.md',
+                    ])
+
+    def test_check_does_not_read_special_files_or_follow_script_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.canonical_inventories(root)
+            scripts = root / 'scripts'
+            scripts.mkdir()
+            (scripts / 'link.py').symlink_to(root / 'missing')
+            os.mkfifo(scripts / 'stream.py')
+            (root / 'README.md').symlink_to(root / 'missing')
+            # A future regression must fail the test instead of waiting for a writer.
+            original = Path.open
+
+            def open_regular(path, *args, **kwargs):
+                if path.name == 'stream.py':
+                    self.fail('repository check attempted to open a FIFO')
+                return original(path, *args, **kwargs)
+
+            with patch.object(Path, 'open', open_regular):
+                issues = check(root)
+            for path in ('link.py', 'stream.py', 'README.md'):
+                self.assertTrue(any(path in issue and 'regular' in issue for issue in issues))
+            self.assertIn('stream.py: expected a regular script', issues)
+            self.assertIn('link.py: expected a regular script', issues)
+            scripts.rename(root / 'linked')
+            scripts.symlink_to(root / 'linked', target_is_directory=True)
+            with patch.object(Path, 'open', open_regular):
+                self.assertIn('Expected a real scripts directory', check(root))
 
     def test_limits_and_unpinned_actions_fail(self):
         with tempfile.TemporaryDirectory() as folder:

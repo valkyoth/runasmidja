@@ -9,6 +9,10 @@ from stack_common import STATE, NETWORK, NAMES, podman, private, read_private
 SWITCH_SOURCE = ContextVar('allow_pinned_openbao_switch_source', default=False)
 
 
+class UnownedFixture(RuntimeError):
+    """The inspected fixture lacked the requested project/service labels."""
+
+
 def labels(service):
     identity = json.loads(read_private(STATE / 'owner.json'))['instance']
     return {'io.runasmidja.scope': 'development', 'io.runasmidja.project': 'runasmidja',
@@ -25,7 +29,7 @@ def owned(kind, name, service, *, created=False):
     actual = (info.get('Config', {}).get('Labels', {}) if kind == 'container'
               else info.get('labels', {}) if kind == 'network' else info.get('Labels', {}))
     if not isinstance(actual, dict) or any(actual.get(k) != v for k, v in labels(service).items()):
-        raise RuntimeError(f'Refusing unowned {kind} fixture')
+        raise UnownedFixture(f'Refusing unowned {kind} fixture')
     if kind == 'container':
         if not re.fullmatch(r'[0-9a-f]{64}', info.get('Id', '')):
             raise RuntimeError('Invalid fixture container ID')
@@ -95,6 +99,19 @@ def infrastructure():
         owned('volume', NAMES['postgres'], 'postgres', created=True)
 
 
+def check_storage_bounds(service, info):
+    log = info.get('HostConfig', {}).get('LogConfig', {})
+    # Podman reports the effective size as a display string and Config=null.
+    size = (log.get('Config') or {}).get('max-size', log.get('Size'))
+    if log.get('Type') != 'k8s-file' or size not in ('1048576', '1.049MB'):
+        raise RuntimeError('Fixture needs explicit security-bounds upgrade')
+    if service == 'openbao':
+        options = set(info.get('HostConfig', {}).get('Tmpfs', {}).get('/audit', '').split(','))
+        if not {'rw', 'noexec', 'nosuid', 'nodev'}.issubset(options) or not (
+                {'size=16777216', 'size=16m'} & options):
+            raise RuntimeError('Vault needs bounded audit sink upgrade')
+
+
 def start_container(service, image, args):
     name = NAMES[service]
     info = owned('container', name, service)
@@ -102,16 +119,7 @@ def start_container(service, image, args):
         expected = podman('image', 'inspect', image, '--format', '{{.Id}}').stdout.strip()
         if not expected or info.get('Image', '').removeprefix('sha256:') != expected.removeprefix('sha256:'):
             raise RuntimeError('Refusing fixture image drift')
-        log = info.get('HostConfig', {}).get('LogConfig', {})
-        # Podman reports the effective size as a display string and Config=null.
-        size = (log.get('Config') or {}).get('max-size', log.get('Size'))
-        if log.get('Type') != 'k8s-file' or size not in ('1048576', '1.049MB'):
-            raise RuntimeError('Fixture needs explicit security-bounds upgrade')
-        if service == 'openbao':
-            options = set(info.get('HostConfig', {}).get('Tmpfs', {}).get('/audit', '').split(','))
-            if not {'rw', 'noexec', 'nosuid', 'nodev'}.issubset(options) or not (
-                    {'size=16777216', 'size=16m'} & options):
-                raise RuntimeError('Vault needs bounded audit sink upgrade')
+        check_storage_bounds(service, info)
         if not info['State']['Running']:
             podman('start', info['Id'])
         return

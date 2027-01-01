@@ -1,8 +1,9 @@
 # Runasmidja Implementation Plan
 
-Status: planning contract; v0.1.0/v0.2.0/v0.2.1/v0.2.2/v0.2.3/v0.3.0 tagged; v0.4.0 tagged; v0.5.0 tagged; v0.6.0 tagged; v0.7.0 tagged; v0.8.0 tagged. v0.9.0 tagged. v0.10.0 release evidence trust contract candidate.
-The authorized Wolfi/PostgreSQL fixture passes scans and real qualification; see the
-[assessment](../security/pentest/v0.2.0.md).
+Signed through [v0.10.0](../release-notes/v0.10.0.md). The
+[v0.10.1 maintenance candidate](releases/v0.10.1-scope.md) is under review.
+The [foundation review](review-2027-01-01.md) lists measured behavior and
+remaining gaps. The next feature pass is v0.11.0.
 
 The goal is a complete modern CyberChef-style online website, reusable Rust
 engine and durable public API. Users visit a normal hosted website; ordinary
@@ -10,13 +11,13 @@ transformations execute in a real Dedicated Worker in their browser without
 an account, database or payload upload. Explicit remote execution uses isolated
 Linux workers. Saving and sharing are independent permissions.
 
-The [release plan](RELEASE_PLAN.md) assigns 386 bounded passes through
-0.386.0; additional passes close every mandatory gap before 1.0. The original
+The [release plan](RELEASE_PLAN.md) assigns 400 bounded minor passes through
+0.400.0. Additional passes close every mandatory gap before 1.0. The original
 240-pass bundle remains preserved in [reference](reference/workbench-plan/README.md).
 Every original source version maps to one or more Runasmidja owners in phase
 JSON records. Multi-algorithm work is split rather than hidden in a broad title.
 The [gap reconciliation](gap-reconciliation-2026-10-03.md) records verified gaps,
-corrections and actual version owners. All 240 reference acceptances remain,
+corrections and original version owners. [Current numbering](VERSION_PLAN.md) supersedes its phase P assignments. All 240 reference acceptances remain,
 with additive strict verification and the [G0–G7 contract](VERIFICATION_GATES.md).
 
 Use the maintainer's [release loop](RELEASE_RUNBOOK.md): build and verify, stop
@@ -32,7 +33,7 @@ compromise protection; no high-assurance browser support is claimed now.
 
 ## Engineering rules
 
-- Pin current stable Rust 1.100.1, edition 2024/resolver 3. The compiler floor
+- Pin current stable Rust 1.101.0, edition 2024/resolver 3. The compiler floor
   follows reviewed stable upgrades; no older MSRV is promised.
 - Check upstream versions weekly and before dependency/tool changes. Keep
   exact lockfiles, immutable image references and workflow action commits.
@@ -72,7 +73,10 @@ Extract the following only when real behavior needs ownership:
 | runasmidja-ops-* | Encoding/text/format/archive/crypto/forensics/media packs | smallest applicable profile |
 | runasmidja-compat-cyberchef | Pinned recipe dialect, import/export and bounded interpreter | portable |
 | runasmidja-html | Inert formatting and owned web-boundary contracts | portable core + host adapter |
-| runasmidja-crypto | Secret/provider policy seams, distinct analysis/live security | portable core + host adapter |
+| runasmidja-crypto | Purpose, versioned suites and provider policy, separate analysis and live security | portable core + qualified host adapters |
+| runasmidja-cases | Bounded synthetic fixtures, revision-aware replay and comparison | portable, budgeted alloc |
+| runasmidja-guidance | Catalogue explanations, typed proposal validation and change previews | portable, independent of generators |
+| runasmidja-assistant-local | Optional isolated inference pack and cancellation | separately installed host adapter |
 | runasmidja-postgres / runasmidja-mysql | Backend-owned migrations and repository conformance | std adapters |
 | runasmidja-openbao | Latest reviewed openbao-sdk crate, AppRole and leases | std adapter |
 | runasmidja-valkey | Optional bounded cache and invalidation | std adapter |
@@ -86,13 +90,15 @@ provider footprint or review size justify separation. `lib.rs` exports;
 
 ## Implementation order
 
-Repository and container fixtures come first so every later hosted feature can
-test itself. The current bounded pass is [release evidence trust contract](releases/v0.10.0-scope.md). Released [OpenBao-first provisioning](releases/v0.2.0-scope.md) ensures vault
-initialization precedes PostgreSQL/Valkey credentials and startup. Qualify private
-temporary delivery and build/release identity separately. Then prove one
-transformation on native and actual browser hosts using the preceding checked
-seed vocabulary and a deliberately small byte/work/protocol profile,
-pin the complete CyberChef inventory and establish stable descriptors/contracts.
+The foundation covers local service provisioning, [temporary
+delivery](releases/v0.8.0-scope.md), [local identity exchange](releases/v0.9.0-scope.md)
+and [scoped source evidence](releases/v0.10.0-scope.md). v0.11.0 qualifies the
+service lifecycle and official Fluxheim image. Record every TLS termination
+even for the first health test. v0.12.0 adds a cryptographic inventory and
+review triggers. v0.13.0 defines the seed's byte and work limits. v0.14.0
+demonstrates the first transformation with an editable public example on native
+and actual browser hosts. Then pin the CyberChef inventory, reconcile v11.5.0
+against monitored v11.7.0 and establish stable descriptors and contracts.
 Immediately after application contracts, qualify OpenBao SDK/SecretRef/rotation
 and define SearchService, independent of browser, database or provider types.
 Investigate regex dialects, query languages, YARA, crypto, compression,
@@ -144,6 +150,25 @@ Detailed design gates: [execution/sensitivity](EXECUTION_CONTRACTS.md),
 [storage/migration/host security](STORAGE_HOST_CONTRACTS.md). Freeze exact scope,
 numeric limits, independent fixtures, target graphs and evidence/test IDs before
 each pass. A family acceptance closes only after all of its split owners qualify.
+
+## Product and migration decisions
+
+Use [guided recipes](GUIDED_RECIPES.md) to turn one public example into a
+repeatable user test. By v0.41.0 a visitor should be able to run it, change a
+step, understand a failure and recover using the keyboard. Capture the first
+diverging step with bounded comparisons. Ship local explanations and
+replayable synthetic cases independently of inference. v0.379.0–v0.385.0
+test these paths and an optional isolated model against the same tasks.
+A model can propose a draft only. Remote assistance requires separate approval
+and post-1.0 scope. It never becomes a fallback for local help.
+
+Follow the [post-quantum plan](POST_QUANTUM.md) from the first service and
+format decisions. Preserve per-purpose identifiers, capability discovery,
+minimum policy and migration paths before writing long-lived data.
+v0.372.0–v0.378.0 qualify providers, transport, identity, migration and
+distribution independently. Record unsupported legs explicitly. The final
+qualification phase starts at v0.386.0 and checks both migration and
+assistance claims against the actual artifacts.
 
 ## Acceptance inventories
 

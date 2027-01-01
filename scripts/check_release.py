@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Validate scoped source/report metadata on the trusted local review host."""
-import hashlib
 import json
 import re
 import subprocess
@@ -9,21 +8,6 @@ from release_evidence import VERSION, bindings, blob, candidate_scope, git, requ
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EXCLUDED = {'.git', '.local', 'target', '__pycache__', '.cargo-deny-advisory-dbs',
-    '.agents', '.codex', 'AGENTS.md', 'AGENTS.override.md', 'README.internal.md'}
-
-def source_digest(root=ROOT):
-    digest = hashlib.sha256()
-    for path in sorted(root.rglob('*')):
-        rel = path.relative_to(root)
-        if not path.is_file() or any(part in EXCLUDED for part in rel.parts):
-            continue
-        if rel.parts[:2] == ('security', 'pentest') or path.name == 'PENTEST.md':
-            continue
-        data = path.read_bytes()
-        name = rel.as_posix().encode()
-        digest.update(len(name).to_bytes(8, 'big') + name + len(data).to_bytes(8, 'big') + data)
-    return digest.hexdigest()
 
 def validate_report(content):
     errors = []
@@ -33,8 +17,8 @@ def validate_report(content):
         if not re.search(r'^## ' + heading + r'\n\n\S', content, re.MULTILINE):
             errors.append('missing nonempty report section: ' + heading)
     for field in ('Reviewed commit', 'Source SHA256'):
-        length = 40 if field == 'Reviewed commit' else 64
-        if not re.search('^' + field + r': [0-9a-f]{' + str(length) + '}$', content, re.MULTILINE):
+        pattern = r'(?:[0-9a-f]{40}|[0-9a-f]{64})' if field == 'Reviewed commit' else r'[0-9a-f]{64}'
+        if not re.search('^' + field + ': ' + pattern + '$', content, re.MULTILINE):
             errors.append('missing exact ' + field)
     if re.search(r'^Unresolved (?:critical|high): (?!0$)', content, re.MULTILINE):
         errors.append('unresolved critical/high finding')

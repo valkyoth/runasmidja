@@ -6,7 +6,7 @@ plus their Wolfi build base. They
 supplement the separate Cargo-only inventory. The local PostgreSQL marker and selected Wolfi OpenBao profile
 resolve to immutable image IDs bound by their private build receipts.
 
-Current images scanned on 2026-12-05 using reviewed Trivy 0.77.0, with
+Current images scanned on 2027-01-01 using reviewed Trivy 0.77.0, with
 UNKNOWN/HIGH/CRITICAL severity, unfixed findings included, fresh advisory data
 and no ignore/VEX policy. Each committed current report is an identity-checked
 copy of an immutable local snapshot. Historical rollback files retain their
@@ -14,12 +14,12 @@ original dates and do not authorize execution with current pins.
 
 | Image | Components | Findings | Disposition |
 | --- | ---: | --- | --- |
-| Wolfi OpenBao 2.7.3 | 313 | 1 HIGH (CVE-2026-116587) | Accepted risk for synthetic development only; not clean |
-| Wolfi/PostgreSQL 19.0 | 24 | 0 blocking | Verified source/base and local archive binding |
-| Wolfi Valkey 9.2.1 | 20 | 0 blocking | Signed index binds platform leaf |
-| Wolfi base | 20 | 0 blocking | Signed index binds platform leaf |
-| Wolfi probe base | 4 | 0 blocking | Signed index binds platform leaf |
-| Wolfi Runasmidja probe | 5 | 0 blocking | Local archive/executable binding and actual probe qualification |
+| Wolfi OpenBao 2.7.4 | 319 | 1 HIGH (CVE-2026-116587) | Accepted risk for synthetic development only; not clean |
+| Wolfi/PostgreSQL 19.0 | 29 | 0 blocking | Verified source/base and local archive binding |
+| Wolfi Valkey 9.2.2 | 25 | 0 blocking | Signed index binds platform leaf |
+| Wolfi base | 25 | 0 blocking | Signed index binds platform leaf |
+| Wolfi probe base | 3 | 0 blocking | Signed index binds platform leaf |
+| Wolfi Runasmidja probe | 4 | 0 blocking | Local archive/executable binding and actual probe qualification |
 
 Old official OpenBao/Valkey and blocked PostgreSQL reports are historical. The
 current upstream OpenBao source-rootfs diagnostic is retained privately; it has
@@ -28,9 +28,9 @@ is copied to the independently scanned Wolfi image. See
 [development risk approval](../../docs/DEVELOPMENT_IMAGE_POLICY.md).
 
 The local PostgreSQL image ID is
-`sha256:c1e69730ac8d8c09f8aa46bfecba82d079cc3d027f0eddcc9b9220433466a771`.
+`sha256:d273cf8ad0060050241e1c96de93463f4b8606aa364d415f7ada88fdeef76ad4`.
 The local OpenBao image ID is
-`sha256:527ac00f1360b77c6c094c698e1e78054561a42435fdc302010fce079d5c6873`.
+`sha256:0ada9caef3a6eb5b7bcaf7fde79eee2365f6c1199c12c0636b09c6de2063a808`.
 Private receipts bind source recipes and archive hashes. These are trusted-host
 local builds, not bit-for-bit reproducible or publisher-signed distributions.
 

@@ -1,4 +1,4 @@
-"""One persistent filesystem lock for the global OpenBao artifact cache."""
+"""One persistent filesystem lock per private artifact or evidence cache."""
 import fcntl
 import os
 import stat
@@ -9,7 +9,7 @@ def custody(info, directory=False):
     valid_type = stat.S_ISDIR(info.st_mode) if directory else stat.S_ISREG(info.st_mode)
     if (not valid_type or info.st_uid != os.getuid() or info.st_mode & 0o077 or
             (not directory and info.st_nlink != 1)):
-        raise RuntimeError('OpenBao artifact lock/state has invalid custody')
+        raise RuntimeError('Artifact lock/state has invalid custody')
 
 
 @contextmanager
