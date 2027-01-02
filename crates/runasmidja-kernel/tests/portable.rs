@@ -1,8 +1,8 @@
 //! Fixed-buffer kernel vectors executed natively and by check_portable_vectors.
 #![no_std]
 #![forbid(unsafe_code)]
-use runasmidja_core::{Budget, Counts, End, Error, Offset, seed};
-use runasmidja_kernel::hex::{DecodeError, Decoder};
+use runasmidja_core::{Budget, Control, Counts, End, Error, Offset, Status, seed};
+use runasmidja_kernel::hex::{DecodeError, Decoder, Incremental};
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -60,6 +60,9 @@ fn cases(n: u32) -> Result<bool, DecodeError> {
     if decoder.step(b"4z", &mut bytes, End::Eof) != Err(DecodeError::InvalidDigit(Offset::new(7))) {
         return Ok(false);
     }
+    if !split(&budget)? {
+        return Ok(false);
+    }
     let low = Budget::new(0, 3);
     let mut short = [7];
     Ok(
@@ -71,6 +74,37 @@ fn cases(n: u32) -> Result<bool, DecodeError> {
             && Decoder::new(&Budget::new(0, 0)).step(b"", &mut [], End::Eof)
                 == Err(Error::WorkLimit.into()),
     )
+}
+
+fn split(budget: &Budget) -> Result<bool, DecodeError> {
+    let mut decoder = Incremental::new(budget)?;
+    let mut bytes = [0x73; 3];
+    let a = decoder.step(b"4", &mut bytes, End::More, Control::Run(1))?;
+    let b = decoder.step(b"1ff", &mut [], End::Eof, Control::Run(2))?;
+    let c = decoder.step(b"1ff", &mut bytes, End::Eof, Control::Run(2))?;
+    let d = decoder.step(b"f", &mut bytes[1..], End::Eof, Control::Run(1))?;
+    let mut stopped = Incremental::new(budget)?;
+    Ok(a.status == Status::NeedInput
+        && a.delta.consumed == 1
+        && b.status == Status::NeedOutput
+        && b.delta == Counts::default()
+        && c.status == Status::Yield
+        && c.delta
+            == (Counts {
+                consumed: 2,
+                produced: 1,
+            })
+        && d.status == Status::Finished
+        && d.total
+            == (Counts {
+                consumed: 4,
+                produced: 2,
+            })
+        && decoder.step(b"", &mut [], End::Eof, Control::Run(2)) == Err(Error::Closed.into())
+        && stopped.step(b"ff", &mut bytes, End::Eof, Control::Cancel)
+            == Err(Error::Cancelled.into())
+        && bytes == [65, 255, 0x73]
+        && budget.available() == seed::STATE)
 }
 
 #[test]

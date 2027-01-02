@@ -163,7 +163,12 @@ fn invalid_counts_and_statuses_fail_once() -> Result<(), Error> {
 #[test]
 fn exhaustive_small_window_state_table() -> Result<(), Error> {
     for end in [End::More, End::Eof] {
-        for status in [Status::NeedInput, Status::NeedOutput, Status::Finished] {
+        for status in [
+            Status::NeedInput,
+            Status::NeedOutput,
+            Status::Yield,
+            Status::Finished,
+        ] {
             for input in 0..=4 {
                 for output in 0..=4 {
                     for read in 0..=input + 1 {
@@ -179,7 +184,8 @@ fn exhaustive_small_window_state_table() -> Result<(), Error> {
                                         (End::Eof, Status::Finished)
                                             | (End::More, Status::NeedInput)
                                     ))
-                                    || (wrote == output && status == Status::NeedOutput));
+                                    || (wrote == output && status == Status::NeedOutput)
+                                    || status == Status::Yield);
                             let actual = stream
                                 .begin(input, output, end)?
                                 .commit(read, wrote, status);

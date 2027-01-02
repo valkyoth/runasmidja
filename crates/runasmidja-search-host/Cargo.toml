@@ -15,5 +15,5 @@ workspace = true
 meilisearch-contract = []
 
 [dependencies]
-runasmidja-ports = { path = "../runasmidja-ports", version = "=0.21.0", default-features = false }
-runasmidja-application = { path = "../runasmidja-application", version = "=0.21.0", default-features = false }
+runasmidja-ports = { path = "../runasmidja-ports", version = "=0.22.0", default-features = false }
+runasmidja-application = { path = "../runasmidja-application", version = "=0.22.0", default-features = false }

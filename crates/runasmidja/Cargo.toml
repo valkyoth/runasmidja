@@ -12,11 +12,11 @@ publish = false
 workspace = true
 
 [dependencies]
-runasmidja-core = { path = "../runasmidja-core", version = "=0.21.0", default-features = false }
-runasmidja-ports = { path = "../runasmidja-ports", version = "=0.21.0", default-features = false }
-runasmidja-html = { path = "../runasmidja-html", version = "=0.21.0", default-features = false }
-runasmidja-crypto = { path = "../runasmidja-crypto", version = "=0.21.0", default-features = false }
-runasmidja-kernel = { path = "../runasmidja-kernel", version = "=0.21.0", default-features = false }
-runasmidja-engine = { path = "../runasmidja-engine", version = "=0.21.0", default-features = false }
-runasmidja-api-model = { path = "../runasmidja-api-model", version = "=0.21.0", default-features = false }
-runasmidja-application = { path = "../runasmidja-application", version = "=0.21.0", default-features = false }
+runasmidja-core = { path = "../runasmidja-core", version = "=0.22.0", default-features = false }
+runasmidja-ports = { path = "../runasmidja-ports", version = "=0.22.0", default-features = false }
+runasmidja-html = { path = "../runasmidja-html", version = "=0.22.0", default-features = false }
+runasmidja-crypto = { path = "../runasmidja-crypto", version = "=0.22.0", default-features = false }
+runasmidja-kernel = { path = "../runasmidja-kernel", version = "=0.22.0", default-features = false }
+runasmidja-engine = { path = "../runasmidja-engine", version = "=0.22.0", default-features = false }
+runasmidja-api-model = { path = "../runasmidja-api-model", version = "=0.22.0", default-features = false }
+runasmidja-application = { path = "../runasmidja-application", version = "=0.22.0", default-features = false }

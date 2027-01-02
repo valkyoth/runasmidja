@@ -3,26 +3,7 @@
   "components": [
     {
       "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-engine-0.21.0",
-      "description": "Bounded single-operation execution",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja-engine",
-      "type": "library",
-      "version": "0.21.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-api-model-0.21.0",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-api-model-0.22.0",
       "description": "Portable versioned application messages",
       "externalReferences": [
         {
@@ -37,125 +18,11 @@
       ],
       "name": "runasmidja-api-model",
       "type": "library",
-      "version": "0.21.0"
+      "version": "0.22.0"
     },
     {
       "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-html-0.21.0",
-      "description": "HTML boundary reserved for future Vef extraction",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja-html",
-      "type": "library",
-      "version": "0.21.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-kernel-0.21.0",
-      "description": "Strict hexadecimal byte transform",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja-kernel",
-      "type": "library",
-      "version": "0.21.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-application-0.21.0",
-      "description": "Local commands, execution approval and search authorization",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja-application",
-      "type": "library",
-      "version": "0.21.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-0.21.0",
-      "description": "Portable facade for Runasmidja",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja",
-      "type": "library",
-      "version": "0.21.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-crypto-0.21.0",
-      "description": "Cryptography boundary reserved for future Brynja extraction",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja-crypto",
-      "type": "library",
-      "version": "0.21.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-ports-0.21.0",
-      "description": "Portable boundaries for hosted adapters",
-      "externalReferences": [
-        {
-          "type": "vcs",
-          "url": "https://github.com/valkyoth/runasmidja"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "EUPL-1.2"
-        }
-      ],
-      "name": "runasmidja-ports",
-      "type": "library",
-      "version": "0.21.0"
-    },
-    {
-      "author": "",
-      "bom-ref": "CycloneDxRef-Component-runasmidja-core-0.21.0",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-core-0.22.0",
       "description": "Bounded portable domain foundations",
       "externalReferences": [
         {
@@ -170,78 +37,211 @@
       ],
       "name": "runasmidja-core",
       "type": "library",
-      "version": "0.21.0"
+      "version": "0.22.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-engine-0.22.0",
+      "description": "Bounded single-operation execution",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja-engine",
+      "type": "library",
+      "version": "0.22.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-application-0.22.0",
+      "description": "Local commands, execution approval and search authorization",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja-application",
+      "type": "library",
+      "version": "0.22.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-ports-0.22.0",
+      "description": "Portable boundaries for hosted adapters",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja-ports",
+      "type": "library",
+      "version": "0.22.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-html-0.22.0",
+      "description": "HTML boundary reserved for future Vef extraction",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja-html",
+      "type": "library",
+      "version": "0.22.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-kernel-0.22.0",
+      "description": "Strict hexadecimal byte transform",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja-kernel",
+      "type": "library",
+      "version": "0.22.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-crypto-0.22.0",
+      "description": "Cryptography boundary reserved for future Brynja extraction",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja-crypto",
+      "type": "library",
+      "version": "0.22.0"
+    },
+    {
+      "author": "",
+      "bom-ref": "CycloneDxRef-Component-runasmidja-0.22.0",
+      "description": "Portable facade for Runasmidja",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/valkyoth/runasmidja"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "EUPL-1.2"
+        }
+      ],
+      "name": "runasmidja",
+      "type": "library",
+      "version": "0.22.0"
     }
   ],
   "dependencies": [
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-core-0.21.0"
+        "CycloneDxRef-Component-runasmidja-ports-0.22.0",
+        "CycloneDxRef-Component-runasmidja-kernel-0.22.0",
+        "CycloneDxRef-Component-runasmidja-engine-0.22.0",
+        "CycloneDxRef-Component-runasmidja-api-model-0.22.0",
+        "CycloneDxRef-Component-runasmidja-core-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-kernel-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-application-0.22.0"
     },
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-ports-0.21.0",
-        "CycloneDxRef-Component-runasmidja-application-0.21.0"
+        "CycloneDxRef-Component-runasmidja-crypto-0.22.0",
+        "CycloneDxRef-Component-runasmidja-core-0.22.0",
+        "CycloneDxRef-Component-runasmidja-application-0.22.0",
+        "CycloneDxRef-Component-runasmidja-html-0.22.0",
+        "CycloneDxRef-Component-runasmidja-ports-0.22.0",
+        "CycloneDxRef-Component-runasmidja-api-model-0.22.0",
+        "CycloneDxRef-Component-runasmidja-kernel-0.22.0",
+        "CycloneDxRef-Component-runasmidja-engine-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-search-host-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-0.22.0"
     },
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-0.21.0"
+        "CycloneDxRef-Component-runasmidja-core-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-browser-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-kernel-0.22.0"
     },
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-core-0.21.0"
+        "CycloneDxRef-Component-runasmidja-kernel-0.22.0",
+        "CycloneDxRef-Component-runasmidja-core-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-api-model-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-engine-0.22.0"
     },
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-ports-0.21.0",
-        "CycloneDxRef-Component-runasmidja-kernel-0.21.0",
-        "CycloneDxRef-Component-runasmidja-engine-0.21.0",
-        "CycloneDxRef-Component-runasmidja-core-0.21.0",
-        "CycloneDxRef-Component-runasmidja-api-model-0.21.0"
+        "CycloneDxRef-Component-runasmidja-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-application-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-cli-0.22.0"
     },
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-kernel-0.21.0",
-        "CycloneDxRef-Component-runasmidja-core-0.21.0"
+        "CycloneDxRef-Component-runasmidja-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-engine-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-browser-0.22.0"
     },
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-api-model-0.21.0",
-        "CycloneDxRef-Component-runasmidja-kernel-0.21.0",
-        "CycloneDxRef-Component-runasmidja-core-0.21.0"
+        "CycloneDxRef-Component-runasmidja-core-0.22.0",
+        "CycloneDxRef-Component-runasmidja-api-model-0.22.0",
+        "CycloneDxRef-Component-runasmidja-kernel-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-recipe-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-recipe-0.22.0"
     },
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-0.21.0"
+        "CycloneDxRef-Component-runasmidja-application-0.22.0",
+        "CycloneDxRef-Component-runasmidja-ports-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-cli-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-search-host-0.22.0"
     },
     {
       "dependsOn": [
-        "CycloneDxRef-Component-runasmidja-engine-0.21.0",
-        "CycloneDxRef-Component-runasmidja-kernel-0.21.0",
-        "CycloneDxRef-Component-runasmidja-core-0.21.0",
-        "CycloneDxRef-Component-runasmidja-application-0.21.0",
-        "CycloneDxRef-Component-runasmidja-api-model-0.21.0",
-        "CycloneDxRef-Component-runasmidja-ports-0.21.0",
-        "CycloneDxRef-Component-runasmidja-html-0.21.0",
-        "CycloneDxRef-Component-runasmidja-crypto-0.21.0"
+        "CycloneDxRef-Component-runasmidja-core-0.22.0"
       ],
-      "ref": "CycloneDxRef-Component-runasmidja-0.21.0"
+      "ref": "CycloneDxRef-Component-runasmidja-api-model-0.22.0"
     }
   ],
   "metadata": {
@@ -254,7 +254,7 @@
       "components": [
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-0.22.0",
           "description": "Portable facade for Runasmidja",
           "externalReferences": [
             {
@@ -269,11 +269,11 @@
           ],
           "name": "runasmidja",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-api-model-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-api-model-0.22.0",
           "description": "Portable versioned application messages",
           "externalReferences": [
             {
@@ -288,11 +288,11 @@
           ],
           "name": "runasmidja-api-model",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-application-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-application-0.22.0",
           "description": "Local commands, execution approval and search authorization",
           "externalReferences": [
             {
@@ -307,11 +307,11 @@
           ],
           "name": "runasmidja-application",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-browser-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-browser-0.22.0",
           "description": "Single-worker WebAssembly adapter",
           "externalReferences": [
             {
@@ -326,11 +326,11 @@
           ],
           "name": "runasmidja-browser",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-cli-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-cli-0.22.0",
           "description": "Local stdin hexadecimal decoder and offline operation search",
           "externalReferences": [
             {
@@ -345,11 +345,11 @@
           ],
           "name": "runasmidja-cli",
           "type": "application",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-core-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-core-0.22.0",
           "description": "Bounded portable domain foundations",
           "externalReferences": [
             {
@@ -364,11 +364,11 @@
           ],
           "name": "runasmidja-core",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-crypto-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-crypto-0.22.0",
           "description": "Cryptography boundary reserved for future Brynja extraction",
           "externalReferences": [
             {
@@ -383,11 +383,11 @@
           ],
           "name": "runasmidja-crypto",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-engine-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-engine-0.22.0",
           "description": "Bounded single-operation execution",
           "externalReferences": [
             {
@@ -402,11 +402,11 @@
           ],
           "name": "runasmidja-engine",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-html-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-html-0.22.0",
           "description": "HTML boundary reserved for future Vef extraction",
           "externalReferences": [
             {
@@ -421,11 +421,11 @@
           ],
           "name": "runasmidja-html",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-kernel-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-kernel-0.22.0",
           "description": "Strict hexadecimal byte transform",
           "externalReferences": [
             {
@@ -440,11 +440,11 @@
           ],
           "name": "runasmidja-kernel",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-ports-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-ports-0.22.0",
           "description": "Portable boundaries for hosted adapters",
           "externalReferences": [
             {
@@ -459,11 +459,11 @@
           ],
           "name": "runasmidja-ports",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-recipe-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-recipe-0.22.0",
           "description": "Bounded portable recipe compilation with fallible allocation",
           "externalReferences": [
             {
@@ -478,11 +478,11 @@
           ],
           "name": "runasmidja-recipe",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-search-host-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-search-host-0.22.0",
           "description": "Hosted search profile selection and contract fixtures",
           "externalReferences": [
             {
@@ -497,11 +497,11 @@
           ],
           "name": "runasmidja-search-host",
           "type": "library",
-          "version": "0.21.0"
+          "version": "0.22.0"
         },
         {
           "author": "",
-          "bom-ref": "CycloneDxRef-Component-runasmidja-server-0.21.0",
+          "bom-ref": "CycloneDxRef-Component-runasmidja-server-0.22.0",
           "description": "Linux health probe scaffold for Runasmidja",
           "externalReferences": [
             {
@@ -516,13 +516,13 @@
           ],
           "name": "runasmidja-server",
           "type": "application",
-          "version": "0.21.0"
+          "version": "0.22.0"
         }
       ],
       "name": "runasmidja",
       "type": "application"
     },
-    "timestamp": "2027-01-02T06:35:35.871Z",
+    "timestamp": "2027-01-02T06:42:56.714Z",
     "tools": [
       {
         "name": "cargo-sbom",
@@ -530,7 +530,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:1366fedb-293f-46f4-889c-b5cd10161462",
+  "serialNumber": "urn:uuid:f13f0137-05b7-4cce-8f97-988878acec52",
   "specVersion": "1.5",
   "version": 1
 }

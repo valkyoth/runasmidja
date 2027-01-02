@@ -6,11 +6,13 @@
 #![forbid(unsafe_code)]
 
 mod budget;
+mod ports;
 mod stream;
 mod value;
 
 pub use budget::{Budget, Reservation};
-pub use stream::{Counts, End, Status, Stream, Window};
+pub use ports::{Capabilities, MAX_PORTS, Ports, Shape};
+pub use stream::{Control, Counts, End, Progress, Status, Stream, Window};
 pub use value::{Error, Generation, Offset, RunId, ValueKind};
 
 /// Limits of the initial one-operation profile.

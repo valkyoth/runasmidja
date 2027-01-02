@@ -1,5 +1,13 @@
 //! Strict hexadecimal decoding, with no case folding beyond ASCII A–F.
-use runasmidja_core::{Budget, Counts, End, Error, Offset, Status, Stream};
+use runasmidja_core::{Budget, Capabilities, Counts, End, Error, Offset, Shape, Status, Stream};
+
+mod incremental;
+pub use incremental::Incremental;
+
+/// Forward-only, bounded carry.
+pub const SHAPE: Shape = Shape::Streaming;
+/// No external resources needed.
+pub const REQUIRES: Capabilities = Capabilities::NONE;
 
 /// Stable identifier for the initial byte operation.
 pub const ID: &str = "hex.decode";
@@ -31,6 +39,42 @@ fn digit(value: u8, offset: Offset) -> Result<u8, DecodeError> {
         b'A'..=b'F' => Ok(value - b'A' + 10),
         _ => Err(DecodeError::InvalidDigit(offset)),
     }
+}
+
+#[derive(Clone, Copy)]
+struct High {
+    digit: u8,
+    at: Offset,
+}
+
+// Both host profiles share the grammar, work charges and absolute offsets.
+// The input prefix and the exact number of resulting bytes are known up front.
+fn decode_prefix(
+    budget: &Budget,
+    high: &mut Option<High>,
+    start: usize,
+    input: &[u8],
+    staged: &mut [u8],
+) -> Result<usize, DecodeError> {
+    let count = input
+        .len()
+        .checked_add(usize::from(high.is_some()))
+        .ok_or(Error::Overflow)?
+        / 2;
+    let cost = input.len().checked_add(count).ok_or(Error::Overflow)?;
+    budget.spend(u32::try_from(cost).map_err(|_| Error::Overflow)?)?;
+    let mut at = Offset::new(u64::try_from(start).map_err(|_| Error::Overflow)?);
+    let mut output = staged.iter_mut();
+    for &byte in input {
+        let value = digit(byte, at)?;
+        if let Some(first) = high.take() {
+            *output.next().ok_or(Error::OutputLimit)? = (first.digit << 4) | value;
+        } else {
+            *high = Some(High { digit: value, at });
+        }
+        at = at.advance(1)?;
+    }
+    Ok(count)
 }
 
 /// A pair-aligned stream for the fixed seed. The caller pre-reserves storage.
@@ -66,24 +110,15 @@ impl<'a> Decoder<'a> {
         if end == End::More && !input.len().is_multiple_of(2) {
             return Err(Error::InvalidProgress.into());
         }
-        let cost = input.len().checked_add(required).ok_or(Error::Overflow)?;
-        self.budget
-            .spend(u32::try_from(cost).map_err(|_| Error::Overflow)?)?;
-        let mut offset = Offset::new(u64::try_from(start).map_err(|_| Error::Overflow)?);
-        let mut output = staged.iter_mut();
-        let mut digits = input.iter().copied();
-        while let Some(high) = digits.next() {
-            let high = digit(high, offset)?;
-            let low = digits.next().ok_or(DecodeError::MissingDigit(offset))?;
-            let low = digit(low, offset.advance(1)?)?;
-            let byte = output.next().ok_or(Error::OutputLimit)?;
-            *byte = (high << 4) | low;
-            offset = offset.advance(2)?;
+        let mut high = None;
+        let produced = decode_prefix(self.budget, &mut high, start, input, staged)?;
+        if let Some(high) = high {
+            return Err(DecodeError::MissingDigit(high.at));
         }
         let status = match end {
             End::More => Status::NeedInput,
             End::Eof => Status::Finished,
         };
-        Ok(window.commit(input.len(), required, status)?)
+        Ok(window.commit(input.len(), produced, status)?)
     }
 }

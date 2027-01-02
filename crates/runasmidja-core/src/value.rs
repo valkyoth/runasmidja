@@ -98,6 +98,8 @@ pub enum Error {
     WorkLimit,
     /// Progress contradicts a window, an EOF declaration or a status.
     InvalidProgress,
+    /// The host cancelled the run at a step boundary.
+    Cancelled,
     /// The stream has already finished, failed or been abandoned.
     Closed,
 }

@@ -25,6 +25,11 @@ work to the same ledger as the run. Compiling a draft grants no authority.
 
 ## Step and execution shape
 
+The [v0.22.0 contract](../crates/runasmidja-kernel/README.md) implements
+this for streaming hex. Indexed reports validate one call for up to four
+ports in each direction. The caller checks byte identity on retries.
+Cross-call multi-port scheduling and provider waits are still future work.
+
 A step takes bounded input/output windows and budget, returning checked counts
 and a fallible NeedInput/NeedOutput/Yield/Finished state. Empty input is not EOF.
 EOF/finish is explicit; define repeated finish, truncation, error and cancellation

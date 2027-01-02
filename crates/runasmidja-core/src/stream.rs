@@ -1,5 +1,5 @@
 //! Single-stream accounting for the seed. No borrowed data crosses a call.
-use crate::{Budget, Error, seed};
+use crate::{Budget, Error, Ports, seed};
 
 /// Whether the offered input includes the end of the stream.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -10,6 +10,15 @@ pub enum End {
     Eof,
 }
 
+/// Synchronous commands never wait for host resources.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Control {
+    /// Allow a positive source-byte quantum up to the per-call window limit.
+    Run(usize),
+    /// Abandon all staged data, ignoring input and output buffers.
+    Cancel,
+}
+
 /// What the host must do next.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Status {
@@ -17,6 +26,8 @@ pub enum Status {
     NeedInput,
     /// Output filled. Retain any unread input and offer fresh capacity.
     NeedOutput,
+    /// Yield to the host before resuming the exact unread suffix.
+    Yield,
     /// EOF was consumed and all output was written.
     Finished,
 }
@@ -28,6 +39,18 @@ pub struct Counts {
     pub consumed: usize,
     /// Result bytes produced.
     pub produced: usize,
+}
+
+/// Exact per-call progress and validated cumulative totals.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[must_use]
+pub struct Progress {
+    /// Only this call's accepted prefixes.
+    pub delta: Counts,
+    /// All successful calls in this stream.
+    pub total: Counts,
+    /// Only Finished is terminal success.
+    pub status: Status,
 }
 
 /// One stream with fixed seed limits, borrowing the run's shared budget.
@@ -113,23 +136,44 @@ impl Window<'_, '_> {
     /// Returns new totals. Only `Finished` permits terminal publication.
     /// A window with no output capacity never consumes seed input.
     pub fn commit(self, consumed: usize, produced: usize, status: Status) -> Result<Counts, Error> {
+        Ok(self.report(consumed, produced, status)?.total)
+    }
+
+    /// Consume the one-use admission, checking the port report and returning
+    /// both per-window counts and cumulative accepted counts.
+    pub fn report(
+        self,
+        consumed: usize,
+        produced: usize,
+        status: Status,
+    ) -> Result<Progress, Error> {
         let stream = self.stream;
-        if consumed > self.input || produced > self.output || (self.output == 0 && consumed != 0) {
-            return Err(Error::InvalidProgress);
-        }
-        let valid = match status {
-            Status::NeedInput => consumed == self.input && !stream.eof,
-            Status::NeedOutput => produced == self.output,
-            Status::Finished => consumed == self.input && stream.eof,
+        let end = if stream.eof { End::Eof } else { End::More };
+        Ports::check(
+            [(self.input, end)],
+            [self.output],
+            [consumed],
+            [produced],
+            status,
+        )?;
+        stream.counts = Counts {
+            consumed: stream
+                .counts
+                .consumed
+                .checked_add(consumed)
+                .ok_or(Error::Overflow)?,
+            produced: stream
+                .counts
+                .produced
+                .checked_add(produced)
+                .ok_or(Error::Overflow)?,
         };
-        if !valid {
-            return Err(Error::InvalidProgress);
-        }
-        // Admission proved both entire windows fit in the remaining totals.
-        stream.counts.consumed += consumed;
-        stream.counts.produced += produced;
         stream.unread = self.input - consumed;
         stream.closed = status == Status::Finished;
-        Ok(stream.counts)
+        Ok(Progress {
+            delta: Counts { consumed, produced },
+            total: stream.counts,
+            status,
+        })
     }
 }
