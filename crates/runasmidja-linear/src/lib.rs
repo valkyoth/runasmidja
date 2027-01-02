@@ -14,7 +14,7 @@ use alloc::vec::Vec;
 pub use failure::Failure;
 use runasmidja_api_model::Code;
 use runasmidja_core::{Budget, Counts, Error, ValueKind, seed};
-pub use runasmidja_recipe::{Draft, MAX_STEPS, compile_draft};
+pub use runasmidja_recipe::{Draft, MAX_STEPS, compile_draft, compile_with_quantum};
 
 /// A local host supplies this once after an explicit user action. A draft
 /// alone cannot call the runner. No network or provider authority is granted.
@@ -83,7 +83,7 @@ pub fn run_with(
     }
     let Approval { draft, input } = grant;
     let length = u64::try_from(input.len()).map_err(|_| Error::Overflow)?;
-    let plan = compile_draft(draft, length, budget)?;
+    let plan = compile_with_quantum(draft, length, budget, quantum)?;
     let size = plan.output_len();
     if size > output.len() {
         return Err(Code::Limit.into());
@@ -113,9 +113,14 @@ pub fn run_with(
         };
         let source = source.get(..step.input).ok_or(Code::Failed)?;
         let dest = dest.get_mut(..step.output).ok_or(Code::Failed)?;
-        execute::step(step.operation, source, dest, budget, quantum, |consumed| {
-            proceed(Checkpoint::Window(i, consumed))
-        })
+        execute::step(
+            step.operation,
+            source,
+            dest,
+            budget,
+            step.window(quantum)?,
+            |consumed| proceed(Checkpoint::Window(i, consumed)),
+        )
         .map_err(|e| e.at(i))?;
     }
     let data = if plan.steps().len().is_multiple_of(2) {

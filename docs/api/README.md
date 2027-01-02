@@ -93,7 +93,8 @@ same shape regardless of backend.
 | Hit | `id` and `revision` are nonzero canonical decimal u64 strings, `kind` is `recipe` or `collection`, `title` is an approved current name under the same text bounds. Render as text only |
 
 Both terms and titles reject C0/C1 controls, DEL, U+00AD, U+061C,
-U+200B–U+200F, U+2028–U+202E, U+2060–U+206F and U+FEFF. These syntax
+U+115F–U+1160, U+200B–U+200F, U+2028–U+202E, U+2060–U+206F, U+3164,
+U+FEFF, U+FFA0 and U+E0000–U+E007F. These syntax
 rules cannot classify sensitive information. The trusted owner must review
 the title itself. The [authorization contract](../SEARCH_DESIGN.md) checks
 the current classification before every projection.

@@ -87,6 +87,23 @@ class CargoProfiles(unittest.TestCase):
         p=self.root/'leaf/Cargo.toml';p.write_text(p.read_text().replace('workspace=true','unsafe_code="allow"'))
         with self.assertRaisesRegex(ValueError,'inherit'):validate(self.root,self.data,self.policy)
 
+    def test_inherited_panic_and_debug_lints_reject_real_calls(self):
+        real = (Path(__file__).resolve().parents[1] / 'Cargo.toml').read_text()
+        section = real.split('[workspace.lints.clippy]\n', 1)[1].split('\n[', 1)[0]
+        with (self.root / 'Cargo.toml').open('a') as manifest:
+            manifest.write('\n[workspace.lints.clippy]\n' + section)
+        (self.root / 'leaf/src/lib.rs').write_text(
+            'pub fn bad(x: Option<u32>) { let _ = x.unwrap(); let _ = x.expect("x"); '
+            'dbg!(x); panic!("x"); }\n')
+        check = subprocess.run(['cargo', 'clippy', '--locked', '--offline', '--message-format=json'],
+                               cwd=self.root, capture_output=True, text=True, timeout=60, env=compiler_environment())
+        self.assertNotEqual(check.returncode, 0)
+        diagnostics = [item['message'] for item in map(json.loads, check.stdout.splitlines())
+                       if item['reason'] == 'compiler-message']
+        denied = {item['code']['code'] for item in diagnostics if item['code'] and item['level'] == 'error'}
+        for name in ('unwrap_used', 'expect_used', 'panic', 'dbg_macro'):
+            self.assertIn('clippy::' + name, denied)
+
     def test_workspace_lint_cannot_be_downgraded(self):
         p=self.root/'Cargo.toml';p.write_text(p.read_text().replace('"forbid"','"warn"'))
         with self.assertRaisesRegex(ValueError,'forbid'):validate(self.root,self.data,self.policy)

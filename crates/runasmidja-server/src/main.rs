@@ -58,30 +58,75 @@ fn main() -> io::Result<()> {
         )?;
         stdout.flush()?;
     }
-    for connection in listener.incoming() {
+    serve(
+        listener.incoming(),
+        |stream| {
+            let _ = handle(stream);
+        },
+        std::thread::sleep,
+    );
+    Ok(())
+}
+
+// Keep the bound socket on transient network and descriptor failures.
+// A persistent failure backs off as well, without spinning or logging a flood.
+fn serve<T>(
+    incoming: impl IntoIterator<Item = io::Result<T>>,
+    mut handle: impl FnMut(T),
+    mut wait: impl FnMut(Duration),
+) {
+    for connection in incoming {
         match connection {
-            Ok(stream) => {
-                let _ = handle(stream);
-            }
-            Err(error)
-                if matches!(
-                    error.kind(),
-                    ErrorKind::Interrupted
-                        | ErrorKind::ConnectionAborted
-                        | ErrorKind::ConnectionReset
-                ) =>
-            {
-                continue;
-            }
-            Err(error) => return Err(error),
+            Ok(stream) => handle(stream),
+            Err(_) => wait(Duration::from_millis(100)),
         }
     }
-    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accept_faults_back_off_and_keep_the_same_listener() {
+        let errors = [
+            ErrorKind::Interrupted,
+            ErrorKind::ConnectionAborted,
+            ErrorKind::ConnectionReset,
+            ErrorKind::NetworkDown,
+            ErrorKind::Other,
+        ];
+        let incoming = errors
+            .into_iter()
+            .map(|kind| Err(io::Error::from(kind)))
+            .chain([Ok(1), Err(io::Error::other("descriptor pressure")), Ok(2)]);
+        let mut served = Vec::new();
+        let mut waits = Vec::new();
+        serve(
+            incoming,
+            |stream| served.push(stream),
+            |delay| waits.push(delay),
+        );
+        assert_eq!(served, [1, 2]);
+        assert_eq!(waits, [Duration::from_millis(100); 6]);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_accept_faults_do_not_stop_the_probe() {
+        for errno in [71, 24, 100] {
+            // EPROTO, EMFILE, ENETDOWN on Linux x86_64.
+            let mut served = false;
+            let mut waits = 0;
+            serve(
+                [Err(io::Error::from_raw_os_error(errno)), Ok(())],
+                |()| served = true,
+                |_| waits += 1,
+            );
+            assert!(served);
+            assert_eq!(waits, 1);
+        }
+    }
 
     #[test]
     fn only_explicit_container_mode_widens_the_listener() -> io::Result<()> {

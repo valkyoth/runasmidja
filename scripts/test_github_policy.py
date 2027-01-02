@@ -46,6 +46,27 @@ class GitHubPolicyTests(unittest.TestCase):
             with patch.object(policy.subprocess, 'run', side_effect=error):
                 with self.assertRaises(type(error)): policy.check()
 
+    def test_dependabot_and_weekly_audits_cover_both_graphs(self):
+        updates = load(ROOT/'.github/dependabot.yml')['updates']
+        cargo = [u for u in updates if u['package-ecosystem'] == 'cargo']
+        self.assertEqual(len(cargo), 1)
+        self.assertEqual(cargo[0]['schedule']['interval'], 'weekly')
+        self.assertEqual(cargo[0]['directories'], ['/', '/hosted'])
+        workflow = load(ROOT/'.github/workflows/freshness.yml')
+        self.assertIn('schedule', workflow['on'])
+        steps = workflow['jobs']['review']['steps']
+        self.assertEqual(steps[3], {'run':'scripts/install_ci_tools.sh --audit-only'})
+        # Execute the actual shell block with a stand-in for the auditor.
+        # Both lockfiles must be checked even when the first reports a finding.
+        for fail in ('neither', 'Cargo.lock', 'hosted/Cargo.lock'):
+            script = 'cargo() { echo "$*"; [[ "$3" != "' + fail + '" ]]; }\n' + steps[4]['run']
+            result = subprocess.run(['bash','-eo','pipefail','-c',script], capture_output=True,
+                                    text=True, timeout=5)
+            self.assertEqual(result.returncode, int(fail != 'neither'))
+            self.assertCountEqual(result.stdout.splitlines(), [
+                'audit --file Cargo.lock --deny warnings',
+                'audit --file hosted/Cargo.lock --deny warnings'])
+
     def test_current_workflows_validate_before_workload(self):
         # Single-job contract: adding independent jobs requires explicit review
         # and a needs dependency on a minimal policy job before this test changes.

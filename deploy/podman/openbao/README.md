@@ -56,6 +56,11 @@ durable audit and production filesystem hardening remain unqualified.
 
 ## Concurrent cache custody
 
+The v0.25.0 review extended the cache fingerprint to cover `custody.py`,
+`postgres_image.py` and `image_gate.py`. If you have an older receipt,
+rebuild the optional development image with
+`python3 scripts/build_openbao_image.py --development` before reuse.
+
 All direct and automatic builders take one exclusive filesystem lock in
 `.local/openbao-wolfi-v0101/artifact.lock` before touching context, candidate, archive
 or receipt files. It is independent of stack ID. Receipt validation/selection

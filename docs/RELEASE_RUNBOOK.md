@@ -121,8 +121,10 @@ hosted workspace runs debug code checks and supply checks. Keep release
 profile tests and TLS exercises local. The job ceiling is
 15 minutes, not a runtime promise. Do not add container builds, image scans or
 service/browser/fuzz/performance qualification to the automatic push path.
-The weekly/manual freshness workflow only queries upstream metadata; the manual
-release workflow only validates source/report metadata. Neither runs services.
+The weekly/manual freshness workflow checks upstream metadata and installs
+the pinned auditor to scan both Cargo lockfiles. A finding in either fails
+the job. The manual release workflow only validates source/report metadata.
+Neither runs services.
 
 CodeQL stays on GitHub Default setup, independently of Rust CI, using the default
 query suite. Its runtime is GitHub-managed and may grow with the codebase; no

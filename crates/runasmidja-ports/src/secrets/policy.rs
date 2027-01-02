@@ -9,13 +9,16 @@ pub struct KeyPolicy {
 
 impl KeyPolicy {
     /// Require a nonzero trusted floor independent of the remote record.
-    /// Only the immediate prior key may be enabled for an explicit recovery read.
+    /// Explicit recovery requires the immediate prior key to meet the same floor.
     pub fn checked(active: SecretRef, floor: u32, allow_recovery: bool) -> Result<Self, Refused> {
         if floor == 0 || active.version() < floor {
             return Err(Refused);
         }
         let recovery = if allow_recovery {
             let previous = active.version().checked_sub(1).ok_or(Refused)?;
+            if previous < floor {
+                return Err(Refused);
+            }
             Some(SecretRef::new(
                 active.workspace.get(),
                 active.purpose,
@@ -77,7 +80,12 @@ mod tests {
             (1, 1, true, false),
             (1, 2, false, false),
             (u32::MAX - 1, u32::MAX, true, false),
-            (u32::MAX, u32::MAX, true, true),
+            (5, 5, true, false),
+            (5, 5, false, true),
+            (5, 4, true, true),
+            (u32::MAX, u32::MAX, true, false),
+            (u32::MAX, u32::MAX - 1, true, true),
+            (u32::MAX, u32::MAX, false, true),
         ] {
             let active = SecretRef::new(1, Purpose::RegistryRead, now)?;
             assert_eq!(KeyPolicy::checked(active, floor, restore).is_ok(), accepted);

@@ -73,6 +73,9 @@ export async function linearRecipes({context, opened, native, traffic}) {
         [[e,d], "X".repeat(16384), "X".repeat(16384)],
         [[xor(255)], Buffer.from([0,1,255]), Buffer.from([255,254,0])],
         [Array(16).fill(xor(0)), "abc", "abc"],
+        [Array(16).fill(xor(1)), "x".repeat(4094), "x".repeat(4094)],
+        [[xor(1),xor(1)], "x".repeat(32763), "x".repeat(32763)],
+        [[t,b], "a".repeat(26210), "a".repeat(26210)],
     ];
     for (const [steps, input, bytes, kind="Bytes"] of cases) {
         const cli = native(input, flags(steps));
@@ -94,6 +97,10 @@ export async function linearRecipes({context, opened, native, traffic}) {
         [[d], "F", "out_of_range", 0],
         [[e,d], "x".repeat(16385), "out_of_range", 1],
         [[xor(1),xor(2)], "x".repeat(32768), "limit_exceeded", 1],
+        [[xor(1),xor(1)], "x".repeat(32764), "limit_exceeded", 1],
+        [[t,b], "a".repeat(26211), "limit_exceeded", 1],
+        [[t,b], Buffer.alloc(32768,255), "limit_exceeded", 1],
+        [Array(16).fill(xor(1)), "x".repeat(4095), "limit_exceeded", 15],
     ]) {
         const cli = native(input, flags(steps));
         assert.equal(cli.status, 1);

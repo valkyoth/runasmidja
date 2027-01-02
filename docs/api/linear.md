@@ -7,6 +7,28 @@ Required integers use a canonical unsigned value from 0 to 255. Preserve
 field multiplicity and reject duplicate and unknown fields. There is no
 network endpoint, secret resolution, automatic execution or persistence.
 
+## Work admission
+
+The 32 KiB input cap and 16-step cap apply together with a shared limit
+of 131,072 work units. For example, a 4,094-byte input fits 16 XOR steps.
+One more byte would require 131,073 units. The compiler checks types and
+lengths first, then reports `limit_exceeded` at the first zero-based step
+that would cross the work limit. No step runs and no output is published.
+
+| Recipe | Largest input with default windows |
+| --- | ---: |
+| `text.decode` then `text.encode` | 26,210 bytes of valid UTF-8 |
+| Two `bytes.xor` steps | 32,763 bytes |
+| Sixteen `bytes.xor` steps | 4,094 bytes |
+
+Compilation spends one unit plus one per step. Each step costs one unit
+per input byte, output byte and window. Round the window count up and
+count at least one, even for empty input. The default window is 4,096
+input bytes. Hex encoding caps it at 2,048. UTF-8 decoding also costs one
+unit plus one per input byte for validation. Smaller windows can increase
+the cost. Execution charges the actual work against the same budget.
+Data errors, cancellation and the host deadline can still stop a run.
+
 ## Native client
 
 ```sh

@@ -5,7 +5,8 @@ See [linear client examples](../../docs/api/linear.md). Call `run` with
 one `Approval`, or `run_with` to tighten the ledger, choose a source
 quantum of 1–4,096 bytes and stop at a checkpoint.
 
-Compilation predicts every intermediate kind and length. The ledger
+Compilation predicts every intermediate kind and length and checks the
+total work for the selected quantum before the first kernel. The ledger
 tracks the plan, borrowed draft slots, input, output, two staging vectors,
 and pending decoder state. Admission charges one work unit per compilation
 and one per step. Each kernel window spends one plus processed input and

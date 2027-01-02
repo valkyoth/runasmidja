@@ -23,7 +23,8 @@ Both use the same Rust engine. Try the editable example to see a UTF-8
 preview and the exact output bytes. No account or Podman setup is needed.
 
 The CLI and browser client can run [linear recipes](docs/api/linear.md)
-with up to 16 steps. The page currently exposes the decoder.
+with up to 16 steps. The [shared work limit](docs/api/linear.md#work-admission)
+can reduce the maximum input size for longer recipes. The page currently exposes the decoder.
 Use synthetic input on a trusted machine. The [Web API plan](docs/WEB_API.md) gives the
 hosted website and independent clients the same documented endpoints.
 The local client works without an API connection. Hosted decoding,
@@ -122,7 +123,9 @@ lock and tests. See [workflow policy](docs/WORKFLOW_POLICY.md).
 
 `python3 scripts/check_freshness.py --code-only` compares public release
 metadata without a container toolchain. The full weekly check also queries
-registry digests. Both are optional for ordinary use.
+registry digests. The weekly workflow runs `cargo audit` on both the root
+and hosted lockfiles. Dependabot checks both workspaces for updates.
+These checks are optional for ordinary use.
 
 ```sh
 rustup target add --toolchain 1.101.0 thumbv7em-none-eabihf wasm32-unknown-unknown

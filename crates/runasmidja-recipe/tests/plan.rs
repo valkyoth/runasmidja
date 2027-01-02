@@ -18,13 +18,20 @@ fn capacities_and_work_are_shared_and_released() -> Result<(), Code> {
         let bytes = (size_of::<Plan<'_>>() + count * size_of::<Step>()) as u32;
         let work = count as u32 + 1;
         for state in [bytes - 1, bytes, bytes + 1] {
-            for fuel in [work - 1, work, work + 1] {
+            let required = work + count as u32;
+            for fuel in [work - 1, work, required - 1, required, required + 1] {
                 let ledger = Budget::new(state, fuel);
                 {
                     let result = compile(&draft, 0, &ledger);
                     if fuel < work {
                         assert_eq!(result.err(), Some(CompileError::Limit(Error::WorkLimit)));
                         assert_eq!(ledger.remaining(), fuel - 1);
+                    } else if fuel < required {
+                        assert_eq!(
+                            result.err(),
+                            Some(CompileError::Work((fuel - work) as usize))
+                        );
+                        assert_eq!(ledger.remaining(), fuel - work);
                     } else if state < bytes {
                         assert_eq!(result.err(), Some(CompileError::Limit(Error::StateLimit)));
                         assert_eq!(ledger.remaining(), fuel - work);
@@ -35,9 +42,14 @@ fn capacities_and_work_are_shared_and_released() -> Result<(), Code> {
                         assert_eq!(ledger.remaining(), fuel - work);
                         assert_eq!(plan.steps().len(), count);
                         assert!(plan.steps().iter().all(|step| step.output == 0));
+                        assert_eq!(plan.execution_work(), count as u32);
                         assert_eq!(
                             compile(&draft, 0, &ledger).err(),
-                            Some(CompileError::Limit(Error::WorkLimit))
+                            Some(if fuel - work < work {
+                                CompileError::Limit(Error::WorkLimit)
+                            } else {
+                                CompileError::Work(0)
+                            })
                         );
                     }
                 }

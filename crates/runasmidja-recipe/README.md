@@ -6,7 +6,11 @@ and default facade remain separate allocation-free dependencies.
 `compile` handles argument-free references. `compile_draft` admits public
 arguments and one to 16 [typed operations](../../docs/OPERATIONS.md).
 The source must fit 32 KiB. Each step must accept the previous type and
-length. A successful plan predicts sizes and final representation. Invalid data can still fail execution. Step indices start
+length. A successful plan predicts sizes, final representation and
+`execution_work()`. The compiler checks the remaining work budget before
+allocating the plan. Use `compile_with_quantum` to match a custom runner
+window. See [work admission](../../docs/api/linear.md#work-admission).
+Invalid data can still fail execution. Step indices start
 at zero. No payload, worker or execution authority enters the compiler.
 
 Draft storage belongs to the caller. Admission spends one unit plus one

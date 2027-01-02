@@ -49,7 +49,9 @@ Another reader expires without renewal. The same grant must fail after
 revocation, including renewal attempts.
 
 The portable `KeyPolicy` separates use of the current credential from a
-deliberate prior-version recovery read. Each logical version has a distinct
+deliberate prior-version recovery read. Both versions must meet the trusted
+minimum. Enabling recovery when the active version equals that minimum
+rejects the policy. Each logical version has a distinct
 ACL and one immutable KV revision. The SDK reader checks the active policy
 both before and after the pinned KV read. A changed policy prevents the
 borrow. An earlier version may be read for the transition check but cannot

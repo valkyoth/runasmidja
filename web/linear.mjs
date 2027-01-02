@@ -1,6 +1,7 @@
 // Closed v2 linear requests. Only primitive, reviewed public options cross.
 import {catalogue} from "./operations.mjs";
 
+export const WORK_LIMIT = 131072;
 export const MAX_STEPS = 16;
 export const OUTPUT_LIMIT = 65536;
 const uint = (v, max) => Number.isSafeInteger(v) && !Object.is(v, -0) && v >= 0 && v <= max;
@@ -25,6 +26,8 @@ export function plan(steps, size) {
         steps.length > MAX_STEPS || Reflect.ownKeys(steps).length !== steps.length + 1) return null;
     let kind = "Bytes";
     let invalid = null;
+    let over = null;
+    let work = 1 + steps.length;
     const slots = [];
     const recipe = [];
     const inputs = [];
@@ -47,10 +50,16 @@ export function plan(steps, size) {
             if (row.id === "hex.decode") size /= 2;
             if (row.id === "hex.encode") size *= 2;
             if (size > row.outputLimit) invalid = {step: i, code: "out_of_range"};
+            // The browser always runs with the default 4 KiB quantum.
+            const source = inputs[i];
+            const window = row.id === "hex.encode" ? 2048 : 4096;
+            work += Math.max(1, Math.ceil(source / window)) + source + size;
+            if (row.id === "text.decode") work += source + 1;
+            if (work > WORK_LIMIT && !over) over = {step:i, code:"limit_exceeded"};
             kind = row.output;
         }
     }
-    return {recipe, slots, size, kind, inputs, invalid};
+    return {recipe, slots, size, kind, inputs, work, invalid:invalid ?? over};
 }
 
 export function acceptsLinear(m) {

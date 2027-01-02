@@ -13,6 +13,25 @@ const request = {...ids, v: 2, type: "linear", steps: [hex, utf8], length: 4, by
 const answer = {...ids, v: 2, type: "output", kind: "Utf8", consumed: 4, length: 2, bytes: new ArrayBuffer(2)};
 const failure = {...ids, v: 2, ...diagnostic(0x02020002)};
 
+test("preflight includes window, validation and admission work before execution", () => {
+    const encode = {...hex,operation:"text.encode"};
+    for (const [steps, last, step] of [
+        [[utf8,encode],26210,1], [[xor,xor],32763,1], [Array(16).fill(xor),4094,15],
+    ]) {
+        assert.equal(plan(steps,last).invalid,null);
+        assert.deepEqual(plan(steps,last+1).invalid,{code:"limit_exceeded",step});
+    }
+    assert.equal(plan(Array(16).fill(xor),4095).work,131073);
+    assert.equal(plan([utf8,encode],0).work,6);
+    assert.equal(plan([hex],4098).work,2+4098+2049+2);
+    assert.equal(plan([{...hex,operation:"hex.encode"}],2049).work,2+2049+4098+2);
+    assert.equal(plan([xor,xor,encode],32768).invalid.code,"incompatible_type");
+    const bad = {...job, plan:plan([xor,xor],32768), length:32768};
+    const limit = {...failure, code:"limit_exceeded",step:1,offset:null};
+    assert.ok(terminal(limit,bad));
+    assert.ok(!terminal({...limit, step:0},bad));
+});
+
 test("snapshot exact public arguments and reject extra input before transfer", () => {
     assert.ok(Object.isFrozen(catalogue) && Object.isFrozen(catalogue[1].argument.values));
     assert.ok(accepts(request, 1, 1));

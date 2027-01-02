@@ -25,6 +25,7 @@ def fingerprint():
     files = {name: bounded_hash(RECIPE / name, 65536) for name in
              ('Containerfile', '.containerignore', 'image.lock.json', 'OPENBAO-LICENSE')}
     for name in ('openbao_image.py', 'build_openbao_image.py', 'openbao_material.py', 'openbao_lock.py', 'image_evidence.py', 'development_openbao.py',
+                 'custody.py', 'postgres_image.py', 'image_gate.py',
                  'podman_guard.py', 'stream_archive.py', 'image_archive.py', 'process_limits.py'):
         files[name] = bounded_hash(ROOT / 'scripts' / name, 65536)
     return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()

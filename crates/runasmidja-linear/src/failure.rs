@@ -60,6 +60,7 @@ impl From<CompileError> for Failure {
             CompileError::Argument(i) => Self::from(Code::Malformed).at(i),
             CompileError::Operation(i) => Self::from(Code::Operation).at(i),
             CompileError::Revision(i) => Self::from(Code::Revision).at(i),
+            CompileError::Work(i) => Self::from(Code::Limit).at(i),
             CompileError::Length(i) => Self::from(Code::Range).at(i),
             CompileError::Type(i) => Self::from(Code::Type).at(i),
             CompileError::Allocation => Code::Limit.into(),

@@ -2,7 +2,7 @@
 
 ## 0.25.0 — development checkpoint
 
-The linear browser client acknowledges one worker message at a time and publishes only fully checked output. Browser tests measure transfer sizes, task boundaries and actual Wasm byte copies. [Notes](release-notes/v0.25.0.md).
+The linear browser client acknowledges one worker message at a time and publishes only fully checked output. Browser tests measure transfer sizes, task boundaries and actual Wasm byte copies. The review fixes add whole-recipe work checks, enforce the recovery key floor and extend weekly advisory monitoring to both workspaces. [Notes](release-notes/v0.25.0.md).
 
 ## 0.24.0 — development checkpoint
 

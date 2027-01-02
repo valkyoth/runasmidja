@@ -12,17 +12,13 @@ pub(crate) fn step(
     input: &[u8],
     output: &mut [u8],
     budget: &Budget,
-    quantum: usize,
+    window: usize,
     mut proceed: impl FnMut(usize) -> bool,
 ) -> Result<(), Failure> {
     let mut decoder = if op == Instruction::DecodeHex {
         Some(Incremental::new(budget)?)
     } else {
         None
-    };
-    let window = match op {
-        Instruction::EncodeHex(_) => quantum.min(seed::WINDOW / 2),
-        _ => quantum,
     };
     let mut counts = Counts::default();
     loop {

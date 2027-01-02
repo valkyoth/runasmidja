@@ -25,6 +25,26 @@ def elf(kind=1):
 
 
 class MaterialTests(unittest.TestCase):
+    def test_changed_custody_and_hash_helpers_invalidate_cached_image(self):
+        original = image.fingerprint()
+        with tempfile.TemporaryDirectory() as folder:
+            state = Path(folder)
+            receipt = {'image': 'expected', 'recipe': original}
+            replace_private(state / 'receipt.json', json.dumps(receipt))
+            for helper in ('custody.py', 'postgres_image.py', 'image_gate.py'):
+                path = image.ROOT / 'scripts' / helper
+                modified = state / helper
+                modified.write_bytes(path.read_bytes() + b'\n# changed\n')
+                real_hash = image.bounded_hash
+                def changed(file, limit):
+                    return real_hash(modified if file == path else file, limit)
+                with self.subTest(helper=helper), patch.object(image, 'STATE', state), \
+                        patch.object(image, 'bounded_hash', changed), patch.object(image, 'binding') as bind:
+                    self.assertNotEqual(image.fingerprint(), original)
+                    with self.assertRaisesRegex(RuntimeError, 'receipt/input mismatch'):
+                        image._validate_image('expected')
+                    bind.assert_not_called()
+
     def test_static_hash_platform_and_dynamic_header_denials(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'bao'

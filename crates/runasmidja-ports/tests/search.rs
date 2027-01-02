@@ -49,6 +49,24 @@ fn utf8_bytes_not_scalars_and_no_silent_rewriting() -> Result<(), Error> {
 }
 
 #[test]
+fn invisible_fillers_and_tags_are_rejected_in_titles_and_queries() -> Result<(), Error> {
+    for ch in ['\u{115f}', '\u{1160}', '\u{3164}', '\u{ffa0}']
+        .into_iter()
+        .chain('\u{e0000}'..='\u{e007f}')
+    {
+        for value in [ch.to_string(), format!("ok{ch}name")] {
+            assert!(Title::parse(&value).is_none());
+            assert_eq!(Query::parse(&value).err(), Some(Error::InvalidQuery));
+        }
+    }
+    for value in ["한글", "🔎", "a\u{301}", "a\u{3163}", "a\u{3165}"] {
+        assert_eq!(Query::parse(value)?.as_str(), value);
+        assert!(Title::parse(value).is_some());
+    }
+    Ok(())
+}
+
+#[test]
 fn exact_literal_matching_is_shared() -> Result<(), Error> {
     assert!(Query::parse("TAG")?.matches("One tag"));
     assert!(!Query::parse(" tAg ")?.matches("oneTag"));

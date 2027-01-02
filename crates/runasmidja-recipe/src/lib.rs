@@ -36,6 +36,41 @@ pub struct Step {
     pub output: usize,
 }
 
+impl Step {
+    /// Source bytes per call. Encoding needs room for two output digits.
+    pub fn window(&self, quantum: usize) -> Result<usize, Error> {
+        if !(1..=seed::WINDOW).contains(&quantum) {
+            return Err(Error::WindowLimit);
+        }
+        Ok(match self.operation {
+            Operation::EncodeHex(_) => quantum.min(seed::WINDOW / 2),
+            _ => quantum,
+        })
+    }
+
+    // Every successful kernel invocation pays for its input, output and
+    // admission. An empty stream still has one EOF window. A split hex
+    // pair pays for its output once, when the low nibble arrives.
+    fn work(&self, quantum: usize) -> Result<u32, Error> {
+        let calls = self.input.div_ceil(self.window(quantum)?).max(1);
+        let base = calls
+            .checked_add(self.input)
+            .and_then(|n| n.checked_add(self.output))
+            .ok_or(Error::Overflow)?;
+        let units = match self.operation {
+            Operation::DecodeText => base
+                .checked_add(self.input)
+                .and_then(|n| n.checked_add(1))
+                .ok_or(Error::Overflow)?,
+            Operation::EncodeText
+            | Operation::DecodeHex
+            | Operation::EncodeHex(_)
+            | Operation::Xor(_) => base,
+        };
+        u32::try_from(units).map_err(|_| Error::Overflow)
+    }
+}
+
 /// Payload-free failures. Positions are zero-based step indices.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
@@ -52,6 +87,8 @@ pub enum CompileError {
     Type(usize),
     /// The size cannot satisfy this operation.
     Length(usize),
+    /// First step that would exhaust the remaining execution budget.
+    Work(usize),
     /// Allocation refused or capacity different from the admitted size.
     Allocation,
     /// The shared resource budget or source limit was exceeded.
@@ -75,6 +112,7 @@ impl From<Error> for CompileError {
 pub struct Plan<'a> {
     // Drop the storage before returning its credit.
     steps: Vec<Step>,
+    work: u32,
     storage: Reservation<'a>,
 }
 
@@ -82,6 +120,12 @@ impl Plan<'_> {
     /// The entire validated sequence. No caller-supplied names are retained.
     pub fn steps(&self) -> &[Step] {
         &self.steps
+    }
+
+    /// Work needed after compilation for a successful run. Only execution
+    /// spends these units. The host must keep the same quantum and ledger.
+    pub fn execution_work(&self) -> u32 {
+        self.work
     }
 
     /// Exact predicted byte length at publication.
@@ -117,7 +161,7 @@ pub fn compile<'a>(
     input_bytes: u64,
     budget: &'a Budget,
 ) -> Result<Plan<'a>, CompileError> {
-    checked(draft, input_bytes, budget, |&recipe| Draft {
+    checked(draft, input_bytes, budget, seed::WINDOW, |&recipe| Draft {
         recipe,
         argument: None,
     })
@@ -131,13 +175,25 @@ pub fn compile_draft<'a>(
     input_bytes: u64,
     budget: &'a Budget,
 ) -> Result<Plan<'a>, CompileError> {
-    checked(draft, input_bytes, budget, |&row| row)
+    compile_with_quantum(draft, input_bytes, budget, seed::WINDOW)
+}
+
+/// Validate a draft against the exact source quantum used at runtime.
+/// Check the cumulative work before allocating the plan or executing a step.
+pub fn compile_with_quantum<'a>(
+    draft: &[Draft<'_>],
+    input_bytes: u64,
+    budget: &'a Budget,
+    quantum: usize,
+) -> Result<Plan<'a>, CompileError> {
+    checked(draft, input_bytes, budget, quantum, |&row| row)
 }
 
 fn checked<'a, 'd, T>(
     draft: &[T],
     input_bytes: u64,
     budget: &'a Budget,
+    quantum: usize,
     item: impl Fn(&T) -> Draft<'d>,
 ) -> Result<Plan<'a>, CompileError> {
     budget.spend(1)?;
@@ -151,7 +207,9 @@ fn checked<'a, 'd, T>(
     budget.spend(u32::try_from(draft.len()).map_err(|_| Error::Overflow)?)?;
     // The mapping is a private projection of immutable, borrowed values.
     // Avoid allocating rejected drafts or storing caller text in the plan.
-    let walk = |accept: &mut dyn FnMut(Step)| -> Result<(), CompileError> {
+    let walk = |accept: &mut dyn FnMut(Step)| -> Result<u32, CompileError> {
+        let mut work = 0u32;
+        let mut over = None;
         let mut length = input;
         let mut kind = ValueKind::Bytes;
         for (index, row) in draft.iter().enumerate() {
@@ -180,17 +238,28 @@ fn checked<'a, 'd, T>(
             if output > descriptor.output_limit {
                 return Err(CompileError::Length(index));
             }
-            accept(Step {
+            let step = Step {
                 operation,
                 input: length,
                 output,
-            });
+            };
+            work = work
+                .checked_add(step.work(quantum)?)
+                .ok_or(Error::Overflow)?;
+            if work > budget.remaining() && over.is_none() {
+                over = Some(index);
+            }
+            accept(step);
             kind = descriptor.output;
             length = output;
         }
-        Ok(())
+        // Preserve static shape/type diagnostics even on an oversized draft.
+        if let Some(index) = over {
+            return Err(CompileError::Work(index));
+        }
+        Ok(work)
     };
-    walk(&mut |_| {})?;
+    let work = walk(&mut |_| {})?;
     let charge = size_of::<Step>()
         .checked_mul(draft.len())
         .and_then(|bytes| bytes.checked_add(size_of::<Plan<'_>>()))
@@ -198,7 +267,11 @@ fn checked<'a, 'd, T>(
     let storage = budget.reserve(charge)?;
     let mut steps = slots(draft.len())?;
     walk(&mut |step| steps.push(step))?;
-    Ok(Plan { steps, storage })
+    Ok(Plan {
+        steps,
+        storage,
+        work,
+    })
 }
 
 fn slots(n: usize) -> Result<Vec<Step>, CompileError> {
