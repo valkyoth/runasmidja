@@ -1,6 +1,6 @@
 # Runasmidja Release Plan To 1.0.0
 
-Signed releases run through [v0.10.0](../security/pentest/v0.10.0.md). Development checkpoints run through [v0.22.0](../release-notes/v0.22.0.md). Each is a tested local commit. Maintainer assessment is deferred to a review of the chosen range.
+Signed releases run through [v0.10.0](../security/pentest/v0.10.0.md). Development checkpoints run through [v0.23.0](../release-notes/v0.23.0.md). Each is a tested local commit. Maintainer assessment is deferred to a review of the chosen range.
 
 400 small pre-1.0 passes, starting at 0.1.0 and ending at 0.400.0. Add further minors whenever inventory, provider work or qualification needs a smaller pass. Version 1.0.0 is the first serious production release.
 

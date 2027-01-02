@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Runasmidja local step",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "hex.decode"
+        },
+        "revision": {
+          "const": 1
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operation",
+        "revision",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "hex.encode"
+        },
+        "revision": {
+          "const": 1
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "case": {
+              "type": "string",
+              "enum": [
+                "lower",
+                "upper"
+              ],
+              "default": "lower"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operation",
+        "revision",
+        "arguments"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

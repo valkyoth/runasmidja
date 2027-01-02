@@ -1,0 +1,17 @@
+[package]
+name = "runasmidja-operation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Reviewed operation descriptors and typed local argument validation"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+runasmidja-api-model = { path = "../runasmidja-api-model", version = "=0.23.0", default-features = false }
+runasmidja-core = { path = "../runasmidja-core", version = "=0.23.0", default-features = false }
+runasmidja-kernel = { path = "../runasmidja-kernel", version = "=0.23.0", default-features = false }

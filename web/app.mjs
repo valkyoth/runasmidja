@@ -1,4 +1,5 @@
 import {LIMIT, QUERY_LIMIT, encode, next, preview} from "./protocol.mjs";
+import {describe, descriptor} from "./forms.mjs";
 import {LocalEngineClient} from "./client.mjs";
 
 const el = id => document.getElementById(id);
@@ -145,6 +146,7 @@ function replace(value) {
 
 function lookupStatus(text, state = "") {
     awaitingMatch = false;
+    el("details").replaceChildren();
     match.className = state;
     match.textContent = text;
     if (state === "invalid") term.setAttribute("aria-invalid", "true");
@@ -158,7 +160,10 @@ function badQuery() {
 function showMatch(data) {
     if (data.type === "invalid-query") return badQuery();
     if (data.operation === null) return lookupStatus("No installed operation matches.");
-    lookupStatus("Hex decoder · " + data.operation + " · revision " + data.revision, "hit");
+    const row = descriptor(data.operation, data.revision);
+    if (!row) return badQuery();
+    lookupStatus(row.title + " · " + row.id + " · revision " + row.revision, "hit");
+    describe(el("details"), row);
 }
 
 function find() {

@@ -1,4 +1,5 @@
 // Closed v1 envelopes. The only payload is an exact transferred byte buffer.
+import {catalogue} from "./operations.mjs";
 export const LIMIT = 32768;
 export const QUERY_LIMIT = 128;
 export const DEADLINE = 2000;
@@ -37,7 +38,7 @@ export function terminal(m, job) {
         if (m.type === "invalid-query") return fields(m, ["v", "type", "run", "generation"]);
         return m.type === "catalogue" &&
             fields(m, ["v", "type", "run", "generation", "operation", "revision"]) &&
-            ((m.operation === "hex.decode" && m.revision === 1) ||
+            (catalogue.some(row => row.id === m.operation && row.revision === m.revision) ||
              (m.operation === null && m.revision === null));
     }
     if (job.type !== "decode") return false;

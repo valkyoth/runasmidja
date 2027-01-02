@@ -132,6 +132,13 @@ dialog h2, #close { color: var(--gold); }
 #find:hover { background: #395773; }
 #match { margin: 0; font-size: .86rem; line-height: 1.5; color: var(--muted); }
 #match.hit { color: var(--mint); }
+#details p { font-size: .9rem; margin-top: 9px; line-height: 1.5; }
+#details p:last-child { color: var(--muted); font-size: .82rem; }
+.argument { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.argument :is(select,input) {
+  font: inherit; color: var(--text); background: #0a1421; border: 1px solid #53677d;
+  border-radius: 6px; padding: 6px 12px; min-height: 40px; width: 110px;
+}
 #match.invalid { color: #ffb6a7; }
 @media (max-width: 400px) {
   dialog { padding: 16px; }

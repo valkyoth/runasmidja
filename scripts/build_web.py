@@ -12,6 +12,8 @@ WEB = ROOT / 'web'
 EXPORTS = ('seed_push', 'seed_finish', 'seed_read', 'seed_find')
 STATIC = {'/': ('index.html', 'text/html'), '/app.mjs': ('app.mjs', 'text/javascript'),
           '/client.mjs': ('client.mjs', 'text/javascript'),
+          '/operations.mjs': ('operations.mjs', 'text/javascript'),
+          '/forms.mjs': ('forms.mjs', 'text/javascript'),
           '/protocol.mjs': ('protocol.mjs', 'text/javascript'),
           '/styles.css': ('styles.css', 'text/css'),
           '/sky.svg': ('sky.svg', 'image/svg+xml'), '/rune.svg': ('rune.svg', 'image/svg+xml')}

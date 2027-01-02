@@ -18,5 +18,7 @@ pub use runasmidja_engine as engine;
 pub use runasmidja_html as html;
 /// Fixed-window operations for engine implementations.
 pub use runasmidja_kernel as kernel;
+/// Installed operation metadata and inert argument validation.
+pub use runasmidja_operation as operation;
 /// Host integration contracts.
 pub use runasmidja_ports as ports;

@@ -7,6 +7,7 @@ fi
 python3 scripts/check_repository.py
 python3 scripts/public_build_policy.py
 cargo fmt --all -- --check
+python3 scripts/build_catalogue.py --check
 cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
 cargo test --locked --workspace
 cargo test --locked --workspace --release

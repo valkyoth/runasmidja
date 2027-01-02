@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.23.0 — development checkpoint
+
+One reviewed registry now drives local discovery, argument validation, documentation and browser controls. The new hex encoder kernel supports lower and upper case. [Notes](release-notes/v0.23.0.md).
+
 ## 0.22.0 — development checkpoint
 
 The shared browser and native engine now use a streaming hex decoder with explicit yield, backpressure, end-of-input and cancellation. [Notes](release-notes/v0.22.0.md).

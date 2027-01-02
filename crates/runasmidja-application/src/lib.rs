@@ -106,10 +106,10 @@ impl EngineClient for LocalEngine {
         if recipe.operation != installed.operation {
             return Err(Code::Operation.into());
         }
-        if recipe.revision != installed.revision {
-            return Err(Code::Revision.into());
+        match runasmidja_operation::bind(recipe, &[])? {
+            runasmidja_operation::Instruction::DecodeHex => Ok(()),
+            _ => Err(Code::Operation.into()),
         }
-        Ok(())
     }
 
     fn explain(&self, recipe: Recipe<'_>) -> Result<Plan, Problem> {

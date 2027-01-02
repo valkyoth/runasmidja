@@ -57,6 +57,8 @@ test("lookup accepts only a bounded term and the matching response type", () => 
     const invalid = {v: 1, type: "invalid-query", run: 1, generation: 2};
     assert.ok(accepts(query, 0, 1));
     assert.ok(terminal(result, lookup));
+    assert.ok(terminal({...result, operation:"hex.encode"}, lookup));
+    assert.ok(!terminal({...result, operation:"hex.encode", revision:2}, lookup));
     assert.ok(terminal(invalid, lookup));
     assert.ok(terminal({...result, operation: null, revision: null}, lookup));
     assert.ok(!terminal(result, job));

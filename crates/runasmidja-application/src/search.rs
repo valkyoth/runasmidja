@@ -10,20 +10,28 @@ use runasmidja_ports::search::{
 mod fields;
 pub use fields::saved_request;
 
-/// Find a supported local operation without inspecting any payload or running it.
+/// First matching installed descriptor in build order. The numeric position
+/// never crosses the public API or carries execution authority.
+pub fn local_index(query: &Query) -> Option<usize> {
+    runasmidja_operation::CATALOGUE.iter().position(|row| {
+        query.matches(row.id)
+            || query.matches(row.title)
+            || row.aliases.iter().any(|field| query.matches(field))
+    })
+}
+
+/// Resolve trusted metadata without inspecting any payload or running it.
+/// Each execution profile separately checks its own supported subset.
 pub fn find_local(query: &Query) -> Result<Option<Recipe<'static>>, Error> {
-    let recipe = crate::hex_recipe().map_err(|_| Error::Unavailable)?;
-    let fields = [
-        recipe.operation.as_str(),
-        "Hex decoder",
-        "Hexadecimal",
-        "Base16",
-        "Bytes",
-    ];
-    Ok(fields
-        .iter()
-        .any(|field| query.matches(field))
-        .then_some(recipe))
+    local_index(query)
+        .map(|i| {
+            runasmidja_operation::CATALOGUE
+                .get(i)
+                .ok_or(Error::Unavailable)?
+                .recipe()
+                .map_err(|_| Error::Unavailable)
+        })
+        .transpose()
 }
 
 /// Complete provider projection. No titles or other display values from the index.

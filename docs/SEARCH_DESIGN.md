@@ -13,11 +13,12 @@ In [the demo](../README.md#local-quick-start), open **Help**, enter
 printf %s base16 | cargo run --locked --offline --quiet -p runasmidja-cli -- --find
 ```
 
-Both clients search the installed ID `hex.decode`, display name `Hex decoder`
-and keywords `Hexadecimal`, `Base16` and `Bytes`. The only possible hit is
-revision 1 of that operation. The reference inventory also lists unsupported
-operations. Those never appear as installed. A search neither reads the
-decoder input nor runs a recipe. Close Help to clear its search field.
+Both clients return the first match in the [installed catalogue](OPERATIONS.md).
+Each descriptor supplies its ID, display name and literal aliases.
+`base16` finds the decoder. `encoder` finds `hex.encode`. The reference
+inventory includes planned operations that cannot appear as installed.
+Lookup leaves decoder input and output alone. Editing the query or closing
+Help clears any preview controls. A match grants no execution authority.
 
 ## Current saved-metadata contract
 

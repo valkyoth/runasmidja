@@ -1,7 +1,9 @@
 //! Strict hexadecimal decoding, with no case folding beyond ASCII A–F.
 use runasmidja_core::{Budget, Capabilities, Counts, End, Error, Offset, Shape, Status, Stream};
 
+mod encode;
 mod incremental;
+pub use encode::{Case, ENCODE_ID, ENCODE_REVISION, encode_window};
 pub use incremental::Incremental;
 
 /// Forward-only, bounded carry.

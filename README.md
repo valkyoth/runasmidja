@@ -29,9 +29,9 @@ The local client works without an API connection. Hosted decoding,
 saving, recipes and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.22.0 development checkpoint](release-notes/v0.22.0.md) is untagged.
+The [v0.23.0 development checkpoint](release-notes/v0.23.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.22.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.23.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -69,8 +69,9 @@ python3 scripts/serve_local.py
 Open the printed loopback address in Chrome or Chromium and choose
 **Run**. `48656c6c6f` becomes `Hello`. Remove the last digit and try
 again to see where the pair broke. **Use example** restores the input.
-Open **Help** and search for `base16` to find the installed operation
-without running it or changing the input.
+Open **Help** and search for `base16` or `encoder` to inspect
+[installed operations](docs/OPERATIONS.md) without changing the input.
+The encoder options are a preview. **Run** still decodes hex.
 Stop the server with Ctrl+C. [Browser test instructions](docs/releases/v0.14.0-scope.md#reproduce-w14)
 
 The native decoder needs only the Rust toolchain. It reads strict
@@ -219,6 +220,7 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | `runasmidja-api-model` | Versioned portable messages | Recipes, references and structured problems |
 | `runasmidja-application` | Shared commands | Validation, explanation, approved runs, local lookup and metadata projection |
 | `runasmidja-kernel` | Allocation-free byte processing | Incremental hexadecimal windows with explicit progress |
+| `runasmidja-operation` | Reviewed catalogue | Port types, options, limits, examples and argument validation |
 | `runasmidja-recipe` | Separate no_std + alloc compiler | Validates bounded hex drafts without executing them |
 | `runasmidja-engine` | Execution and publication | One atomic operation |
 | `runasmidja-browser` | Browser adapter | Dedicated Worker and Wasm |

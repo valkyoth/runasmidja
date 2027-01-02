@@ -5,7 +5,7 @@ use runasmidja_application::{hex_recipe, search::find_local};
 use runasmidja_ports::search::{Error, Query};
 
 #[test]
-fn lookup_is_literal_and_only_returns_the_installed_descriptor() -> Result<(), Error> {
+fn lookup_is_literal_and_returns_the_first_installed_descriptor() -> Result<(), Error> {
     let descriptor = hex_recipe().map_err(|_| Error::Unavailable)?;
     for term in [
         "hex",
@@ -18,15 +18,12 @@ fn lookup_is_literal_and_only_returns_the_installed_descriptor() -> Result<(), E
     ] {
         assert_eq!(find_local(&Query::parse(term)?)?, Some(descriptor));
     }
-    for term in [
-        "rot13",
-        "hex.encode",
-        "hex*",
-        ".*",
-        " HEX ",
-        "Base64",
-        "48656c6c6f",
-    ] {
+    for term in ["encoder", "hex.encode", "Hex En"] {
+        let recipe = find_local(&Query::parse(term)?)?.ok_or(Error::Unavailable)?;
+        assert_eq!(recipe.operation.as_str(), "hex.encode");
+        assert_eq!(recipe.revision.get(), 1);
+    }
+    for term in ["rot13", "hex*", ".*", " HEX ", "Base64", "48656c6c6f"] {
         assert_eq!(find_local(&Query::parse(term)?)?, None);
     }
     Ok(())

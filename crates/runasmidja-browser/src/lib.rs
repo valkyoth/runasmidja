@@ -5,7 +5,7 @@
 #![forbid(unsafe_code)]
 
 use runasmidja::api::{Code, Problem};
-use runasmidja::application::search::find_local;
+use runasmidja::application::search::local_index;
 use runasmidja::application::{EngineClient, LocalApproval, LocalEngine, hex_request};
 use runasmidja::core::seed;
 use runasmidja::engine::HEX_CAPACITY;
@@ -75,14 +75,9 @@ impl Message {
         let Some(query) = query else {
             return Some(INVALID_QUERY);
         };
-        match find_local(&query).ok()? {
-            Some(recipe)
-                if recipe.operation.as_str() == "hex.decode" && recipe.revision.get() == 1 =>
-            {
-                Some(1)
-            }
+        match local_index(&query) {
+            Some(index) => u32::try_from(index).ok()?.checked_add(1),
             None => Some(0),
-            _ => None,
         }
     }
 
@@ -135,7 +130,7 @@ pub extern "C" fn seed_finish(length: u32, run: u32, generation: u32) -> u32 {
         .unwrap_or(REJECTED)
 }
 
-/// Close without decoding. Return match (1), miss (0), invalid text (0x30000)
+/// Close without decoding. Return one-based slot, miss (0), invalid text (0x30000)
 /// or a rejected frame (u32::MAX). Never publish input or result bytes.
 pub extern "C" fn seed_find(length: u32, run: u32, generation: u32) -> u32 {
     MESSAGE

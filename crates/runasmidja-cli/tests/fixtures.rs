@@ -80,6 +80,12 @@ fn offline_lookup_cannot_execute_input_or_expose_a_rejected_query() -> io::Resul
         assert_eq!(actual.stdout, b"hex.decode\t1\n");
         assert!(actual.stderr.is_empty());
     }
+    for term in ["Encoder", "HEX.ENCODE"] {
+        let actual = command(term.as_bytes(), &["--find"])?;
+        assert!(actual.status.success());
+        assert_eq!(actual.stdout, b"hex.encode\t1\n");
+        assert!(actual.stderr.is_empty());
+    }
     for term in ["48656c6c6f", "base64", ".*", &"ø".repeat(64)] {
         let actual = command(term.as_bytes(), &["--find"])?;
         assert!(actual.status.success());

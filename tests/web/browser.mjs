@@ -36,7 +36,7 @@ async function ordinary(context) {
     const input = page.locator("#input");
     const result = page.locator("#result");
     const worker = page.workers()[0];
-    for (const path of ["/", "/app.mjs", "/worker.mjs", "/protocol.mjs", "/client.mjs"]) {
+    for (const path of ["/", "/app.mjs", "/worker.mjs", "/protocol.mjs", "/client.mjs", "/operations.mjs", "/forms.mjs"]) {
         const h = headers.get(path);
         assert.ok(h, path);
         assert.match(h["content-security-policy"], /connect-src 'none'/);
@@ -140,7 +140,7 @@ try {
     await rejectedRequests(context);
     assert.deepEqual(errors, []);
     const allowed = new Set(["", "app.mjs", "protocol.mjs", "client.mjs", "styles.css",
-        "sky.svg", "rune.svg", "worker.mjs"]);
+        "sky.svg", "rune.svg", "worker.mjs", "operations.mjs", "forms.mjs"]);
     for (const [method, url] of traffic) {
         assert.equal(method, "GET");
         assert.ok(url.startsWith(origin) && allowed.has(url.slice(origin.length)));
@@ -182,6 +182,28 @@ async function catalogue(context) {
         assert.equal(await page.locator("#match *").count(), 0);
         assert.equal(await page.locator("#plain").textContent(), "Hello");
         assert.equal(await page.locator("#input").inputValue(), "48656c6c6f");
+    }
+    assert.equal(await page.locator("#details *").count(), 0);
+    for (const key of ["HeX.EnCoDe", "encoder"]) {
+        await term.fill(key);
+        await term.press("Enter");
+        const expected = native(key, ["--find"]);
+        assert.equal(expected.stdout.toString(), "hex.encode\t1\n");
+        await page.locator("#match.hit").waitFor();
+        assert.equal(await match.textContent(), "Hex encoder · hex.encode · revision 1");
+        assert.deepEqual(await page.locator("#details code").allTextContents(), ["Ok", "4f6b"]);
+        const choice = page.getByLabel("Letter case");
+        assert.equal(await choice.inputValue(), "lower");
+        assert.deepEqual(await choice.locator("option").allTextContents(), ["lower", "upper"]);
+        await choice.selectOption("upper");
+        assert.equal(await page.locator("#input").inputValue(), "48656c6c6f");
+        assert.equal(await page.locator("#plain").textContent(), "Hello");
+        for (const width of [320, 390, 768, 1440]) {
+            await page.setViewportSize({width, height: 800});
+            assert.ok(await page.locator("#guide").evaluate(el => el.scrollWidth <= el.clientWidth));
+        }
+        await term.fill("");
+        assert.equal(await page.locator("#details *").count(), 0);
     }
     for (const raw of ["base16\n", "a".repeat(129)]) {
         await term.fill("");

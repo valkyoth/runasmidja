@@ -2,7 +2,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 use runasmidja_core::{Budget, Control, Counts, End, Error, Offset, Status, seed};
-use runasmidja_kernel::hex::{DecodeError, Decoder, Incremental};
+use runasmidja_kernel::hex::{Case, DecodeError, Decoder, Incremental, encode_window};
 
 #[cfg(not(test))]
 #[panic_handler]
@@ -60,7 +60,12 @@ fn cases(n: u32) -> Result<bool, DecodeError> {
     if decoder.step(b"4z", &mut bytes, End::Eof) != Err(DecodeError::InvalidDigit(Offset::new(7))) {
         return Ok(false);
     }
-    if !split(&budget)? {
+    let mut encoded = [0x73; 5];
+    if encode_window(&[0x01, 0xaf], &mut encoded, Case::Upper, &budget)?.produced != 4
+        || &encoded != b"01AFs"
+        || encode_window(&[0x42], &mut [], Case::Lower, &budget) != Err(Error::OutputLimit)
+        || !split(&budget)?
+    {
         return Ok(false);
     }
     let low = Budget::new(0, 3);

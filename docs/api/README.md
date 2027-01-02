@@ -55,12 +55,23 @@ exclusive end must fit u64. JavaScript consumers should compare with
 lose precision. See [RFC 8259 section 6](https://www.rfc-editor.org/rfc/rfc8259#section-6).
 Reference parsing confers no rights to read an artifact.
 
+## Operation descriptors
+
+Use `runasmidja::operation::resolve` for an exact ID and revision. Pass
+ordered argument fields to `operation::bind` to check names, types and
+defaults before creating a draft. The [closed step schema](operation.schema.json)
+uses a separate `arguments` object. Reject duplicate keys before mapping
+objects and require integer tokens for integers even if a JSON validator
+accepts other numeric spellings. Unknown fields and host capabilities
+are denied. See [the catalogue](../OPERATIONS.md). The v1 command above
+retains its original three recipe fields.
+
 ## Search
 
 See [public search examples](search-v1.json). Each example is an independent
 value. The only running client path is local operation lookup. For example,
 `runasmidja::application::search::find_local` takes a checked
-`runasmidja::ports::search::Query` and returns the installed recipe or no
+`runasmidja::ports::search::Query` and returns the first matching recipe or no
 match. There is no search endpoint. Keep local-only queries in the worker.
 
 For saved metadata, `application::search::saved_request` accepts

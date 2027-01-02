@@ -1,4 +1,5 @@
 // The build prepends immutable code and names. No network loader or dynamic scripts.
+import {catalogue} from "./operations.mjs";
 import {accepts} from "./protocol.mjs";
 
 let lastRun = 0;
@@ -26,9 +27,10 @@ function execute(module, m) {
     if (m.type === "find") {
         const match = api[names.seed_find](bytes.length, m.run, m.generation);
         if (match === 0x30000) return self.postMessage({...ids, type: "invalid-query"});
-        if (match !== 0 && match !== 1) throw new Error("Catalogue");
+        if (match < 0 || match > catalogue.length) throw new Error("Catalogue");
+        const item = match === 0 ? null : catalogue[match - 1];
         return self.postMessage({...ids, type: "catalogue",
-            operation: match ? "hex.decode" : null, revision: match ? 1 : null});
+            operation: item?.id ?? null, revision: item?.revision ?? null});
     }
     const result = finish(bytes.length, m.run, m.generation);
     if (result >= 0x10000) {

@@ -26,4 +26,9 @@ the shared work budget on retries. See [the scope](../../docs/releases/v0.22.0-s
 explicit EOF. It charges the shared run ledger before decoding. The caller
 must reserve source and staging storage before use and discard all staged
 bytes on failure. Error offsets are absolute, zero-based source bytes.
+`hex::encode_window` accepts up to 2,048 input bytes, a destination of
+up to 4,096 bytes and an explicit `Case`. The caller reserves both buffers.
+Each input byte requires two destination bytes. An error leaves the destination
+untouched. This lower-level entry point only accounts for its own window.
+
 Use the [engine](../runasmidja-engine/README.md) for all-or-nothing publication.
