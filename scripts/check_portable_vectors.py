@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the seed contracts on Wasm and a Thumb Cortex-M4 emulator."""
+"""Run no-allocator core and kernel vectors in Wasm and emulated Cortex-M4."""
 import json
 import os
 import re
@@ -15,22 +15,31 @@ CASES = [0, 1, 2, *(x + delta for x in (4096, 32768, 65536, 131072, 262144)
                     for delta in (-1, 0, 1)), 0xfffffffe, 0xffffffff]
 
 
-def build(work, target):
-    archive = work / (target + '.a')
-    run_bounded('cargo', 'build', '--offline', '--locked', '--release', '--target', target,
-                '--target-dir', work, '-p', 'runasmidja-core')
-    library = work / target / 'release/librunasmidja_core.rlib'
-    run_bounded('rustc', 'crates/runasmidja-core/tests/portable.rs', '--edition=2024',
+def build(work, target, package):
+    archive = work / (package + '-' + target + '.a')
+    packages = ['runasmidja-core']
+    if package != packages[0]:
+        packages.append(package)
+    flags = [x for name in packages for x in ('-p', name)]
+    run_bounded('cargo', 'build', '--offline', '--locked', '--no-default-features',
+                '--release', '--target', target, '--target-dir', work, *flags)
+    release = work / target / 'release'
+    externs = []
+    for name in packages:
+        identifier = name.replace('-', '_')
+        library = release / f'lib{identifier}.rlib'
+        externs.extend(('--extern', f'{identifier}={library}'))
+    run_bounded('rustc', f'crates/{package}/tests/portable.rs', '--edition=2024',
                 '--crate-name=runasmidja_vectors', '--crate-type=staticlib', '--target', target,
-                '--extern', f'runasmidja_core={library}', '-Clink-dead-code',
+                '-L', f'dependency={release / "deps"}', *externs, '-Clink-dead-code',
                 '-Copt-level=s', '-Cpanic=abort', '-Coverflow-checks=yes', '-Ccodegen-units=1',
                 '-o', archive)
     return archive
 
 
-def check_wasm(work, directory):
+def check_wasm(work, directory, package):
     wasm = work / 'vectors.wasm'
-    exported = link_wasm(directory, build(work, WASM), [ENTRY], wasm)
+    exported = link_wasm(directory, build(work, WASM, package), [ENTRY], wasm)
     run_bounded('node', '-e', """
         const moduleBytes = require('node:fs').readFileSync(process.argv[1]);
         const compiled = new WebAssembly.Module(moduleBytes);
@@ -42,11 +51,11 @@ def check_wasm(work, directory):
     """, wasm, exported[ENTRY], json.dumps(CASES), timeout=10)
 
 
-def check_thumb(work, directory):
+def check_thumb(work, directory, package):
     from unicorn import Uc, UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB
     from unicorn.arm_const import (UC_ARM_REG_R0, UC_ARM_REG_LR, UC_ARM_REG_SP,
                                    UC_ARM_REG_PC, UC_CPU_ARM_CORTEX_M4)
-    archive = build(work, ARM)
+    archive = build(work, ARM, package)
     symbol = symbols(directory, archive, [ENTRY])[ENTRY]
     linker = work / 'thumb.ld'
     linker.write_text("""
@@ -88,5 +97,6 @@ if __name__ == '__main__':
     os.chdir(ROOT)
     with tempfile.TemporaryDirectory() as temp:
         for target, check in ((WASM, check_wasm), (ARM, check_thumb)):
-            check(Path(temp), tools())
-            print(f'{target} passed {len(CASES)} vectors')
+            for package in ('runasmidja-core', 'runasmidja-kernel'):
+                check(Path(temp), tools(), package)
+                print(f'{package} on {target} passed {len(CASES)} vectors')

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0 — development checkpoint
+
+The fixed-buffer kernel now runs in the cross-target test harness. A separate allocation-enabled compiler validates bounded hex drafts. [Notes](release-notes/v0.21.0.md).
+
 ## 0.20.0 — development checkpoint
 
 Look up installed operations in Help or with `--find`. Both hosted search profiles now share bounded metadata and access checks in contract tests. [Notes](release-notes/v0.20.0.md).

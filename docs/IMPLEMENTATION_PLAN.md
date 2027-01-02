@@ -112,6 +112,8 @@ v0.17.0 isolates the hosted SDK. v0.18.0 defines [project secret references](SEC
 v0.19.0 exercises [credential rotation](SECRET_ROTATION.md) for a disposable identity.
 v0.20.0 adds offline catalogue lookup and a [portable search contract](SEARCH_DESIGN.md).
 The hosted selectors use fixtures until persistence and authorization exist.
+v0.21.0 keeps the [compiler](../crates/runasmidja-recipe/README.md) outside
+the [fixed-buffer profile](CARGO_POLICY.md).
 Investigate regex dialects, query languages, YARA, crypto, compression,
 disassembly and OCR in separate feasibility passes before assuming providers.
 Before SDK/provider admission, harden workflow/feature/target gates; before

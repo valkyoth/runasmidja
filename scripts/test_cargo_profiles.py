@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from cargo_policy import metadata, validate, declarations, relative, compiler_environment
-from portable_consumers import consumer
+from portable_consumers import consumer, groups
 
 
 class CargoProfiles(unittest.TestCase):
@@ -58,6 +58,29 @@ class CargoProfiles(unittest.TestCase):
         self.assertIn('allocator', self.compile(source, False))
         for target in ('native','thumbv7em-none-eabihf','wasm32-unknown-unknown'):
             self.compile(source, True, alloc=True, target=target)
+
+    def test_alloc_consumers_cannot_pull_native_or_wasm_std(self):
+        for target in ('native', 'wasm32-unknown-unknown'):
+            with self.subTest(target=target):
+                stderr = self.compile('#![no_std]\nextern crate std;', False, alloc=True, target=target)
+                self.assertIn('panic_impl', stderr)
+
+    def test_alloc_peer_does_not_hide_unified_heap_dependency(self):
+        leaf = self.root / 'leaf'
+        adapter = self.root / 'adapter'
+        with (leaf / 'Cargo.toml').open('a') as f:
+            f.write('[features]\nheap=[]\n')
+        with (adapter / 'Cargo.toml').open('a') as f:
+            f.write('[dependencies]\nleaf={path="../leaf",features=["heap"]}\n')
+        (leaf / 'src/lib.rs').write_text('#![no_std]\n#[cfg(feature="heap")] extern crate alloc;')
+        self.refresh()
+        # A third, unrelated alloc-profile package must not soften this check.
+        rules = self.policy['packages'].copy()
+        rules['compiler@0.1.0'] = {'profile': 'alloc'}
+        packages = [self.package(), self.package('adapter'), {'name': 'compiler', 'version': '0.1.0'}]
+        joint = [(g, a) for g, a in groups(packages, rules) if len(g) > 1]
+        self.assertEqual(joint, [(packages[:2], False), (packages, True)])
+        self.assertIn('allocator', consumer(self.root, joint[0][0], 'native', 'none').stderr)
 
     def test_inherited_unsafe_forbid_is_enforced_by_compiler(self):
         self.compile('#![no_std]\n#[allow(unsafe_code)]\npub unsafe fn unchecked() {}', False)

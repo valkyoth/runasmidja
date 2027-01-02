@@ -19,6 +19,10 @@ are concrete seed prerequisites. General recipe compilation, multi-port credit
 scheduling and rich protocol evolution remain later passes; do not assume them
 or call the seed full recipe parity. Initial limits apply from the first call.
 
+The [v0.21.0 compiler](../crates/runasmidja-recipe/README.md) validates
+a bounded draft in a separate alloc profile. It charges capacity and
+work to the same ledger as the run. Compiling a draft grants no authority.
+
 ## Step and execution shape
 
 A step takes bounded input/output windows and budget, returning checked counts

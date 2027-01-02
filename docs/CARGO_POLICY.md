@@ -15,9 +15,20 @@ Future host build tools need an explicit seam rather than an implicit exemption.
 `portable_consumers.py` compiles each portable package independently and all
 portable packages jointly on native Linux, thumbv7em-none-eabihf and Wasm with
 no-default, default and all features. A no_std/no_main binary consumer with its
-own panic handler and no allocator rejects std and alloc linkage. Alloc-profile
-fixtures use no_std library consumers separately. The actual facade remains
-no_std/no alloc; an alloc fixture is no claim of shipped alloc APIs.
+own panic handler and no allocator rejects std and alloc linkage. The no-alloc packages keep a dedicated joint consumer even when an alloc package
+is present. Separate no_std library consumers with an explicit panic handler
+check each alloc package and the unified portable graph for std linkage.
+
+| Graph | Native | Thumb Cortex-M4 | Wasm |
+| --- | --- | --- | --- |
+| Fixed core and kernel | Compile and execute | Compile and emulate | Compile and execute in Node |
+| Facade and no-alloc peers | Compile and test | Compile | Compile and exercise the browser subset |
+| [Recipe compiler](../crates/runasmidja-recipe/README.md) with alloc | Compile and execute | Compile library | Compile library |
+| Standard hosts | Linux CLI, probe and tests | Unsupported | Dedicated Worker with Wasm browser adapter |
+
+`scripts/check_no_std.sh` covers the feature matrix. Use the [target harness](releases/v0.13.0-scope.md)
+to run `.local/target-tests/bin/python3 scripts/check_portable_vectors.py`.
+Neither emulation nor a library check qualifies a deployed microcontroller.
 
 Regressions compile real fixtures for native-only std leakage, comment-spoofed
 no_std, alloc imports, feature unification, inherited lint enforcement and public

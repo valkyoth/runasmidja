@@ -118,7 +118,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 ## v0.21.0 — Portable kernel
 
-**Status:** planned.
+**Status:** development checkpoint. [Checks and limits](../../release-notes/v0.21.0.md).
 
 **Setup:** baseline 0.20.0; verify current upstream sources and record a bounded scope manifest before coding.
 

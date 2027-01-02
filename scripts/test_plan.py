@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import build_plan
+from release_evidence import scope_at
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -38,6 +39,20 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(sum(row['source_version'] is not None for row in rows), 345)
         self.assertEqual(rows[10]['baseline_patch'], '0.10.1')
         self.assertEqual(rows[10]['title'], 'Service lifecycle harness')
+
+    def test_checkpoint_scopes_parse_before_committing(self):
+        def read(root, unused, path, limit):
+            raw = (root / path).read_bytes()
+            self.assertLessEqual(len(raw), limit)
+            return raw
+
+        with patch('release_evidence.blob', side_effect=read):
+            for number in range(11, build_plan.DEVELOPMENT_THROUGH + 1):
+                version = f'0.{number}.0'
+                with self.subTest(version=version):
+                    scope = scope_at(ROOT, 'working-tree', version)
+                    self.assertIn('sbom/runasmidja.cdx.json', scope['artifacts'])
+                    self.assertIn('linux', scope['targets'])
 
     def test_vault_origin_precedes_credential_consumers(self):
         rows = ordered_rows()
