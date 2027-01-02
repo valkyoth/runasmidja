@@ -2,6 +2,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 use runasmidja_core::{Budget, Control, Counts, End, Error, Offset, Status, seed};
+use runasmidja_kernel::bytes::{Map, map_window, text};
 use runasmidja_kernel::hex::{Case, DecodeError, Decoder, Incremental, encode_window};
 
 #[cfg(not(test))]
@@ -58,6 +59,13 @@ fn cases(n: u32) -> Result<bool, DecodeError> {
         return Ok(false);
     }
     if decoder.step(b"4z", &mut bytes, End::Eof) != Err(DecodeError::InvalidDigit(Offset::new(7))) {
+        return Ok(false);
+    }
+    let mut output = [0; 2];
+    if map_window(b"Hi", &mut output, Map::Xor(32), &budget)?.produced != 2
+        || text(&output, &budget) != Ok("hI")
+        || text(&[0x80], &budget).is_ok()
+    {
         return Ok(false);
     }
     let mut encoded = [0x73; 5];

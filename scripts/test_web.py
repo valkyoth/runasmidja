@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from build_web import ROOT, STATIC, WEB, read_asset
+from build_web import ROOT, STATIC, WEB, assets, read_asset
 from check_freshness import browser_driver
 from serve_local import CSP, HEADERS, LocalServer
 
@@ -79,6 +79,13 @@ class OriginTests(unittest.TestCase):
         for line in ['Transfer-Encoding: chunked', 'Content-Length: 1', 'Host: ' + self.server.host,
                      'Sec-Fetch-Site: cross-site', 'Sec-Fetch-Site: same-site', 'Expect: 100-continue']:
             self.request(extra=line + '\r\n')
+
+    def test_wasm_slot_mapping_must_match_the_compiled_catalogue(self):
+        with patch('build_web.generated', return_value={'web/operations.mjs': 'stale'}), \
+                patch('build_web.build_worker') as build:
+            with self.assertRaisesRegex(ValueError, 'Regenerate operation catalogue'):
+                assets()
+            build.assert_not_called()
 
     def test_asset_size_and_symlink(self):
         with tempfile.TemporaryDirectory() as temp:

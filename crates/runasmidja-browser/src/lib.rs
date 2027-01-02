@@ -4,12 +4,15 @@
 //! No shared memory, raw pointers, allocator callbacks or imported functions.
 #![forbid(unsafe_code)]
 
+mod linear;
+pub use linear::{linear_finish, linear_step};
+
 use runasmidja::api::{Code, Problem};
 use runasmidja::application::search::local_index;
 use runasmidja::application::{EngineClient, LocalApproval, LocalEngine, hex_request};
 use runasmidja::core::seed;
-use runasmidja::engine::HEX_CAPACITY;
 use runasmidja::ports::search::{Query, TEXT_BYTES};
+use runasmidja_linear::Sequence;
 use std::cell::RefCell;
 
 #[cfg(test)]
@@ -23,9 +26,10 @@ const INVALID_QUERY: u32 = 0x30000;
 struct Message {
     input: [u8; seed::INPUT],
     filled: usize,
-    output: [u8; HEX_CAPACITY],
+    output: [u8; seed::OUTPUT],
     produced: Option<usize>,
     closed: bool,
+    sequence: Sequence,
 }
 
 impl Message {
@@ -33,9 +37,10 @@ impl Message {
         Self {
             input: [0; seed::INPUT],
             filled: 0,
-            output: [0; HEX_CAPACITY],
+            output: [0; seed::OUTPUT],
             produced: None,
             closed: false,
+            sequence: Sequence::new(),
         }
     }
 
@@ -66,6 +71,9 @@ impl Message {
 
     fn find(&mut self, length: u32, run: u32, generation: u32) -> Option<u32> {
         self.seal(length)?;
+        if !self.sequence.draft().is_empty() {
+            return None;
+        }
         if run == 0 || generation == 0 || self.filled > TEXT_BYTES {
             return None;
         }
@@ -83,6 +91,9 @@ impl Message {
 
     fn finish(&mut self, length: u32, run: u32, generation: u32) -> Option<u32> {
         self.seal(length)?;
+        if !self.sequence.draft().is_empty() {
+            return None;
+        }
         let request = hex_request(run, generation).ok()?;
         let grant = LocalApproval::approve(request, self.input.get(..self.filled)?);
         match LocalEngine.run(request, Some(grant), &mut self.output) {

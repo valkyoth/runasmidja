@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.24.0 — development checkpoint
+
+Run up to 16 typed operations on the command line or through the local browser client. Strict UTF-8 conversion, hexadecimal encoding and decoding, and public byte masks share one Rust implementation. [Notes](release-notes/v0.24.0.md).
+
 ## 0.23.0 — development checkpoint
 
 One reviewed registry now drives local discovery, argument validation, documentation and browser controls. The new hex encoder kernel supports lower and upper case. [Notes](release-notes/v0.23.0.md).

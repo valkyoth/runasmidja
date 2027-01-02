@@ -28,13 +28,13 @@ def number(s, maximum):
 def argument(parts):
     if parts == ['none']:
         return None
-    check(len(parts) in (3, 5))
+    check(len(parts) in (4, 5))
     name, title, kind, *args = parts
     check(re.fullmatch(r'[a-z]{1,16}', name))
     field = dict(name=name, label=label(title, 48), kind=kind)
     if kind == 'byte':
-        check(not args)
-        return field
+        check(len(args) == 1 and re.fullmatch(r'0|[1-9][0-9]{0,2}', args[0]) and int(args[0]) <= 255)
+        return dict(field, example=int(args[0]))
     check(kind == 'choice' and len(args) == 2)
     values = args[0].split(',')
     check(2 <= len(values) <= 8 and len(set(values)) == len(values) and args[1] in values)
@@ -52,11 +52,11 @@ def parse(raw):
         key, rev, title, help_text, source, result, read, write, shape, lossy = parts[:10]
         check(len(key) <= 64 and re.fullmatch(r'[a-z][a-z0-9]*(?:[-.][a-z][a-z0-9]*)+', key)
               and '.' in key and not any(r['id'] == key for r in rows))
-        check(source in ('Bytes', 'Utf8') and result in ('Bytes', 'Utf8') and shape == 'Streaming')
+        check(source in ('Bytes', 'Utf8') and result in ('Bytes', 'Utf8') and shape in ('Streaming', 'WholeInput'))
         check(lossy in ('true', 'false') and parts[10:14] == ['false'] * len(FLAGS))
         errors = parts[16].split(',')
         check(1 <= len(errors) <= 8 and len(set(errors)) == len(errors)
-              and all(re.fullmatch(r'[a-z_]{1,48}', e) for e in errors))
+              and all(re.fullmatch(r'[a-z][a-z0-9_]{0,47}', e) for e in errors))
         rows.append(dict(id=key, revision=number(rev, 0xffffffff), title=label(title, 48),
                          help=label(help_text, 180), input=source, output=result,
                          inputLimit=number(read, 32768), outputLimit=number(write, 65536),
@@ -99,7 +99,8 @@ def reference(row):
         info.append(f"- {arg['label']} (`{arg['name']}`) accepts {choices}. "
                     f"The default is `{arg['default']}`.")
     else:
-        info.append(f"- {arg['label']} (`{arg['name']}`) requires an integer from 0 to 255.")
+        info.append(f"- {arg['label']} (`{arg['name']}`) requires an integer from 0 to 255. "
+                    f"The example uses `{arg['example']}`.")
     info.extend(['', f"Example — `{row['sample']}` → `{row['result']}`", ''])
     return info
 
@@ -126,14 +127,18 @@ def render(raw):
             'web/operations.mjs': '\n'.join(js)}
 
 
+def generated():
+    raw = run_bounded('cargo', 'run', '--quiet', '--locked', '--offline', '--manifest-path',
+                      ROOT / 'Cargo.toml', '-p', 'runasmidja-operation', '--example', 'catalogue',
+                      output_limit=65536, binary=True).stdout.decode('ascii')
+    return render(raw)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    raw = run_bounded('cargo', 'run', '--quiet', '--locked', '--offline', '--manifest-path',
-                      ROOT / 'Cargo.toml', '-p', 'runasmidja-operation', '--example', 'catalogue',
-                      output_limit=65536, binary=True).stdout.decode('ascii')
-    for name, value in render(raw).items():
+    for name, value in generated().items():
         path = ROOT / name
         if args.check:
             if not path.is_file() or path.read_bytes() != value.encode():

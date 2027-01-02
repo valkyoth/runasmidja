@@ -3,10 +3,10 @@
 EUPL-1.2. Unpublished `no_std` library with `alloc`. The kernel, engine
 and default facade remain separate allocation-free dependencies.
 
-`compile(draft, input_bytes, &budget)` validates one to 16 strict hex
-decode steps at revision 1. The source must fit 32 KiB. Each intermediate
-must have an even length before decoding. A successful plan predicts
-lengths only. Invalid data can still fail execution. Step indices start
+`compile` handles argument-free references. `compile_draft` admits public
+arguments and one to 16 [typed operations](../../docs/OPERATIONS.md).
+The source must fit 32 KiB. Each step must accept the previous type and
+length. A successful plan predicts sizes and final representation. Invalid data can still fail execution. Step indices start
 at zero. No payload, worker or execution authority enters the compiler.
 
 Draft storage belongs to the caller. Admission spends one unit plus one

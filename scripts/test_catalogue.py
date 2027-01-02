@@ -32,7 +32,7 @@ class PublicCatalogue(unittest.TestCase):
                 (2, '<img>'), (3, 'link [click](./path)'), (3, 'Help\u202e.'),
                 (4, 'Text'), (5, 'Url'), (6, '0'), (6, '32769'), (7, '65537'),
                 (8, 'Network'), (9, '0'), *[(i, 'true') for i in range(10, 14)],
-                (14, '```'), (15, 'a|b'), (16, 'error,error'), (17, 'x-y'),
+                (14, '```'), (15, 'a|b'), (16, 'error,error'), (16, '8bad'), (16, 'X8'), (17, 'x-y'),
                 (18, 'Label\ntext'), (19, 'secret'), (20, 'a,a'), (21, 'Upper')]:
             with self.subTest(field=i, bad=bad):
                 with self.assertRaises(ValueError):
@@ -50,7 +50,7 @@ class PublicCatalogue(unittest.TestCase):
             'type': 'string', 'enum': ['lower', 'upper'], 'default': 'lower'})
         self.assertIn('Letter case', result['docs/OPERATIONS.md'])
         self.assertIn('"values":["lower","upper"]', result['web/operations.mjs'])
-        byte = render(record(ROW[:17] + ['mask', 'Mask', 'byte']))
+        byte = render(record(ROW[:17] + ['mask', 'Mask', 'byte', '32']))
         obj = json.loads(byte['docs/api/operation.schema.json'])['oneOf'][0]
         field = obj['properties']['arguments']
         self.assertEqual(field['required'], ['mask'])

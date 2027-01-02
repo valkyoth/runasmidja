@@ -22,7 +22,7 @@ def install():
 
 
 def check_stalled_pipe(binary, *args):
-    diagnostic = b'Lookup' if args else b'Decoder'
+    diagnostic = b'Recipe' if '--recipe' in args else b'Lookup' if args else b'Decoder'
     started = time.monotonic()
     with subprocess.Popen([binary, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE) as child:
@@ -57,6 +57,7 @@ def main():
     binary = ROOT / 'target/release/runasmidja-cli'
     check_stalled_pipe(binary)
     check_stalled_pipe(binary, '--find')
+    check_stalled_pipe(binary, '--recipe', 'hex.encode@1')
     resources = assets()
     print('Local assets (bytes)', {key: len(value[1]) for key, value in resources.items()}, flush=True)
     with LocalServer(resources) as server:

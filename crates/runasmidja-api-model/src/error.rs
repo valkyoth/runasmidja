@@ -22,6 +22,12 @@ pub enum Code {
     InvalidDigit,
     /// A final hex digit has no partner.
     MissingDigit,
+    /// A step needs an explicitly different representation.
+    Type,
+    /// An input is not strict UTF-8.
+    InvalidUtf8,
+    /// A host cancelled execution before publication.
+    Cancelled,
     /// The operation stopped without a safe result.
     Failed,
 }
@@ -39,6 +45,9 @@ impl Code {
             Self::Limit => "limit_exceeded",
             Self::InvalidDigit => "invalid_digit",
             Self::MissingDigit => "missing_digit",
+            Self::Type => "incompatible_type",
+            Self::InvalidUtf8 => "invalid_utf8",
+            Self::Cancelled => "cancelled",
             Self::Failed => "execution_failed",
         }
     }

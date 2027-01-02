@@ -9,7 +9,8 @@ printf %s 48656c6c6f | cargo run --locked --quiet -p runasmidja-cli
 Write strict hex to stdin and close the pipe within two seconds. Use
 `printf` to avoid a trailing newline. Raw bytes go to stdout. Only display
 trusted text in a terminal. Errors go to stderr with zero-based byte
-offsets and no source content. The only optional flag is `--find`. The deadline
+offsets and no source content. For several operations use
+[`--recipe` with public steps](../../docs/api/linear.md). The deadline
 covers input and processing. The receiving pipe or file controls output
 backpressure.
 

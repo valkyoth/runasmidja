@@ -66,6 +66,10 @@ accepts other numeric spellings. Unknown fields and host capabilities
 are denied. See [the catalogue](../OPERATIONS.md). The v1 command above
 retains its original three recipe fields.
 
+The [linear client](linear.md) compiles up to 16 typed entries and requires
+explicit approval for one run. Its local worker protocol is separate from
+this envelope.
+
 ## Search
 
 See [public search examples](search-v1.json). Each example is an independent

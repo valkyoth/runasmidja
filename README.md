@@ -22,16 +22,17 @@ Decode hexadecimal data locally in a browser or from the command line.
 Both use the same Rust engine. Try the editable example to see a UTF-8
 preview and the exact output bytes. No account or Podman setup is needed.
 
-This development build supports one bounded operation. Use synthetic
-input on a trusted machine. The [Web API plan](docs/WEB_API.md) gives the
+The CLI and browser client can run [linear recipes](docs/api/linear.md)
+with up to 16 steps. The page currently exposes the decoder.
+Use synthetic input on a trusted machine. The [Web API plan](docs/WEB_API.md) gives the
 hosted website and independent clients the same documented endpoints.
 The local client works without an API connection. Hosted decoding,
-saving, recipes and sharing are future work.
+saving, recipe editing and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.23.0 development checkpoint](release-notes/v0.23.0.md) is untagged.
+The [v0.24.0 development checkpoint](release-notes/v0.24.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.23.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.24.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -79,6 +80,14 @@ hexadecimal input from stdin and writes raw bytes to stdout.
 
 ```sh
 printf %s 48656c6c6f | cargo run --quiet --locked -p runasmidja-cli
+```
+
+To run a recipe, pass public operation names and versions after `--recipe`.
+This example decodes a greeting, checks its UTF-8 and produces `Hello`.
+
+```sh
+printf %s 48656c6c6f | cargo run --quiet --locked --offline -p runasmidja-cli -- \
+  --recipe hex.decode@1 text.decode@1
 ```
 
 To search the same local catalogue, pass `--find` and supply the term
@@ -221,7 +230,8 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | `runasmidja-application` | Shared commands | Validation, explanation, approved runs, local lookup and metadata projection |
 | `runasmidja-kernel` | Allocation-free byte processing | Incremental hexadecimal windows with explicit progress |
 | `runasmidja-operation` | Reviewed catalogue | Port types, options, limits, examples and argument validation |
-| `runasmidja-recipe` | Separate no_std + alloc compiler | Validates bounded hex drafts without executing them |
+| `runasmidja-recipe` | Separate no_std + alloc compiler | Validates typed drafts without executing them |
+| `runasmidja-linear` | Separate no_std + alloc runner | Approved local execution with private staging |
 | `runasmidja-engine` | Execution and publication | One atomic operation |
 | `runasmidja-browser` | Browser adapter | Dedicated Worker and Wasm |
 | `runasmidja-cli` | Native adapter | Stdin and stdout |

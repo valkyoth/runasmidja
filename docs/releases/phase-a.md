@@ -166,7 +166,7 @@ Verification checklists apply only to introduced or retained behavior in the rev
 
 ## v0.24.0 — Linear execution
 
-**Status:** planned.
+**Status:** development checkpoint. [Checks and limits](../../release-notes/v0.24.0.md).
 
 **Setup:** baseline 0.23.0; verify current upstream sources and record a bounded scope manifest before coding.
 

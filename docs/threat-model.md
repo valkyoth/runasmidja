@@ -16,6 +16,12 @@ Input and output can persist in browser/process memory. A Dedicated Worker
 keeps execution off the UI thread. The origin can still read page data.
 External service images are unnecessary for this path.
 
+[Linear recipes](api/linear.md) run only installed operations. Browser and
+CLI options are public, including the byte mask. Arguments can be visible
+in process listings. A programmatic caller is trusted to obtain explicit
+approval. Staging prevents incomplete publication and offers no memory
+erasure guarantee. No engine result may be used as markup or a command.
+
 | Boundary | Main threats | Required evidence |
 | --- | --- | --- |
 | Browser import/render | XSS, hidden effects, secret persistence, malicious links | Inert output, capability preview, no autorun/upload, real browser negatives |

@@ -5,6 +5,7 @@ use runasmidja_api_model::{
     Scalar::{Integer, Text},
 };
 use runasmidja_core::{Budget, End, Shape, ValueKind};
+use runasmidja_kernel::bytes::{Map, map_window, text};
 use runasmidja_kernel::hex::{Case, Decoder, encode_window};
 use runasmidja_operation::{CATALOGUE, Instruction, Rule, bind, resolve, verify};
 
@@ -31,7 +32,18 @@ fn every_registration_has_an_executable_example_and_exact_revision() -> Result<(
         let budget = Budget::seed();
         let mut dest = [0x73; 96];
         let source = item.sample.as_bytes();
-        let result = match bind(recipe, &[])? {
+        let argument = item.argument.and_then(|arg| match arg.rule {
+            Rule::Byte { example } => Some((arg.name, Integer(u32::from(example)))),
+            _ => None,
+        });
+        let result = match bind(recipe, argument.as_slice())? {
+            Instruction::Xor(mask) => {
+                map_window(source, &mut dest, Map::Xor(mask), &budget).map_err(|_| Code::Failed)?
+            }
+            Instruction::DecodeText | Instruction::EncodeText => {
+                text(source, &budget).map_err(|_| Code::Failed)?;
+                map_window(source, &mut dest, Map::Copy, &budget).map_err(|_| Code::Failed)?
+            }
             Instruction::DecodeHex => Decoder::new(&budget)
                 .step(source, &mut dest, End::Eof)
                 .map_err(|_| Code::Failed)?,
@@ -117,7 +129,7 @@ fn reject_incomplete_or_untrusted_metadata() {
             values: &["red", "blue"],
             default: "red",
         },
-        Rule::Byte,
+        Rule::Byte { example: 32 },
         Rule::Choice {
             values: &["a", "a"],
             default: "a",

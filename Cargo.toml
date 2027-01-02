@@ -10,6 +10,7 @@ members = [
     "crates/runasmidja-engine",
     "crates/runasmidja-html",
     "crates/runasmidja-kernel",
+    "crates/runasmidja-linear",
     "crates/runasmidja-operation",
     "crates/runasmidja-ports",
     "crates/runasmidja-recipe",
@@ -19,7 +20,7 @@ members = [
 resolver = "3"
 
 [workspace.package]
-version = "0.23.0"
+version = "0.24.0"
 edition = "2024"
 rust-version = "1.101.0"
 license = "EUPL-1.2"

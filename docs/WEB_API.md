@@ -15,8 +15,8 @@ Runasmidja's reference containers.
 | Hosted website, explicit remote | Separate site → documented Web API → application services | Deliberate disclosure, authenticated authority, quotas and retention |
 | Third-party client | Same documented Web API → same services | Same authorization, error categories, limits and object ownership |
 
-The first two paths run `hex.decode` revision 1 in the
-[v0.14.0 development build](releases/v0.14.0-scope.md). The last two are
+The two local clients share the [linear recipe runner](api/linear.md)
+and the [seed decoder](releases/v0.14.0-scope.md). The last two are
 planned. The health probe and the static demo server accept no transform
 requests. The browser worker envelope is private to the client.
 

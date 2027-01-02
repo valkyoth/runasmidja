@@ -1,5 +1,6 @@
 // Real browser checks are opt-in, separate from the code-only CI job.
 import assert from "node:assert/strict";
+import {linearRecipes} from "./linear-browser.mjs";
 import {spawnSync} from "node:child_process";
 import {chromium} from "../../.local/browser-driver/node_modules/playwright-core/index.mjs";
 
@@ -134,13 +135,14 @@ try {
     console.log("Sandboxed browser", browser.version());
     await ordinary(context);
     await catalogue(context);
+    await linearRecipes({context,opened,native,traffic});
     await catalogueWhileStarting(context);
     await catalogueFaults(context);
     await faults(context);
     await rejectedRequests(context);
     assert.deepEqual(errors, []);
     const allowed = new Set(["", "app.mjs", "protocol.mjs", "client.mjs", "styles.css",
-        "sky.svg", "rune.svg", "worker.mjs", "operations.mjs", "forms.mjs"]);
+        "sky.svg", "rune.svg", "worker.mjs", "operations.mjs", "forms.mjs", "linear.mjs"]);
     for (const [method, url] of traffic) {
         assert.equal(method, "GET");
         assert.ok(url.startsWith(origin) && allowed.has(url.slice(origin.length)));

@@ -1,4 +1,5 @@
-// Local application client for search and hex.decode. No DOM or HTTP fallback.
+// Local application client for search, hex.decode and approved linear runs. No DOM or HTTP fallback.
+import {plan} from "./linear.mjs";
 import {DEADLINE, LIMIT, QUERY_LIMIT, next, ready, terminal} from "./protocol.mjs";
 
 const workerPath = "/worker.mjs";
@@ -67,7 +68,14 @@ export class LocalEngineClient {
         return this.#submit("find", bytes, generation);
     }
 
-    #submit(type, bytes, generation) {
+    // The host calls this only after explicit user approval of these steps and input.
+    runRecipe(steps, bytes, generation) {
+        if (!(bytes instanceof ArrayBuffer)) return false;
+        const checked = plan(steps, bytes.byteLength);
+        return !!checked && this.#submit("linear", bytes, generation, checked);
+    }
+
+    #submit(type, bytes, generation, checked) {
         if (!this.#ready || this.#job || !Number.isSafeInteger(generation) ||
             generation < 1 || generation > 0xffffffff || generation < this.#lastGeneration ||
             !(bytes instanceof ArrayBuffer) || bytes.detached || bytes.resizable || bytes.byteLength > LIMIT) {
@@ -82,13 +90,15 @@ export class LocalEngineClient {
         this.#lastGeneration = generation;
         const run = this.#runId;
         const length = bytes.byteLength;
-        const current = {type, run, generation, length, deadline: performance.now() + DEADLINE};
+        const current = {type, run, generation, length, plan: checked, deadline: performance.now() + DEADLINE};
         this.#job = current;
         this.#timer = setTimeout(() => {
             if (current === this.#job) this.#fail("timeout");
         }, DEADLINE);
         try {
-            this.#worker.postMessage({v: 1, type, run, generation, length, bytes}, [bytes]);
+            const frame = checked ? {v: 2, type, run, generation, length, bytes, steps: checked.recipe}
+                : {v: 1, type, run, generation, length, bytes};
+            this.#worker.postMessage(frame, [bytes]);
             return true;
         } catch {
             this.#fail("stopped");

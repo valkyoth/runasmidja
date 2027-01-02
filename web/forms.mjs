@@ -45,7 +45,9 @@ export function argumentControl(row) {
 // Inert examples are reviewed literals. These controls never acquire payload
 // access or execute the example. Editing a lookup discards any field choices.
 export function describe(container, row) {
-    const example = element("p", row.argument?.default ? "Default example  " : "Example  ");
+    const caption = row.argument?.kind === "byte" ? "Example with " + row.argument.example :
+        (row.argument?.default ? "Default example" : "Example");
+    const example = element("p", caption + "  ");
     example.append(element("code", row.sample), " → ", element("code", row.result));
     container.append(element("p", row.help), example);
     const field = argumentControl(row);

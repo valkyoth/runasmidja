@@ -12,7 +12,10 @@ pub enum Rule {
         default: &'static str,
     },
     /// A required unsigned byte. Its text spelling is never accepted.
-    Byte,
+    Byte {
+        /// Public synthetic fixture, never a fallback for a missing field.
+        example: u8,
+    },
     /// A private reference. No public controls, inline values or defaults.
     SecretRef,
 }
@@ -50,7 +53,7 @@ pub(crate) fn parse(argument: Option<Argument>, fields: &[Field<'_>]) -> Result<
             .find(|&v| v == token)
             .map(Bound::Choice)
             .ok_or(Code::Malformed),
-        (Rule::Byte, Some(Scalar::Integer(n))) => {
+        (Rule::Byte { .. }, Some(Scalar::Integer(n))) => {
             u8::try_from(n).map(Bound::Byte).map_err(|_| Code::Range)
         }
         (Rule::SecretRef, _) => Err(Code::Denied),
@@ -73,13 +76,16 @@ mod tests {
         for n in [0, 1, 254, 255, 256, u32::MAX] {
             let input = [("mask", Scalar::Integer(n))];
             assert_eq!(
-                parse(field(Rule::Byte), &input),
+                parse(field(Rule::Byte { example: 32 }), &input),
                 u8::try_from(n).map(Bound::Byte).map_err(|_| Code::Range)
             );
             assert_eq!(parse(field(Rule::SecretRef), &input), Err(Code::Denied));
         }
         for args in [&[][..], &[("mask", Scalar::Text("12"))]] {
-            assert_eq!(parse(field(Rule::Byte), args), Err(Code::Malformed));
+            assert_eq!(
+                parse(field(Rule::Byte { example: 32 }), args),
+                Err(Code::Malformed)
+            );
             assert_eq!(parse(field(Rule::SecretRef), args), Err(Code::Denied));
         }
     }

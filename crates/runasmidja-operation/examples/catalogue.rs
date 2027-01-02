@@ -41,7 +41,7 @@ fn main() -> io::Result<()> {
                 Rule::Choice { values, default } => {
                     fields.extend(["choice".to_owned(), values.join(","), default.to_owned()]);
                 }
-                Rule::Byte => fields.push("byte".to_owned()),
+                Rule::Byte { example } => fields.extend(["byte".to_owned(), example.to_string()]),
                 Rule::SecretRef => return Err(io::ErrorKind::PermissionDenied.into()),
             }
         } else {

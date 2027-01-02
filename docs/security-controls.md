@@ -45,6 +45,7 @@ records automated and live checks. v0.10.1 still needs a maintainer pentest.
 | Recipe guidance | Planned | [Local manual path, isolated optional inference and draft-only proposals](GUIDED_RECIPES.md) |
 | Hex operation | Local development | [Scope](releases/v0.14.0-scope.md) with native/Wasm parity, bounded staging, explicit run, terminal deadline, failure and recovery |
 | Application client | Local profile | [v1 control metadata](api/README.md), checked spans, typed revisions and single-use local approval |
+| Local linear recipes | v0.24.0 development | [Admission, one budget, private staging and atomic result](api/linear.md). Public synthetic data only |
 | Hosted API and general recipes | Planned | [Web API](WEB_API.md), recipe, worker, provider and recovery milestones |
 | Smoke evidence integrity | Implemented; maintainer retest accepted | Optimization-safe checks, actual child's announced ephemeral port, bounded/flushed readiness and pre/post liveness and optimized actual probes |
 | Browser origin-compromise boundary | Local seed policy tested in Chrome, full profiles pending | Separate local/remote origins, independently verified signed offline/network-disabled profile and exact document/worker headers with [versioned owners](BROWSER_SECURITY_PROFILES.md) |

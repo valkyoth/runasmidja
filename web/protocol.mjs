@@ -1,4 +1,5 @@
 // Closed v1 envelopes. The only payload is an exact transferred byte buffer.
+import {acceptsLinear, completed} from "./linear.mjs";
 import {catalogue} from "./operations.mjs";
 export const LIMIT = 32768;
 export const QUERY_LIMIT = 128;
@@ -19,6 +20,11 @@ export function next(n) {
 }
 
 export function accepts(m, previousRun, previousGeneration) {
+    if (m?.v === 2) {
+        return identifier(m.run) && m.run > previousRun &&
+            identifier(m.generation) && m.generation >= previousGeneration &&
+            integer(m.length, 0, LIMIT) && exact(m.bytes, m.length) && acceptsLinear(m);
+    }
     return fields(m, ["v", "type", "run", "generation", "length", "bytes"]) &&
         identifier(m.run) && m.run > previousRun &&
         identifier(m.generation) && m.generation >= previousGeneration &&
@@ -33,6 +39,7 @@ export function ready(m) {
 export function terminal(m, job) {
     if (!m || m.run !== job.run || m.generation !== job.generation ||
         !identifier(m.run) || !identifier(m.generation) || !integer(job.length, 0, LIMIT)) return false;
+    if (job.type === "linear") return completed(m, job);
     if (job.type === "find") {
         if (!integer(job.length, 1, QUERY_LIMIT)) return false;
         if (m.type === "invalid-query") return fields(m, ["v", "type", "run", "generation"]);

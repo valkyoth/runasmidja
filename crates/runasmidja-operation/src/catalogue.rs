@@ -1,6 +1,10 @@
 use crate::{Argument, Descriptor, Kernel, Rule};
 use runasmidja_api_model::Code;
-use runasmidja_core::{Capabilities, Shape, ValueKind::Bytes, seed};
+use runasmidja_core::{
+    Capabilities, Shape,
+    ValueKind::{Bytes, Utf8},
+    seed,
+};
 use runasmidja_kernel::hex;
 
 /// Ordered, public local catalogue. Use the ID and revision for persistence.
@@ -51,6 +55,67 @@ pub static CATALOGUE: &[Descriptor] = &[
         sample: "Ok",
         result: "4f6b",
     },
+    Descriptor {
+        kernel: Kernel::DecodeText,
+        id: "text.decode",
+        revision: 1,
+        title: "UTF-8 decoder",
+        help: "Read bytes as strict UTF-8. Invalid or incomplete sequences stop the recipe.",
+        aliases: &["Text", "Unicode", "UTF8"],
+        input: Bytes,
+        output: Utf8,
+        input_limit: seed::INPUT,
+        output_limit: seed::INPUT,
+        shape: Shape::WholeInput,
+        requires: Capabilities::NONE,
+        lossy: false,
+        argument: None,
+        errors: &[Code::InvalidUtf8, Code::Limit],
+        sample: "Hello",
+        result: "Hello",
+    },
+    Descriptor {
+        kernel: Kernel::EncodeText,
+        id: "text.encode",
+        revision: 1,
+        title: "UTF-8 encoder",
+        help: "Return the exact bytes of a UTF-8 text value without changing the characters.",
+        aliases: &["Text", "Unicode", "UTF8"],
+        input: Utf8,
+        output: Bytes,
+        input_limit: seed::INPUT,
+        output_limit: seed::INPUT,
+        shape: Shape::Streaming,
+        requires: Capabilities::NONE,
+        lossy: false,
+        argument: None,
+        errors: &[Code::Limit],
+        sample: "Hello",
+        result: "Hello",
+    },
+    Descriptor {
+        kernel: Kernel::Xor,
+        id: "bytes.xor",
+        revision: 1,
+        title: "Byte XOR",
+        help: "Toggle the selected bits of each byte with a public mask. This provides no secrecy.",
+        aliases: &["Bitwise", "Mask"],
+        input: Bytes,
+        output: Bytes,
+        input_limit: seed::INPUT,
+        output_limit: seed::INPUT,
+        shape: Shape::Streaming,
+        requires: Capabilities::NONE,
+        lossy: false,
+        argument: Some(Argument {
+            name: "mask",
+            label: "Public mask",
+            rule: Rule::Byte { example: 32 },
+        }),
+        errors: &[Code::Limit],
+        sample: "Hi",
+        result: "hI",
+    },
 ];
 
 fn text(s: &str, max: usize) -> bool {
@@ -82,7 +147,7 @@ fn accepted(arg: Argument) -> bool {
                     && values.iter().all(|v| token(v))
                     && unique(values)
             }
-            Rule::Byte => true,
+            Rule::Byte { .. } => true,
             Rule::SecretRef => false,
         }
 }
@@ -120,14 +185,19 @@ pub fn verify(rows: &[Descriptor]) -> Result<(), Code> {
         if row.requires != Capabilities::NONE {
             return Err(Code::Denied);
         }
-        if row.shape != Shape::Streaming
-            || (row.input, row.output) != (Bytes, Bytes)
-            || !matches!(
-                (row.kernel, row.argument.map(|a| a.rule)),
-                (Kernel::DecodeHex, None) | (Kernel::EncodeHex, Some(Rule::Choice { .. }))
-            )
-        {
-            return Err(Code::Malformed);
+        match (
+            row.kernel,
+            row.shape,
+            row.input,
+            row.output,
+            row.argument.map(|a| a.rule),
+        ) {
+            (Kernel::DecodeHex, Shape::Streaming, Bytes, Bytes, None)
+            | (Kernel::EncodeHex, Shape::Streaming, Bytes, Bytes, Some(Rule::Choice { .. }))
+            | (Kernel::DecodeText, Shape::WholeInput, Bytes, Utf8, None)
+            | (Kernel::EncodeText, Shape::Streaming, Utf8, Bytes, None)
+            | (Kernel::Xor, Shape::Streaming, Bytes, Bytes, Some(Rule::Byte { .. })) => {}
+            _ => return Err(Code::Malformed),
         }
         // Public metadata must correspond to an actual dispatch and every
         // offered choice must bind on that exact revision.

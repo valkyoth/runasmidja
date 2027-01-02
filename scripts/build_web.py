@@ -4,14 +4,16 @@ import json
 import tempfile
 from pathlib import Path
 
+from build_catalogue import generated
 from portable_link import WASM, link_wasm, tools
 from process_limits import run_bounded
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'web'
-EXPORTS = ('seed_push', 'seed_finish', 'seed_read', 'seed_find')
+EXPORTS = ('seed_push', 'seed_finish', 'seed_read', 'seed_find', 'linear_step', 'linear_finish')
 STATIC = {'/': ('index.html', 'text/html'), '/app.mjs': ('app.mjs', 'text/javascript'),
           '/client.mjs': ('client.mjs', 'text/javascript'),
+          '/linear.mjs': ('linear.mjs', 'text/javascript'),
           '/operations.mjs': ('operations.mjs', 'text/javascript'),
           '/forms.mjs': ('forms.mjs', 'text/javascript'),
           '/protocol.mjs': ('protocol.mjs', 'text/javascript'),
@@ -54,5 +56,7 @@ def build_worker():
 def assets():
     result = {url: (kind, read_asset(WEB / name, 64 * 1024))
               for url, (name, kind) in STATIC.items()}
+    if result['/operations.mjs'][1] != generated()['web/operations.mjs'].encode():
+        raise ValueError('Regenerate operation catalogue before building the worker')
     result['/worker.mjs'] = ('text/javascript', build_worker())
     return result

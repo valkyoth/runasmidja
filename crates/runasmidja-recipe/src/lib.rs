@@ -6,19 +6,23 @@
 
 extern crate alloc;
 use alloc::vec::Vec;
-use runasmidja_api_model::Recipe;
-use runasmidja_core::{Budget, Error, Reservation, seed};
-use runasmidja_kernel::hex;
+use runasmidja_api_model::{Code, Field, Recipe};
+use runasmidja_core::{Budget, Error, Reservation, ValueKind, seed};
+/// Exact bound instruction, including public arguments.
+pub use runasmidja_operation::Instruction as Operation;
+use runasmidja_operation::{bind, resolve};
 
 /// Inclusive count of source operations accepted in one draft.
 pub const MAX_STEPS: usize = 16;
 
-/// A validated operation and its exact semantic revision.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[non_exhaustive]
-pub enum Operation {
-    /// Strict byte-pair decoding, revision one.
-    DecodeHex,
+/// One inert draft. Only one public, optional field can be represented.
+/// Duplicate keys must be rejected before constructing a draft.
+#[derive(Clone, Copy)]
+pub struct Draft<'a> {
+    /// Checked identity and revision.
+    pub recipe: Recipe<'a>,
+    /// A named scalar. Missing required arguments fail compilation.
+    pub argument: Option<Field<'a>>,
 }
 
 /// Immutable size predictions for one compiled instruction.
@@ -42,6 +46,10 @@ pub enum CompileError {
     Operation(usize),
     /// Unsupported semantic revision.
     Revision(usize),
+    /// Required, unknown or invalid arguments.
+    Argument(usize),
+    /// A port needs an explicit conversion.
+    Type(usize),
     /// The size cannot satisfy this operation.
     Length(usize),
     /// Allocation refused or capacity different from the admitted size.
@@ -76,6 +84,24 @@ impl Plan<'_> {
         &self.steps
     }
 
+    /// Exact predicted byte length at publication.
+    pub fn output_len(&self) -> usize {
+        self.steps.last().map_or(0, |step| step.output)
+    }
+
+    /// The final result is text only after strict UTF-8 admission.
+    pub fn output_kind(&self) -> ValueKind {
+        if self
+            .steps
+            .last()
+            .is_some_and(|step| step.operation == Operation::DecodeText)
+        {
+            ValueKind::Utf8
+        } else {
+            ValueKind::Bytes
+        }
+    }
+
     /// Bytes charged for the plan object and all Vec slots.
     pub fn reserved_bytes(&self) -> u32 {
         self.storage.capacity()
@@ -91,6 +117,29 @@ pub fn compile<'a>(
     input_bytes: u64,
     budget: &'a Budget,
 ) -> Result<Plan<'a>, CompileError> {
+    checked(draft, input_bytes, budget, |&recipe| Draft {
+        recipe,
+        argument: None,
+    })
+}
+
+/// Check the entire typed sequence from an initial byte source. Predict
+/// sizes before allocating a plan. Invalid payload bytes remain a runtime
+/// error because no payload exists at this boundary.
+pub fn compile_draft<'a>(
+    draft: &[Draft<'_>],
+    input_bytes: u64,
+    budget: &'a Budget,
+) -> Result<Plan<'a>, CompileError> {
+    checked(draft, input_bytes, budget, |&row| row)
+}
+
+fn checked<'a, 'd, T>(
+    draft: &[T],
+    input_bytes: u64,
+    budget: &'a Budget,
+    item: impl Fn(&T) -> Draft<'d>,
+) -> Result<Plan<'a>, CompileError> {
     budget.spend(1)?;
     if !(1..=MAX_STEPS).contains(&draft.len()) {
         return Err(CompileError::Steps);
@@ -100,34 +149,55 @@ pub fn compile<'a>(
         return Err(Error::InputLimit.into());
     }
     budget.spend(u32::try_from(draft.len()).map_err(|_| Error::Overflow)?)?;
-    let mut length = input;
-    for (index, recipe) in draft.iter().enumerate() {
-        if recipe.operation.as_str() != hex::ID {
-            return Err(CompileError::Operation(index));
+    // The mapping is a private projection of immutable, borrowed values.
+    // Avoid allocating rejected drafts or storing caller text in the plan.
+    let walk = |accept: &mut dyn FnMut(Step)| -> Result<(), CompileError> {
+        let mut length = input;
+        let mut kind = ValueKind::Bytes;
+        for (index, row) in draft.iter().enumerate() {
+            let op = item(row);
+            let mapping = |code| match code {
+                Code::Operation => CompileError::Operation(index),
+                Code::Revision => CompileError::Revision(index),
+                _ => CompileError::Argument(index),
+            };
+            let descriptor = resolve(op.recipe).map_err(mapping)?;
+            let operation = bind(op.recipe, op.argument.as_slice()).map_err(mapping)?;
+            if descriptor.input != kind {
+                return Err(CompileError::Type(index));
+            }
+            if length > descriptor.input_limit {
+                return Err(CompileError::Length(index));
+            }
+            let output = match operation {
+                Operation::DecodeHex if !length.is_multiple_of(2) => {
+                    return Err(CompileError::Length(index));
+                }
+                Operation::DecodeHex => length / 2,
+                Operation::EncodeHex(_) => length.checked_mul(2).ok_or(Error::Overflow)?,
+                Operation::DecodeText | Operation::EncodeText | Operation::Xor(_) => length,
+            };
+            if output > descriptor.output_limit {
+                return Err(CompileError::Length(index));
+            }
+            accept(Step {
+                operation,
+                input: length,
+                output,
+            });
+            kind = descriptor.output;
+            length = output;
         }
-        if recipe.revision.get() != hex::REVISION {
-            return Err(CompileError::Revision(index));
-        }
-        if !length.is_multiple_of(2) {
-            return Err(CompileError::Length(index));
-        }
-        length /= 2;
-    }
+        Ok(())
+    };
+    walk(&mut |_| {})?;
     let charge = size_of::<Step>()
         .checked_mul(draft.len())
         .and_then(|bytes| bytes.checked_add(size_of::<Plan<'_>>()))
         .ok_or(Error::Overflow)?;
     let storage = budget.reserve(charge)?;
     let mut steps = slots(draft.len())?;
-    let mut length = input;
-    for _ in draft {
-        steps.push(Step {
-            operation: Operation::DecodeHex,
-            input: length,
-            output: length / 2,
-        });
-        length /= 2;
-    }
+    walk(&mut |step| steps.push(step))?;
     Ok(Plan { steps, storage })
 }
 

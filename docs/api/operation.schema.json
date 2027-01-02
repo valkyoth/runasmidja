@@ -56,6 +56,83 @@
         "arguments"
       ],
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "text.decode"
+        },
+        "revision": {
+          "const": 1
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operation",
+        "revision",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "text.encode"
+        },
+        "revision": {
+          "const": 1
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operation",
+        "revision",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "bytes.xor"
+        },
+        "revision": {
+          "const": 1
+        },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "mask": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "required": [
+            "mask"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "operation",
+        "revision",
+        "arguments"
+      ],
+      "additionalProperties": false
     }
   ]
 }

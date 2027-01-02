@@ -30,3 +30,42 @@ Write two hex digits per byte. Letter case changes the spelling of digits A to F
 - Letter case (`case`) accepts `lower` or `upper`. The default is `lower`.
 
 Example — `Ok` → `4f6b`
+
+## UTF-8 decoder
+
+Read bytes as strict UTF-8. Invalid or incomplete sequences stop the recipe.
+
+`text.decode` revision 1 · WholeInput · No host access
+
+- Bytes up to 32,768 bytes → Utf8 up to 32,768 bytes
+- Different inputs can give the same result — no
+- Errors include `invalid_utf8`, `limit_exceeded`
+- No arguments
+
+Example — `Hello` → `Hello`
+
+## UTF-8 encoder
+
+Return the exact bytes of a UTF-8 text value without changing the characters.
+
+`text.encode` revision 1 · Streaming · No host access
+
+- Utf8 up to 32,768 bytes → Bytes up to 32,768 bytes
+- Different inputs can give the same result — no
+- Errors include `limit_exceeded`
+- No arguments
+
+Example — `Hello` → `Hello`
+
+## Byte XOR
+
+Toggle the selected bits of each byte with a public mask. This provides no secrecy.
+
+`bytes.xor` revision 1 · Streaming · No host access
+
+- Bytes up to 32,768 bytes → Bytes up to 32,768 bytes
+- Different inputs can give the same result — no
+- Errors include `limit_exceeded`
+- Public mask (`mask`) requires an integer from 0 to 255. The example uses `32`.
+
+Example — `Hi` → `hI`

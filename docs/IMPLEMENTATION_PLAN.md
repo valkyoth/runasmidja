@@ -74,6 +74,7 @@ Extract the following only when real behavior needs ownership:
 | runasmidja-core | IDs, limits, checked offsets, value kinds, structured errors | no_std/no alloc |
 | runasmidja-operation | One descriptor, typed ports, arguments, execution class | no_std; optional alloc |
 | runasmidja-recipe | Versioned IR, control regions, validation, migrations | no_std + alloc |
+| runasmidja-linear | Typed linear execution, private staging and host checkpoints | no_std + alloc |
 | runasmidja-engine | Cooperative deterministic scheduler, byte credits, cancellation | no_std + alloc |
 | runasmidja-application | Use cases, EngineClient semantics and metadata projection | portable |
 | runasmidja-ports | Secret delivery and SearchService | no_std/no alloc |

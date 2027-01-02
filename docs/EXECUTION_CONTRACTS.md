@@ -23,6 +23,15 @@ The [v0.21.0 compiler](../crates/runasmidja-recipe/README.md) validates
 a bounded draft in a separate alloc profile. It charges capacity and
 work to the same ledger as the run. Compiling a draft grants no authority.
 
+The [linear runner](api/linear.md) executes up to 16 byte or UTF-8 steps.
+It rejects type mismatches and impossible lengths before payload access.
+Two peak-sized buffers stage alternating results. UTF-8 admission checks
+the entire bounded step input, so a window break cannot split a character
+into two decoding attempts. Copying, encoding and public masks use windows.
+All steps share one budget. Cancellation is checked between windows and
+again before the final copy. The browser worker currently calls Rust
+synchronously and the page supervises its elapsed time.
+
 ## Step and execution shape
 
 The [v0.22.0 contract](../crates/runasmidja-kernel/README.md) implements

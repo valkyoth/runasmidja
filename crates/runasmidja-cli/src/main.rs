@@ -1,12 +1,13 @@
-//! Decode hexadecimal stdin or search installed descriptors without execution.
+//! Run a local recipe, decode hexadecimal stdin or search installed descriptors.
 #![forbid(unsafe_code)]
 
+mod options;
 use runasmidja::api::{Code, Problem};
 use runasmidja::application::search::find_local;
 use runasmidja::application::{EngineClient, LocalApproval, LocalEngine, hex_request};
 use runasmidja::core::seed;
-use runasmidja::engine::HEX_CAPACITY;
 use runasmidja::ports::search::{Query, TEXT_BYTES};
+use runasmidja_linear::{Approval, Sequence};
 use std::io::{self, Read, Write};
 use std::process::ExitCode;
 use std::sync::mpsc;
@@ -17,10 +18,11 @@ use std::time::{Duration, Instant};
 enum Command {
     Decode,
     Find,
+    Recipe,
 }
 
 struct Bytes {
-    data: [u8; HEX_CAPACITY],
+    data: Vec<u8>,
     used: usize,
 }
 
@@ -29,20 +31,32 @@ enum Failure {
     Size,
     Input,
     Decode(Problem),
+    Recipe(runasmidja_linear::Failure),
 }
 
-fn process(mut source: impl Read, command: Command) -> Result<Bytes, Failure> {
-    let mut input = [0u8; seed::INPUT + 1];
+// A channel message moves only the Vec handle. Large inline arrays can
+// amplify stack use through Result and channel temporaries in debug builds.
+fn buffer(size: usize) -> Result<Vec<u8>, Failure> {
+    let mut bytes = Vec::new();
+    bytes.try_reserve_exact(size).map_err(|_| Failure::Input)?;
+    if bytes.capacity() != size {
+        return Err(Failure::Input);
+    }
+    bytes.resize(size, 0);
+    Ok(bytes)
+}
+
+fn process(mut source: impl Read, command: Command, steps: &Sequence) -> Result<Bytes, Failure> {
     let capacity = match command {
-        Command::Decode => seed::INPUT,
+        Command::Decode | Command::Recipe => seed::INPUT,
         Command::Find => TEXT_BYTES,
     };
-    let input = input.get_mut(..=capacity).ok_or(Failure::Input)?;
+    let mut input = buffer(capacity.checked_add(1).ok_or(Failure::Input)?)?;
     let mut used = 0;
     while let Some(room) = input.get_mut(used..) {
         if room.is_empty() {
             return Err(match command {
-                Command::Decode => Failure::Size,
+                Command::Decode | Command::Recipe => Failure::Size,
                 Command::Find => Failure::Query,
             });
         }
@@ -53,7 +67,12 @@ fn process(mut source: impl Read, command: Command) -> Result<Bytes, Failure> {
             _ => return Err(Failure::Input),
         }
     }
-    let mut data = [0u8; HEX_CAPACITY];
+    let available = match command {
+        Command::Find => TEXT_BYTES,
+        Command::Decode => runasmidja::engine::HEX_CAPACITY,
+        Command::Recipe => seed::OUTPUT,
+    };
+    let mut data = buffer(available)?;
     let input = input.get(..used).ok_or(Failure::Size)?;
     if matches!(command, Command::Find) {
         let term = std::str::from_utf8(input).map_err(|_| Failure::Query)?;
@@ -68,12 +87,17 @@ fn process(mut source: impl Read, command: Command) -> Result<Bytes, Failure> {
             )
             .map_err(|_| Failure::Input)?;
         }
-        let used = HEX_CAPACITY
-            .checked_sub(output.len())
-            .ok_or(Failure::Input)?;
+        let used = available.checked_sub(output.len()).ok_or(Failure::Input)?;
         return Ok(Bytes { data, used });
     }
-    // Only the explicit decode command approves execution.
+    if matches!(command, Command::Recipe) {
+        let grant = Approval::approve(steps.draft(), input);
+        let receipt = runasmidja_linear::run(grant, &mut data).map_err(Failure::Recipe)?;
+        return Ok(Bytes {
+            data,
+            used: receipt.counts.produced,
+        });
+    }
     let request = hex_request(1, 1).map_err(Failure::Decode)?;
     let approval = LocalApproval::approve(request, input);
     let receipt = LocalEngine
@@ -85,17 +109,24 @@ fn process(mut source: impl Read, command: Command) -> Result<Bytes, Failure> {
     })
 }
 
-fn run() -> Result<(), (&'static str, Option<u64>)> {
-    let mut args = std::env::args_os().skip(1);
-    let command = match (args.next(), args.next()) {
-        (None, None) => Command::Decode,
-        (Some(flag), None) if flag == "--find" => Command::Find,
-        _ => return Err(("Only --find is supported. Supply data on stdin.", None)),
-    };
+enum Location {
+    Byte(u64),
+    Recipe(runasmidja_linear::Failure),
+}
+
+fn run() -> Result<(), (&'static str, Option<Location>)> {
+    let (command, steps) = options::parse().ok_or((
+        "Use --find, --recipe with public steps or no flags. Supply data on stdin.",
+        None,
+    ))?;
     let (timeout, failed) = match command {
         Command::Decode => (
             "Decoder stopped or exceeded two seconds.",
             "Could not decode input.",
+        ),
+        Command::Recipe => (
+            "Recipe stopped or exceeded two seconds.",
+            "Could not run recipe.",
         ),
         Command::Find => (
             "Lookup stopped or exceeded two seconds.",
@@ -107,7 +138,7 @@ fn run() -> Result<(), (&'static str, Option<u64>)> {
     let (sender, receiver) = mpsc::sync_channel(0);
     thread::Builder::new()
         .spawn(move || {
-            let _ = sender.send(process(io::stdin().lock(), command));
+            let _ = sender.send(process(io::stdin().lock(), command, &steps));
         })
         .map_err(|_| (failed, None))?;
     let Ok(result) = receiver.recv_timeout(limit.saturating_sub(started.elapsed())) else {
@@ -121,15 +152,19 @@ fn run() -> Result<(), (&'static str, Option<u64>)> {
             "Use a nonblank search term of up to 128 UTF-8 bytes without controls.",
             None,
         ),
+        Failure::Recipe(error) => (error.code.token(), Some(Location::Recipe(error))),
         Failure::Size => ("Input exceeds 32768 bytes.", None),
         Failure::Decode(Problem {
             code: Code::InvalidDigit,
             offset: Some(offset),
-        }) => ("Expected a hexadecimal digit", Some(offset.get())),
+        }) => (
+            "Expected a hexadecimal digit",
+            Some(Location::Byte(offset.get())),
+        ),
         Failure::Decode(Problem {
             code: Code::MissingDigit,
             offset: Some(offset),
-        }) => ("Unpaired final digit", Some(offset.get())),
+        }) => ("Unpaired final digit", Some(Location::Byte(offset.get()))),
         _ => (failed, None),
     })?;
     let output = bytes
@@ -147,10 +182,23 @@ fn main() -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err((reason, position)) => {
             let mut err = io::stderr().lock();
-            if let Some(position) = position {
-                let _ = writeln!(err, "{reason} at byte {position} (zero-based).");
-            } else {
-                let _ = writeln!(err, "{reason}");
+            match position {
+                Some(Location::Byte(at)) => {
+                    let _ = writeln!(err, "{reason} at byte {at} (zero-based).");
+                }
+                Some(Location::Recipe(error)) => {
+                    let _ = write!(err, "{reason}");
+                    if let Some(i) = error.step {
+                        let _ = write!(err, " step={i}");
+                    }
+                    if let Some(at) = error.offset {
+                        let _ = write!(err, " byte={}", at.get());
+                    }
+                    let _ = writeln!(err);
+                }
+                None => {
+                    let _ = writeln!(err, "{reason}");
+                }
             }
             ExitCode::FAILURE
         }
