@@ -13,7 +13,10 @@ struct Text {
 impl Text {
     fn new(raw: &str) -> Option<Self> {
         // Bound before walking Unicode. Preserve literal spaces and case.
-        if raw.len() > TEXT_BYTES || raw.trim().is_empty() || raw.chars().any(forbidden) {
+        if raw.len() > TEXT_BYTES
+            || raw.chars().all(|c| c.is_whitespace() || c == '\u{2800}')
+            || raw.chars().any(forbidden)
+        {
             return None;
         }
         let mut bytes = [0; TEXT_BYTES];
@@ -37,7 +40,8 @@ fn forbidden(c: char) -> bool {
     c.is_control()
         || matches!(c, '\u{ad}' | '\u{61c}' | '\u{200b}'..='\u{200f}'
         | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}'
-        | '\u{115f}'..='\u{1160}' | '\u{3164}' | '\u{ffa0}'
+        | '\u{115f}'..='\u{1160}' | '\u{180e}' | '\u{3164}' | '\u{ffa0}'
+        | '\u{fff9}'..='\u{fffb}'
         | '\u{e0000}'..='\u{e007f}')
 }
 

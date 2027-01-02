@@ -64,6 +64,7 @@ fn main() -> io::Result<()> {
             let _ = handle(stream);
         },
         std::thread::sleep,
+        io::stderr(),
     );
     Ok(())
 }
@@ -74,11 +75,28 @@ fn serve<T>(
     incoming: impl IntoIterator<Item = io::Result<T>>,
     mut handle: impl FnMut(T),
     mut wait: impl FnMut(Duration),
+    mut diagnostics: impl Write,
 ) {
+    let mut retrying = false;
     for connection in incoming {
         match connection {
-            Ok(stream) => handle(stream),
-            Err(_) => wait(Duration::from_millis(100)),
+            Ok(stream) => {
+                retrying = false;
+                handle(stream);
+            }
+            Err(error) => {
+                if !retrying {
+                    // Report only the error category. A closed stderr must not
+                    // turn a recoverable listener error into a process failure.
+                    let _ = writeln!(
+                        diagnostics,
+                        "Probe accept failed ({:?}), retrying",
+                        error.kind()
+                    );
+                    retrying = true;
+                }
+                wait(Duration::from_millis(100));
+            }
         }
     }
 }
@@ -102,13 +120,33 @@ mod tests {
             .chain([Ok(1), Err(io::Error::other("descriptor pressure")), Ok(2)]);
         let mut served = Vec::new();
         let mut waits = Vec::new();
+        let mut diagnostics = Vec::new();
         serve(
             incoming,
             |stream| served.push(stream),
             |delay| waits.push(delay),
+            &mut diagnostics,
         );
         assert_eq!(served, [1, 2]);
         assert_eq!(waits, [Duration::from_millis(100); 6]);
+        assert_eq!(
+            diagnostics,
+            b"Probe accept failed (Interrupted), retrying\nProbe accept failed (Other), retrying\n"
+        );
+    }
+
+    #[test]
+    fn failed_logging_does_not_stop_retries() {
+        let mut served = false;
+        let mut waits = 0;
+        serve(
+            [Err(io::Error::other("private details")), Ok(())],
+            |()| served = true,
+            |_| waits += 1,
+            &mut [][..],
+        );
+        assert!(served);
+        assert_eq!(waits, 1);
     }
 
     #[cfg(target_os = "linux")]
@@ -122,6 +160,7 @@ mod tests {
                 [Err(io::Error::from_raw_os_error(errno)), Ok(())],
                 |()| served = true,
                 |_| waits += 1,
+                io::sink(),
             );
             assert!(served);
             assert_eq!(waits, 1);

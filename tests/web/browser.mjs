@@ -166,7 +166,8 @@ async function catalogue(context) {
     const match = page.locator("#match");
     for (const value of ["base16", "HeX.DECODE", "bytes", "hex de", "48656c6c6f", "base64",
         ".*", "<img src='/sample-check'>", "ø".repeat(64), "a".repeat(128), "a".repeat(129),
-        "ø".repeat(65), "\u202ehex", "x\u3164", "x\u{e0061}", " ", ""]) {
+        "ø".repeat(65), "\u202ehex", "x\u3164", "x\u{e0061}", "x\u180e", "x\ufff9",
+        " \u2800", "\u2801\u2800\u2802", " ", ""]) {
         const expected = native(value, ["--find"]);
         await term.fill(value);
         if (value === "base16") await term.press("Enter");

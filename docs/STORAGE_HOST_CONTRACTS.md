@@ -89,7 +89,9 @@ isolated workers, admission/quota, publication fencing, egress/TLS and recovery
 pass together at the server security gate. The development health probe is
 serial and enforces a two-second total header deadline from acceptance.
 A bind failure stops startup. After binding, each failed accept pauses for
-100 ms before retrying on the same socket. Persistent errors or repeated
+100 ms before retrying on the same socket. The probe writes the first
+error category in each streak to stderr. A successful accept resets that
+warning. Persistent errors or repeated
 connections can still delay health checks. Production HTTP needs independent framing/body/
 aggregate deadline/disconnect tests; do not extend the probe into that claim.
 

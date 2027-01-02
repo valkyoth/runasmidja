@@ -123,7 +123,10 @@ profile tests and TLS exercises local. The job ceiling is
 service/browser/fuzz/performance qualification to the automatic push path.
 The weekly/manual freshness workflow checks upstream metadata and installs
 the pinned auditor to scan both Cargo lockfiles. A finding in either fails
-the job. The manual release workflow only validates source/report metadata.
+the job. After the workflow policy passes, the upstream checks still run
+if auditor installation or either audit fails. A cancelled run or a failed
+bootstrap skips those checks. The manual release workflow only validates
+source/report metadata.
 Neither runs services.
 
 CodeQL stays on GitHub Default setup, independently of Rust CI, using the default

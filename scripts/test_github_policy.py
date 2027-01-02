@@ -55,7 +55,7 @@ class GitHubPolicyTests(unittest.TestCase):
         workflow = load(ROOT/'.github/workflows/freshness.yml')
         self.assertIn('schedule', workflow['on'])
         steps = workflow['jobs']['review']['steps']
-        self.assertEqual(steps[3], {'run':'scripts/install_ci_tools.sh --audit-only'})
+        self.assertEqual(steps[3], {'id': 'auditor', 'run': 'scripts/install_ci_tools.sh --audit-only'})
         # Execute the actual shell block with a stand-in for the auditor.
         # Both lockfiles must be checked even when the first reports a finding.
         for fail in ('neither', 'Cargo.lock', 'hosted/Cargo.lock'):
@@ -66,6 +66,22 @@ class GitHubPolicyTests(unittest.TestCase):
             self.assertCountEqual(result.stdout.splitlines(), [
                 'audit --file Cargo.lock --deny warnings',
                 'audit --file hosted/Cargo.lock --deny warnings'])
+
+    def test_weekly_freshness_is_independent_after_successful_bootstrap(self):
+        job = load(ROOT / '.github/workflows/freshness.yml')['jobs']['review']
+        self.assertNotIn('continue-on-error', job)
+        steps = job['steps']
+        for step in steps:
+            self.assertNotIn('continue-on-error', step)
+        for step in steps[:5]:
+            self.assertNotIn('if', step)
+        # A skipped installer means checkout or policy validation failed.
+        # An attempted installer is enough, independent of audit results.
+        guard = "${{ !cancelled() && (steps.auditor.outcome == 'success' || steps.auditor.outcome == 'failure') }}"
+        self.assertEqual(steps[5:], [
+            {'if': guard, 'run': 'sudo apt-get update && sudo apt-get install -y skopeo'},
+            {'if': guard, 'run': 'python3 scripts/check_freshness.py'},
+        ])
 
     def test_current_workflows_validate_before_workload(self):
         # Single-job contract: adding independent jobs requires explicit review

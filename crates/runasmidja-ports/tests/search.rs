@@ -50,8 +50,9 @@ fn utf8_bytes_not_scalars_and_no_silent_rewriting() -> Result<(), Error> {
 
 #[test]
 fn invisible_fillers_and_tags_are_rejected_in_titles_and_queries() -> Result<(), Error> {
-    for ch in ['\u{115f}', '\u{1160}', '\u{3164}', '\u{ffa0}']
+    for ch in ['\u{115f}', '\u{1160}', '\u{180e}', '\u{3164}', '\u{ffa0}']
         .into_iter()
+        .chain('\u{fff9}'..='\u{fffb}')
         .chain('\u{e0000}'..='\u{e007f}')
     {
         for value in [ch.to_string(), format!("ok{ch}name")] {
@@ -63,6 +64,18 @@ fn invisible_fillers_and_tags_are_rejected_in_titles_and_queries() -> Result<(),
         assert_eq!(Query::parse(value)?.as_str(), value);
         assert!(Title::parse(value).is_some());
     }
+    Ok(())
+}
+
+#[test]
+fn braille_spacing_is_preserved_but_cannot_be_the_entire_label() -> Result<(), Error> {
+    for value in ["\u{2800}", " \u{2800}\u{3000}\u{2800}", "\u{2800}\u{2800}"] {
+        assert!(Title::parse(value).is_none());
+        assert_eq!(Query::parse(value).err(), Some(Error::InvalidQuery));
+    }
+    let text = "\u{2801}\u{2800}\u{2802}";
+    assert_eq!(Query::parse(text)?.as_str(), text);
+    assert_eq!(Title::parse(text).ok_or(Error::Unavailable)?.as_str(), text);
     Ok(())
 }
 

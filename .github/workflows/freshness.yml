@@ -15,12 +15,17 @@ jobs:
           persist-credentials: false
       - run: scripts/install_python_tools.sh
       - run: .local/check-tools/bin/python3 scripts/workflow_policy.py
-      - run: scripts/install_ci_tools.sh --audit-only
+      - id: auditor
+        run: scripts/install_ci_tools.sh --audit-only
       - name: Audit both Cargo lockfiles
         run: |
           status=0
           cargo audit --file hosted/Cargo.lock --deny warnings || status=1
           cargo audit --file Cargo.lock --deny warnings || status=1
           exit "$status"
-      - run: sudo apt-get update && sudo apt-get install -y skopeo
-      - run: python3 scripts/check_freshness.py
+      # Only a successful bootstrap can start the auditor installation.
+      # Keep reporting drift if installation or either audit fails.
+      - if: ${{ !cancelled() && (steps.auditor.outcome == 'success' || steps.auditor.outcome == 'failure') }}
+        run: sudo apt-get update && sudo apt-get install -y skopeo
+      - if: ${{ !cancelled() && (steps.auditor.outcome == 'success' || steps.auditor.outcome == 'failure') }}
+        run: python3 scripts/check_freshness.py
