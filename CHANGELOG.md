@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.0 — development checkpoint
+
+The linear browser client acknowledges one worker message at a time and publishes only fully checked output. Browser tests measure transfer sizes, task boundaries and actual Wasm byte copies. [Notes](release-notes/v0.25.0.md).
+
 ## 0.24.0 — development checkpoint
 
 Run up to 16 typed operations on the command line or through the local browser client. Strict UTF-8 conversion, hexadecimal encoding and decoding, and public byte masks share one Rust implementation. [Notes](release-notes/v0.24.0.md).

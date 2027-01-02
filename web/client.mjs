@@ -1,4 +1,5 @@
 // Local application client for search, hex.decode and approved linear runs. No DOM or HTTP fallback.
+import {Receiver} from "./transfer.mjs";
 import {plan} from "./linear.mjs";
 import {DEADLINE, LIMIT, QUERY_LIMIT, next, ready, terminal} from "./protocol.mjs";
 
@@ -43,7 +44,7 @@ export class LocalEngineClient {
                 try {
                     this.#receive(event.data);
                 } catch {
-                    this.#fail("stopped");
+                    if (owner === this.#worker) this.#fail("stopped");
                 }
             };
             owner.onmessageerror = owner.onerror = event => {
@@ -91,6 +92,7 @@ export class LocalEngineClient {
         const run = this.#runId;
         const length = bytes.byteLength;
         const current = {type, run, generation, length, plan: checked, deadline: performance.now() + DEADLINE};
+        if (checked) current.receiver = new Receiver(current);
         this.#job = current;
         this.#timer = setTimeout(() => {
             if (current === this.#job) this.#fail("timeout");
@@ -99,6 +101,7 @@ export class LocalEngineClient {
             const frame = checked ? {v: 2, type, run, generation, length, bytes, steps: checked.recipe}
                 : {v: 1, type, run, generation, length, bytes};
             this.#worker.postMessage(frame, [bytes]);
+            if (checked && !bytes.detached) throw new Error("Input transfer");
             return true;
         } catch {
             this.#fail("stopped");
@@ -127,8 +130,21 @@ export class LocalEngineClient {
             this.#events.ready();
             return;
         }
-        if (!this.#job || !terminal(data, this.#job)) return this.#fail("stopped");
-        if (performance.now() >= this.#job.deadline) return this.#fail("timeout");
+        const current = this.#job;
+        if (!current) return this.#fail("stopped");
+        if (performance.now() >= current.deadline) return this.#fail("timeout");
+        if (current.receiver) {
+            const event = current.receiver.receive(data);
+            if (event.ack) {
+                this.#events.progress?.(event.progress);
+                if (current !== this.#job) return;
+                if (performance.now() >= current.deadline) return this.#fail("timeout");
+                this.#worker.postMessage(event.ack);
+                return;
+            }
+            data = event.result;
+        } else if (!terminal(data, current)) return this.#fail("stopped");
+        if (performance.now() >= current.deadline) return this.#fail("timeout");
         clearTimeout(this.#timer);
         this.#job = undefined;
         this.#events.result(data);

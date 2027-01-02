@@ -13,6 +13,7 @@ WEB = ROOT / 'web'
 EXPORTS = ('seed_push', 'seed_finish', 'seed_read', 'seed_find', 'linear_step', 'linear_finish')
 STATIC = {'/': ('index.html', 'text/html'), '/app.mjs': ('app.mjs', 'text/javascript'),
           '/client.mjs': ('client.mjs', 'text/javascript'),
+          '/transfer.mjs': ('transfer.mjs', 'text/javascript'),
           '/linear.mjs': ('linear.mjs', 'text/javascript'),
           '/operations.mjs': ('operations.mjs', 'text/javascript'),
           '/forms.mjs': ('forms.mjs', 'text/javascript'),

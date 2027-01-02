@@ -30,7 +30,9 @@ the entire bounded step input, so a window break cannot split a character
 into two decoding attempts. Copying, encoding and public masks use windows.
 All steps share one budget. Cancellation is checked between windows and
 again before the final copy. The browser worker currently calls Rust
-synchronously and the page supervises its elapsed time.
+synchronously and the page supervises its elapsed time. The [worker
+protocol](api/worker.md) yields at input, compute and output boundaries,
+with one outstanding acknowledgement and private result reassembly.
 
 ## Step and execution shape
 

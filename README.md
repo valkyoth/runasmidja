@@ -30,9 +30,9 @@ The local client works without an API connection. Hosted decoding,
 saving, recipe editing and sharing are future work.
 
 The latest signed release is [v0.10.0](release-notes/v0.10.0.md).
-The [v0.24.0 development checkpoint](release-notes/v0.24.0.md) is untagged.
+The [v0.25.0 development checkpoint](release-notes/v0.25.0.md) is untagged.
 Each checkpoint has its own tests and commit. Maintainer assessment is
-deferred. Run `python3 scripts/check_release.py --describe 0.24.0` on the
+deferred. Run `python3 scripts/check_release.py --describe 0.25.0` on the
 clean checkpoint for its exact source and inventory hashes.
 
 GitHub checks code and dependencies with CodeQL Default setup. Container builds,
@@ -233,7 +233,7 @@ token with the destination vault. [Qualification scope](docs/releases/v0.9.0-sco
 | `runasmidja-recipe` | Separate no_std + alloc compiler | Validates typed drafts without executing them |
 | `runasmidja-linear` | Separate no_std + alloc runner | Approved local execution with private staging |
 | `runasmidja-engine` | Execution and publication | One atomic operation |
-| `runasmidja-browser` | Browser adapter | Dedicated Worker and Wasm |
+| `runasmidja-browser` | Browser adapter | Dedicated Worker, Wasm and [bounded progress](docs/api/worker.md) |
 | `runasmidja-cli` | Native adapter | Stdin and stdout |
 | `runasmidja-ports` | Application-owned integration contracts | Single-use secret delivery and bounded metadata search |
 | `runasmidja-search-host` | Std-only operator settings | Repository and optional ranked search contract fixtures |

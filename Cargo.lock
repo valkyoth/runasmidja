@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "runasmidja"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-api-model",
  "runasmidja-application",
@@ -19,14 +19,14 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-api-model"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-core",
 ]
 
 [[package]]
 name = "runasmidja-application"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-api-model",
  "runasmidja-core",
@@ -38,7 +38,7 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-browser"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja",
  "runasmidja-linear",
@@ -46,7 +46,7 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-cli"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja",
  "runasmidja-linear",
@@ -54,15 +54,15 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-core"
-version = "0.24.0"
+version = "0.25.0"
 
 [[package]]
 name = "runasmidja-crypto"
-version = "0.24.0"
+version = "0.25.0"
 
 [[package]]
 name = "runasmidja-engine"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-core",
  "runasmidja-kernel",
@@ -70,18 +70,18 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-html"
-version = "0.24.0"
+version = "0.25.0"
 
 [[package]]
 name = "runasmidja-kernel"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-core",
 ]
 
 [[package]]
 name = "runasmidja-linear"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-api-model",
  "runasmidja-core",
@@ -92,7 +92,7 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-operation"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-api-model",
  "runasmidja-core",
@@ -101,11 +101,11 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-ports"
-version = "0.24.0"
+version = "0.25.0"
 
 [[package]]
 name = "runasmidja-recipe"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-api-model",
  "runasmidja-core",
@@ -114,7 +114,7 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-search-host"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "runasmidja-application",
  "runasmidja-ports",
@@ -122,4 +122,4 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-server"
-version = "0.24.0"
+version = "0.25.0"

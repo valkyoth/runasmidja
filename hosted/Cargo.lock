@@ -783,7 +783,7 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-openbao"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "openbao-sdk",
  "runasmidja-ports",
@@ -792,7 +792,7 @@ dependencies = [
 
 [[package]]
 name = "runasmidja-ports"
-version = "0.24.0"
+version = "0.25.0"
 
 [[package]]
 name = "rustc-hash"

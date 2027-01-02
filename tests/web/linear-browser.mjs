@@ -20,8 +20,10 @@ export async function connect(page) {
         const {LocalEngineClient} = await import("/client.mjs");
         await new Promise((resolve, reject) => {
             let publish = null;
+            const progress = [];
             const client = new LocalEngineClient({
                 ready: resolve,
+                progress(event) { progress.push(event); },
                 result(frame) { publish(frame); },
                 failed(reason) {
                     if (publish) publish({type:"failed", reason});
@@ -29,6 +31,7 @@ export async function connect(page) {
                 },
             });
             window.linearTest = {
+                progress,
                 close: () => client.close(),
                 send(steps, source, generation) {
                     return new Promise(done => {

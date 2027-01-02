@@ -6,7 +6,7 @@
     "component": {
       "type": "application",
       "name": "runasmidja-hosted",
-      "version": "0.24.0"
+      "version": "0.25.0"
     }
   },
   "components": [
@@ -2140,8 +2140,8 @@
     },
     {
       "name": "runasmidja-openbao",
-      "version": "0.24.0",
-      "bom-ref": "pkg:cargo/runasmidja-openbao@0.24.0",
+      "version": "0.25.0",
+      "bom-ref": "pkg:cargo/runasmidja-openbao@0.25.0",
       "type": "application",
       "licenses": [
         {
@@ -2161,8 +2161,8 @@
     },
     {
       "name": "runasmidja-ports",
-      "version": "0.24.0",
-      "bom-ref": "pkg:cargo/runasmidja-ports@0.24.0",
+      "version": "0.25.0",
+      "bom-ref": "pkg:cargo/runasmidja-ports@0.25.0",
       "type": "library",
       "licenses": [
         {
@@ -5144,15 +5144,15 @@
       ]
     },
     {
-      "ref": "pkg:cargo/runasmidja-openbao@0.24.0",
+      "ref": "pkg:cargo/runasmidja-openbao@0.25.0",
       "dependsOn": [
         "pkg:cargo/openbao-sdk@2.3.1",
-        "pkg:cargo/runasmidja-ports@0.24.0",
+        "pkg:cargo/runasmidja-ports@0.25.0",
         "pkg:cargo/tokio@1.55.1"
       ]
     },
     {
-      "ref": "pkg:cargo/runasmidja-ports@0.24.0",
+      "ref": "pkg:cargo/runasmidja-ports@0.25.0",
       "dependsOn": []
     },
     {

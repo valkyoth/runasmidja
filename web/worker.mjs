@@ -1,17 +1,27 @@
 // The build prepends immutable code and names. No network loader or dynamic scripts.
-import {diagnostic, plan} from "./linear.mjs";
+import {Sender} from "./transfer.mjs";
 import {catalogue} from "./operations.mjs";
 import {accepts} from "./protocol.mjs";
 
 let lastRun = 0;
 let lastGeneration = 0;
 let closed = false;
+let active = null;
 
 function fail() {
     if (closed) return;
     closed = true;
+    active = null;
     self.postMessage({v: 1, type: "failed"});
     self.close();
+}
+
+function offer(credit) {
+    const frame = active.next(credit);
+    if (frame.type === "complete" || frame.type === "error") active = null;
+    if (frame.type !== "page") return self.postMessage(frame);
+    self.postMessage(frame, [frame.bytes]);
+    if (!frame.bytes.detached) throw new Error("Page transfer");
 }
 
 function execute(module, m) {
@@ -20,26 +30,15 @@ function execute(module, m) {
     const push = api[names.seed_push];
     const finish = api[names.seed_finish];
     const read = api[names.seed_read];
-    const program = m.type === "linear" ? plan(m.steps, m.length) : null;
-    if (program) {
-        for (const fields of program.slots) {
-            if (api[names.linear_step](...fields) !== 0) throw new Error("Step");
-        }
+    if (m.type === "linear") {
+        active = new Sender(m, {push, read, step:api[names.linear_step], finish:api[names.linear_finish]});
+        return offer();
     }
     const bytes = new Uint8Array(m.bytes);
     for (let i = 0; i < bytes.length; i++) {
         if (push(i, bytes[i]) !== 0) throw new Error("Input");
     }
     const ids = {v: m.v, run: m.run, generation: m.generation};
-    if (program) {
-        const size = api[names.linear_finish](bytes.length, m.run, m.generation, m.steps.length);
-        if (size < 0) throw new Error("Recipe");
-        if (size > 65536) return self.postMessage({...ids, ...diagnostic(size)});
-        if (program.invalid || size !== program.size) throw new Error("Result");
-        const output = collect(read, size);
-        return self.postMessage({...ids, type: "output", kind: program.kind, consumed: m.length,
-            length: size, bytes: output.buffer}, [output.buffer]);
-    }
     if (m.type === "find") {
         const match = api[names.seed_find](bytes.length, m.run, m.generation);
         if (match === 0x30000) return self.postMessage({...ids, type: "invalid-query"});
@@ -87,10 +86,12 @@ try {
             kind === (name === "memory" ? "memory" : "function"))) throw new Error("Interface");
     self.onmessageerror = fail;
     self.onmessage = ({data}) => {
-        if (closed || !accepts(data, lastRun, lastGeneration)) return fail();
-        lastRun = data.run;
-        lastGeneration = data.generation;
+        if (closed) return;
         try {
+            if (active) return offer(data);
+            if (!accepts(data, lastRun, lastGeneration)) return fail();
+            lastRun = data.run;
+            lastGeneration = data.generation;
             execute(module, data);
         } catch {
             fail();

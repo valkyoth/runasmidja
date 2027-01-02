@@ -50,7 +50,9 @@ hex input or oversize intermediate fails as `out_of_range`. For
 step's input. Both positions start at zero. No partial result is published.
 The browser host must discard stale events and render all text inertly.
 
-The worker uses a private v2 envelope. Its numeric slots are local to
+The [worker protocol](worker.md) uses a private v2 envelope. Optional
+progress reports contain byte counts. The client owns acknowledgements
+and never forwards incomplete pages. Its numeric slots are local to
 one build. Persist IDs and revisions in any future interchange format.
 Run `python3 scripts/check_browser.py` for cross-client cases and
 `cargo test --locked -p runasmidja-linear` for the portable runner.
